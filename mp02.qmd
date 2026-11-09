@@ -1,7 +1,2572 @@
-
 ---
-title: "Mini-Project Placeholder"
+title: "Mini-Project #2: Recognition of the Environmentally Responsible US Public Transit Systems"
+author: "Sam Seong"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+    toc: true
+    toc-depth: 3
+    fig-width: 9
+    fig-height: 5
+    fig-dpi: 150
+execute:
+  warning: false
+  message: false
+editor: 
+  markdown: 
+    wrap: 72
 ---
 
-This is a placeholder for STA9750 Mini-Project 2. Check back soon for more!
+```{=html}
+<!--
+  NOTE ON THE YAML HEADER
+  `mp_start(N = 02)` writes its own header (title/author/site metadata) so the
+  course checker recognises the file. Keep whatever mp_start generated and merge
+  in ONLY the `format:` and `execute:` blocks above. Do not duplicate keys.
+-->
+```
 
+> Every year, the Green Transit Alliance recognizes the top-performing public transit agencies with annual sustainability awards. The awards honor systems in each size category—small, medium, and large. To determine the winners, the analysis requires two federal data sources: the National Transit Database (NTD) and the U.S. Energy Information Administration (EIA). NTD energy and service records capture local ridership and travel distances, enabling calculations of direct vehicle tailpipe emissions, while EIA provides electricity profiles that account for state grid CO2 intensity from regional power grids.
+
+> To evaluate transit agencies, I use R to link 2025 National Transit Database (NTD) energy and service records with state-level electricity profiles from the U.S. Energy Information Administration (EIA). At the agency-by-mode level, I convert fuel and electricity consumption into pounds of CO₂, then aggregate the results for complete agencies across three ridership tiers. Instead of comparing raw emissions—which can make large metropolitan systems look worse simply because they serve more riders—I normalize emissions by passenger activity to assess operational carbon efficiency (“Greenest Transit Agency”) and the cleanliness and use of each region’s electricity grid (“Cleanest Grid, Best Used”). Estimating net regional emissions avoided compared with private-car travel is a natural next step. For now, this project establishes an empirical baseline and highlights the transit agencies leading the way toward cleaner air and lower-carbon mobility.
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(httr2)
+library(rvest)
+library(readxl)
+library(fs)
+library(DT)
+library(scales)
+
+# ---- house style -------------------------------------------------------------
+theme_set(theme_minimal(base_size = 13))
+GTA_GREEN  <- "#2C6E49"
+GTA_LIGHT  <- "#9FC4AF"
+GTA_GREY   <- "#B8C0C8"
+GTA_ACCENT <- "#C8553D"
+
+SOURCE_CAPTION <- paste0(
+  "Sources: FTA National Transit Database, 2025 Annual Database ",
+  "(Energy Consumption; Service by Agency);\nUS EIA State Electricity Profiles; ",
+  "US EIA Carbon Dioxide Emissions Coefficients."
+)
+
+# ---- table helper ------------------------------------------------------------
+# One function for every table so formatting is consistent across the report.
+# Small tables render as a plain styled table; longer ones get search + paging.
+show_table <- function(df, caption = NULL, digits = 0, page_length = 10) {
+  num_cols <- names(df)[vapply(df, is.numeric, logical(1))]
+  small    <- nrow(df) <= page_length
+  tbl <- datatable(
+    df,
+    caption  = caption,
+    rownames = FALSE,
+    class    = "stripe hover compact",
+    options  = list(
+      pageLength = page_length,
+      dom        = if (small) "t" else "ftip",
+      scrollX    = TRUE
+    )
+  )
+  if (length(num_cols) > 0) {
+    tbl <- formatRound(tbl, num_cols, digits = digits, mark = ",")
+  }
+  tbl
+}
+
+# ---- chart helper ------------------------------------------------------------
+# Every "top N" question wants the same horizontal bar chart. Write it once.
+plot_ranked_bars <- function(df, category, value, title, subtitle, xlab,
+                             caption = SOURCE_CAPTION,
+                             labels = label_comma()) {
+  ggplot(df, aes(x = {{ value }},
+                 y = fct_reorder({{ category }}, {{ value }}))) +
+    geom_col(fill = GTA_GREEN, width = 0.7) +
+    scale_x_continuous(labels = labels, expand = expansion(c(0, 0.08))) +
+    labs(title = title, subtitle = subtitle,
+         x = xlab, y = NULL, caption = caption) +
+    theme(panel.grid.major.y = element_blank(),
+          plot.title.position = "plot",
+          plot.caption = element_text(hjust = 0, colour = "grey40"))
+}
+```
+
+# Data Acquisition
+
+> To compute the GTA VI, I integrate three authoritative datasets covering state-level power grids and emissions, transit agency fuel consumption, and passenger ridership volumes. All data acquisition is routined based on instructor's framework that also provide locally cached Excel workbook. This ensures unhindered reading of the workbook, enhances reproducibility, and avoids redundant downloads when re-rendering the report.
+
+## State Electricity Profiles (Task 1a)
+
+```{r}
+#| label: task1a-eia-sep
+get_eia_sep <- function(state, abbr) {
+  state_formatted <- str_to_lower(state) |> str_replace_all("\\s", "")
+
+  dir_name  <- fs::path("data", "mp02")
+  file_name <- fs::path(dir_name, state_formatted)
+
+  fs::dir_create(dir_name, recurse = TRUE)
+
+  if (!fs::file_exists(file_name)) {
+    BASE_URL <- "https://www.eia.gov"
+    RESPONSE <- request(BASE_URL) |>
+      req_url_path("electricity", "state", state_formatted) |>
+      req_headers(
+        `User-Agent` = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:149.0) Gecko/20100101 Firefox/149.0"
+      ) |>
+      req_retry(max_tries = 4) |>
+      req_perform(file_name)
+
+    resp_check_status(RESPONSE)
+  }
+
+  TABLE <- read_html(file_name) |>
+    html_element("table") |>
+    html_table() |>
+    mutate(Item = str_to_lower(Item))
+
+  if ("U.S. rank" %in% colnames(TABLE)) {
+    TABLE <- TABLE |> rename(Rank = `U.S. rank`)
+  }
+
+  CO2_MWh <- TABLE |>
+    filter(Item == "carbon dioxide (lbs/mwh)") |>
+    pull(Value) |>
+    str_replace_all(",", "") |>
+    as.numeric()
+
+  PRIMARY <- TABLE |>
+    filter(Item == "primary energy source") |>
+    pull(Rank)
+
+  RATE <- TABLE |>
+    filter(Item == "average retail price (cents/kwh)") |>
+    pull(Value) |>
+    as.numeric()
+
+  GENERATION_MWh <- TABLE |>
+    filter(Item == "net generation (megawatthours)") |>
+    pull(Value) |>
+    str_replace_all(",", "") |>
+    as.numeric()
+
+  data.frame(
+    CO2_MWh               = CO2_MWh,
+    primary_source        = PRIMARY,
+    electricity_price_MWh = RATE * 10, # / 100 cents to dollars & * 1000 kWh to MWH
+    generation_MWh        = GENERATION_MWh,
+    state                 = state,
+    abbreviation          = abbr
+  )
+}
+
+EIA_SEP_REPORT <- map2(state.name, state.abb, get_eia_sep) |> list_rbind()
+```
+
+```{r}
+#| label: task1a-table
+EIA_SEP_REPORT |>
+  select(
+    State                                    = state,
+    `Pounds of CO2 per MWh`                  = CO2_MWh,
+    `Primary Source`                         = primary_source,
+    `Average Retail Price per MWh ($)`       = electricity_price_MWh,
+    `Net Generation (MWh)`                   = generation_MWh
+  ) |>
+  arrange(desc(`Net Generation (MWh)`)) |>
+  show_table(caption = "EIA State Electricity Profiles, all 50 states.") |>
+  formatCurrency("Average Retail Price per MWh ($)", digits = 2)
+```
+
+
+> The EIA State Electricity Profiles table establishes the geographic rationale for our emissions model. U.S. power grids vary in carbon intensity across states, so the same amount of electricity consumed by a transit agency can generate different upstream carbon footprints depending on where it operates. Emissions rates diverge sharply even among the largest electricity-producing states, ranging from `r EIA_SEP_REPORT$CO2_MWh[EIA_SEP_REPORT$abbreviation == "CA"]` lbs/MWh in California and `r EIA_SEP_REPORT$CO2_MWh[EIA_SEP_REPORT$abbreviation == "NY"]` lbs/MWh in New York to `r EIA_SEP_REPORT$CO2_MWh[EIA_SEP_REPORT$abbreviation == "TX"]` lbs/MWh in Texas and `r scales::comma(EIA_SEP_REPORT$CO2_MWh[EIA_SEP_REPORT$abbreviation == "OH"])` lbs/MWh in Ohio. This wide regional variation justifies pairing each transit agency’s electricity usage with its state-specific emissions rate.
+
+## Energy Consumption (Task 1b)
+
+```{r}
+#| label: task1b-ntd-energy
+load_ntd_energy <- function() {
+
+  NTD_ENERGY_FILE <- fs::path(
+    "data",
+    "mp02",
+    "2025_ntd_energy.xlsx"
+  )
+
+  if (!fs::file_exists(NTD_ENERGY_FILE)) {
+    stop(
+      paste(
+        "NTD Energy file not found.",
+        "Download the current 2025 Annual Database Energy Consumption XLSX",
+        "from the FTA NTD website and save it as",
+        "'data/mp02/2025_ntd_energy.xlsx'."
+      )
+    )
+  }
+
+  if (file.info(NTD_ENERGY_FILE)$size < 1e4) {
+    stop("NTD Energy XLSX appears corrupted or incomplete.")
+  }
+
+  to_numeric_fill_0 <- function(x) {
+    x <- if_else(x == "-", NA, x)
+
+    replace_na(
+      suppressWarnings(as.numeric(x)),
+      0
+    )
+  }
+
+  read_excel(NTD_ENERGY_FILE) |>
+    select(
+      -any_of(
+        c(
+          "Reporter Type",
+          "Reporting Module",
+          "Gallons of Other Fuel",
+          "Other Fuel Description",
+          "Bio-Diesel Description"
+        )
+      )
+    ) |>
+    mutate(
+      across(
+        -c(
+          `Agency Name`,
+          `Mode`,
+          `TOS`
+        ),
+        to_numeric_fill_0
+      )
+    ) |>
+    group_by(
+      `NTD ID`,
+      `Mode`,
+      `Agency Name`
+    ) |>
+    summarize(
+      across(where(is.numeric), sum),
+      .groups = "keep"
+    ) |>
+    mutate(
+      ENERGY = sum(
+        c_across(c(where(is.numeric)))
+      )
+    ) |>
+    filter(ENERGY > 0) |>
+    select(-ENERGY) |>
+    ungroup()
+}
+
+NTD_ENERGY <- load_ntd_energy()
+```
+
+> The 2025 National Transit Database (NTD) Energy Consumption dataset measures annual transit fuel and power usage at one row per agency and transit mode. The data are loaded from a locally cached Excel workbook (2025_ntd_energy.xlsx) to preserve reproducibility across Federal Transit Administration (FTA)-provided file revisions. The ingestion pipeline (load_ntd_energy()) standardizes missing entries to zero, aggregates across types of service, and filters out zero-energy records. The resulting table captures `r scales::comma(nrow(NTD_ENERGY))` active agency-mode observations spanning `r scales::comma(n_distinct(NTD_ENERGY[["NTD ID"]]))` transit agencies and `r n_distinct(NTD_ENERGY$Mode)` distinct modes. Across these records, the table details consumption of diesel, gasoline, compressed natural gas (CNG), bio-diesel, electric propulsion, and other fuel sources to quantify direct tailpipe emissions and propulsion energy footprints.
+
+## Transit Service Provided (Task 1c)
+
+```{r}
+#| label: task1c-ntd-service
+load_ntd_service <- function() {
+  # Create 'data/mp02' directory if not already present
+  DATA_DIR <- fs::path("data", "mp02")
+  fs::dir_create(DATA_DIR, recurse = TRUE)
+
+  NTD_SERVICE_FILE <- fs::path(DATA_DIR, "2025_ntd_service.csv")
+
+  if (!fs::file_exists(NTD_SERVICE_FILE)) {
+    request("https://data.transportation.gov/resource/4fir-qbim.csv") |>
+      req_url_query(`$query` = paste(
+        "SELECT `_5_digit_ntd_id` AS `NTD_ID`",
+        "`max_agency` AS `AGENCY`",
+        "`max_reporter_type` AS `reporter_type`",
+        "`max_organization_type` AS `organization_type`",
+        "`max_city` AS `city`",
+        "`max_state` AS `state`",
+        "`mode`",
+        "`type_of_service`",
+        "`max_primary_uza_code` as `uza_code`",
+        "`max_primary_uza_name` as `uza_name`",
+        "`max_primary_uza_area_sq_miles` as `uza_sq_miles`",
+        "`max_primary_uza_population` as `uza_population`",
+        "`max_service_area_sq_miles` as `service_area_sq_miles`",
+        "`max_service_area_population` as `service_area_population`",
+        "`questionable_record` as `flagged_likely_inaccurate`",
+        "`sum_unlinked_passenger_trips_upt` as `total_upt`",
+        "`sum_passenger_miles` WHERE caseless_one_of(`report_year`, '2025') limit 50000",
+        sep = ","
+      )) |>
+      req_headers(
+        `User-Agent` = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:149.0) Gecko/20100101 Firefox/149.0"
+      ) |>
+      req_perform(NTD_SERVICE_FILE)
+  }
+
+  if (file.info(NTD_SERVICE_FILE)$size < 1e4) {
+    cat("I was unable to download the NTD Service File. Please try again.\n")
+    stop("Download failed. Please delete the corrupted file by running `unlink('data/mp02/2025_ntd_service.csv')` and try again.")
+  }
+
+  read_csv(NTD_SERVICE_FILE) |>
+    mutate(flagged_likely_inaccurate = !is.na(flagged_likely_inaccurate))
+}
+
+NTD_SERVICE <- load_ntd_service()
+```
+
+
+> The 2025 FTA NTD Service by Agency report quantifies public transit ridership and geographic context, with one row for each agency, transit mode, and type of service (TOS). Retrieved through the Socrata Open Data API (load_ntd_service), the dataset comprises `r scales::comma(nrow(NTD_SERVICE))` service records across `r scales::comma(n_distinct(NTD_SERVICE$NTD_ID))` agencies, including `r sum(NTD_SERVICE$flagged_likely_inaccurate)` records flagged as potentially inaccurate. It also includes state, city, and Urbanized Area population and square-mileage metadata. Crucially, the table provides the core service volume metrics—Unlinked Passenger Trips and total passenger miles—that serve as the denominator for normalizing emissions per passenger mile and benchmarking transit against private automobile travel.
+
+# Data Cleaning and Preparation
+
+> Before merging the federal databases, I verify the table structures, standardize join-key data types, and align table grains to prevent silent data loss or artificial inflation. Because the inputs come in different file formats, structural validation revealed two critical issues to resolve before joining: the NTD agency identifier was stored as a number (for example, 1), while the NTD_SERVICE identifier was stored as a zero-padded, five-character string. I therefore standardize both keys as five-character, zero-padded strings. In addition, NTD_SERVICE is recorded at a finer grain (agency × mode × type of service) than NTD_ENERGY (agency × mode), so I aggregate NTD_SERVICE to the agency × mode level before joining.
+
+## Structure checks
+
+```{r}
+#| label: structure-checks
+#| output: false
+# Baseline checks from MP01. Output is suppressed in the rendered report
+# (the assignment says this is not required) but the checks still run.
+glimpse(EIA_SEP_REPORT)
+glimpse(NTD_ENERGY)
+glimpse(NTD_SERVICE)
+
+stopifnot(nrow(EIA_SEP_REPORT) == 50)
+stopifnot(!anyNA(EIA_SEP_REPORT$CO2_MWh))
+stopifnot(nrow(NTD_SERVICE) < 50000)      # the Socrata query caps at 50,000
+
+# Join-key types: one comes from Excel, the other from CSV.
+class(NTD_ENERGY$`NTD ID`)
+class(NTD_SERVICE$NTD_ID)
+```
+
+```{r}
+#| label: align-join-keys
+# Put both NTD ID columns on the same (character) footing so the join matches.
+# Align NTD join keys.
+# NTD Energy imports IDs numerically (e.g. 1),
+# while NTD Service uses five-character IDs (e.g. "00001").
+
+NTD_ENERGY <- NTD_ENERGY |>
+  mutate(
+    `NTD ID` = str_pad(
+      as.character(`NTD ID`),
+      width = 5,
+      side = "left",
+      pad = "0"
+    )
+  )
+
+NTD_SERVICE <- NTD_SERVICE |>
+  mutate(
+    NTD_ID = str_pad(
+      as.character(NTD_ID),
+      width = 5,
+      side = "left",
+      pad = "0"
+    )
+  )
+
+stopifnot(
+  !anyNA(NTD_ENERGY$`NTD ID`),
+  !anyNA(NTD_SERVICE$NTD_ID)
+)
+
+stopifnot(
+  all(str_length(NTD_ENERGY$`NTD ID`) == 5),
+  all(str_length(NTD_SERVICE$NTD_ID) == 5)
+)
+```
+
+## Aggregating service to the agency × mode grain
+
+```{r}
+#| label: service-by-mode
+# NTD_SERVICE splits directly-operated (DO) and purchased (PT) service into
+# separate rows. NTD_ENERGY is agency × mode. Joining without aggregating first
+# would duplicate energy rows and inflate every emissions total downstream.
+DUPLICATE_KEYS <- NTD_SERVICE |>
+  count(NTD_ID, mode) |>
+  filter(n > 1)
+
+SERVICE_BY_MODE <- NTD_SERVICE |>
+  summarize(
+    AGENCY              = first(AGENCY),
+    city                = first(city),
+    state               = first(state),
+    uza_name            = first(uza_name),
+    total_upt           = sum(total_upt, na.rm = TRUE),
+    sum_passenger_miles = sum(sum_passenger_miles, na.rm = TRUE),
+    .by = c(NTD_ID, mode)
+  )
+
+# Conservation check: aggregation must not change the national UPT total.
+stopifnot(isTRUE(all.equal(
+  sum(SERVICE_BY_MODE$total_upt),
+  sum(NTD_SERVICE$total_upt, na.rm = TRUE)
+)))
+stopifnot(nrow(SERVICE_BY_MODE) == nrow(distinct(NTD_SERVICE, NTD_ID, mode)))
+```
+
+`r nrow(DUPLICATE_KEYS)` agency × mode pairs appeared on more than one
+row of `NTD_SERVICE` before aggregation.
+
+> These `r nrow(DUPLICATE_KEYS)` duplicate agency × mode keys occurred because the NTD Service report separates directly operated transit from purchased transportation into distinct rows. Joining the tables without first aggregating would have duplicated energy consumption rows and substantially inflated downstream emissions estimates. Collapsing the original `r scales::comma(nrow(NTD_SERVICE))` service rows into `r scales::comma(nrow(SERVICE_BY_MODE))` unique agency × mode records aligns the service table with NTD_ENERGY while passing automated conservation checks.
+
+## Recoding the `Mode` column (Task 2)
+
+> Because NTD codes use two-letter abbreviations that can be difficult to interpret, I mapped the Mode column in NTD_ENERGY to clear, readable names using the NRD glossary, while preserving the original abbreviations in mode_code for clean joins with NTD_SERVICE. Data validation confirms that both databases cover the same `r n_distinct(NTD_ENERGY$Mode)` transit modes, with no mapped records or lost rows.
+
+```{r}
+#| label: task2-distinct-modes
+# Use the raw mode code if Task 2 has already been run in the current session.
+ENERGY_MODE_CODES <- if ("mode_code" %in% names(NTD_ENERGY)) {
+  NTD_ENERGY$mode_code
+} else {
+  NTD_ENERGY$Mode
+}
+
+MODES_IN_ENERGY <- ENERGY_MODE_CODES |>
+  unique() |>
+  sort()
+
+MODES_IN_SERVICE <- NTD_SERVICE |>
+  distinct(mode) |>
+  arrange(mode) |>
+  pull(mode)
+
+MODES_IN_ENERGY
+
+# Modes reported in Service but not represented in Energy Consumption.
+setdiff(MODES_IN_SERVICE, MODES_IN_ENERGY)
+```
+
+```{r}
+#| label: task2-recode
+
+# Preserve the original NTD two-letter code once.
+# This makes the chunk safe to re-run interactively.
+if (!"mode_code" %in% names(NTD_ENERGY)) {
+  NTD_ENERGY <- NTD_ENERGY |>
+    mutate(
+      mode_code = Mode,
+      .before = Mode
+    )
+}
+
+NTD_ENERGY <- NTD_ENERGY |>
+  mutate(
+    Mode = recode_values(
+      mode_code,
+
+      "AR" ~ "Alaska Railroad",
+      "CB" ~ "Commuter Bus",
+      "CC" ~ "Cable Car",
+      "CR" ~ "Commuter Rail",
+      "DR" ~ "Demand Response",
+      "FB" ~ "Ferryboat",
+      "HR" ~ "Heavy Rail",
+      "IP" ~ "Inclined Plane",
+      "LR" ~ "Light Rail",
+      "MB" ~ "Bus",
+      "MG" ~ "Monorail / Automated Guideway",
+      "RB" ~ "Bus Rapid Transit",
+      "SR" ~ "Streetcar Rail",
+      "TB" ~ "Trolleybus",
+      "TR" ~ "Aerial Tramway",
+      "VP" ~ "Vanpool",
+      "YR" ~ "Hybrid Rail",
+
+      default = "Unknown"
+    )
+  )
+
+# Every mode actually present in the Energy table must have a valid mapping.
+UNKNOWN_MODES <- NTD_ENERGY |>
+  filter(Mode == "Unknown") |>
+  distinct(mode_code)
+
+stopifnot(
+  nrow(UNKNOWN_MODES) == 0
+)
+
+# Raw NTD mode codes must still exist and remain two characters long.
+stopifnot(
+  all(!is.na(NTD_ENERGY$mode_code)),
+  all(str_length(NTD_ENERGY$mode_code) == 2)
+)
+
+NTD_ENERGY |>
+  count(
+    Mode,
+    name = "n_agency_mode_rows"
+  ) |>
+  arrange(
+    desc(n_agency_mode_rows)
+  ) |>
+  show_table(
+    caption = "Agency × mode rows in NTD_ENERGY by recoded mode.",
+    page_length = 25
+  )
+```
+
+# Data Integration and Initial Exploration
+
+> This preserves all `r scales::comma(nrow(NTD_ENERGY))` agency-by-mode observations and supports future joins without missing mode categories. Analytically, the database is heavily skewed toward traditional transit: Bus (`r sum(NTD_ENERGY$Mode == "Bus")` rows) and Demand Response (`r sum(NTD_ENERGY$Mode == "Demand Response")` rows) account for nearly three-quarters of all records, while niche systems such as Alaska Railroad, Cable Car, and Aerial Tramway appear only once each. Future cross-mode comparisons must account for this substantial imbalance in sample sizes.
+
+## EIA State Electricity Profiles (Task 3a)
+
+### Five states with the most expensive retail electricity (graph)
+
+```{r}
+#| label: eda-3a1-price-plot
+#| fig-cap: "Average retail electricity price, five most expensive states."
+EIA_SEP_REPORT |>
+  slice_max(electricity_price_MWh, n = 5, with_ties = FALSE) |>
+  plot_ranked_bars(
+    category = state,
+    value    = electricity_price_MWh,
+    title    = "The Top Five States with Highest Retail Electricity Price",
+    subtitle = "Average retail electricity price, dollars per MWh, five most expensive states",
+    xlab     = "Average retail price ($ per MWh)",
+    caption  = "Source: US EIA State Electricity Profiles.",
+    labels   = label_dollar()
+  )
+```
+
+> By plotting the states with highest electricity retail prices, I observe that Hawaii has by far the highest average retail electricity price in the US, at `r scales::dollar(EIA_SEP_REPORT$electricity_price_MWh[EIA_SEP_REPORT$abbreviation == "HI"], accuracy = 1)` per MWh, substantially outpacing the rest of the top five. After Hawaii, California, Connecticut, Rhode Island, and Massachusetts are ranked as the states with the highest-cost of electricity retail prices.
+
+### Five states with the carbon-intensive electricity mix (table)
+
+> Carbon intensity is measured in lbs CO2 emitted per megawatt-hour of electricity generated, rather than by total statewide emissions. Using an intensity metric allows for fair comparisons across states.
+
+```{r}
+#| label: eda-3a2-dirtiest-table
+DIRTIEST_5 <- EIA_SEP_REPORT |>
+  slice_max(CO2_MWh, n = 5, with_ties = FALSE) |>
+  select(State = state,
+         `Pounds of CO2 per MWh` = CO2_MWh,
+         `Primary Source`        = primary_source,
+         `Net Generation (MWh)`  = generation_MWh)
+
+show_table(DIRTIEST_5, caption = "Five states with the highest CO2 intensity of generation.")
+```
+
+> West Virginia has the highest carbon intensity in the country, at `r scales::comma(max(EIA_SEP_REPORT$CO2_MWh))` lbs of CO2 per MWh, followed by Kentucky, Wyoming, Missouri, and Hawaii. This elevated emission rate is driven by heavy reliance on carbon-intensive fossil fuels—especially coal in the four states and petroleum in Hawaii.
+
+### US average pounds of CO2 per MWh, generation-weighted (inline)
+
+```{r}
+#| label: eda-3a3-weighted-average
+US_AVG_CO2_MWh <- EIA_SEP_REPORT |>
+  summarize(
+    weighted =
+      sum(CO2_MWh * generation_MWh, na.rm = TRUE) /
+      sum(generation_MWh, na.rm = TRUE)
+  ) |>
+  pull(weighted)
+
+US_NAIVE_CO2_MWh <- mean(
+  EIA_SEP_REPORT$CO2_MWh,
+  na.rm = TRUE
+)
+```
+
+Weighting each state's emission rate by the electricity it actually
+generates, the US average is **`r round(US_AVG_CO2_MWh)` pounds of CO2
+per MWh**. The unweighted mean of the 50 state figures is
+`r round(US_NAIVE_CO2_MWh)`.
+
+> The generation-weighted average (`r round(US_AVG_CO2_MWh)` lbs/MWh) accurately reflects the national grid footprint by accounting for how much power each state actually produces. In contrast, the unweighted simple mean (`r round(US_NAIVE_CO2_MWh)` lbs/MWh) is biased upward by `r round(US_NAIVE_CO2_MWh - US_AVG_CO2_MWh, 2)` lbs/MWh because it gives small, high-intensity states the same weight as large, cleaner-generating states.
+
+### The three rarest primary energy sources (table)
+
+```{r}
+#| label: eda-3a4-rarest-sources
+RAREST_SOURCES <- EIA_SEP_REPORT |>
+  summarize(
+    n_states          = n(),
+    states            = paste(abbreviation, collapse = ", "),
+    avg_price_per_MWh = mean(electricity_price_MWh),
+    .by = primary_source
+  ) |>
+  slice_min(n_states, n = 3, with_ties = FALSE) |>
+  arrange(n_states) |>
+  select(`Primary Source`        = primary_source,
+         `Number of States`      = n_states,
+         `States`                = states,
+         `Average Retail Price per MWh ($)` = avg_price_per_MWh)
+
+show_table(RAREST_SOURCES,
+           caption = "Least common primary energy sources and the states that rely on them.") |>
+  formatCurrency("Average Retail Price per MWh ($)", digits = 2)
+```
+
+> Petroleum is the rarest primary generation source in the US, serving as the primary source only in Hawaii. Hydroelectric and wind are each the primary source in `r sum(EIA_SEP_REPORT$primary_source == "Hydroelectric")`. Because the next closest source, nuclear, appears in `r sum(EIA_SEP_REPORT$primary_source == "Nuclear")`, these top three categories form a clear cutoff with no tie-breaking required.
+
+### How many times cleaner is New York's electricity than Texas's? (inline)
+
+```{r}
+#| label: eda-3a5-ny-vs-tx
+CO2_NY <- EIA_SEP_REPORT |> filter(abbreviation == "NY") |> pull(CO2_MWh)
+CO2_TX <- EIA_SEP_REPORT |> filter(abbreviation == "TX") |> pull(CO2_MWh)
+NY_VS_TX <- CO2_TX / CO2_NY
+```
+
+Texas emits `r CO2_TX` pounds of CO2 per MWh versus `r CO2_NY` in New
+York, so New York's mix is **`r round(NY_VS_TX, 2)` times cleaner** than
+Texas's.
+
+> New York’s grid emits `r CO2_NY` lbs CO2/MWh, compared with `r CO2_TX` lbs CO2/MWh in Texas. This means Texas’s electricity mix is roughly `r scales::percent(NY_VS_TX - 1, accuracy = 0.1)` more carbon-intensive than New York’s.
+
+## NTD Energy Usage (Task 3b)
+
+### Amounts of each fuel type used across all US transit (graph)
+
+> Because combustion fuels are measured by liquid volume (in gallons), while electrical energy is measured in kWh, the two categories cannot be summed. They are therefore plotted in separate panels with independent scales.
+
+```{r}
+#| label: eda-3b2-fuel-long
+
+# Keep only actual fuel and electricity-consumption variables.
+# Combustion fuels are measured in gallons; electric energy is measured in kWh.
+FUEL_LONG <- NTD_ENERGY |>
+  pivot_longer(
+    cols = matches("^(Gallons of|Kilowatt hours of)"),
+    names_to = "fuel",
+    values_to = "amount"
+  ) |>
+  mutate(
+    unit = if_else(
+      str_detect(fuel, "^Kilowatt"),
+      "Kilowatt-hours",
+      "Gallons"
+    ),
+    fuel = fuel |>
+      str_remove("^Gallons of ") |>
+      str_remove("^Kilowatt hours of ")
+  )
+
+FUEL_TOTALS <- FUEL_LONG |>
+  summarize(
+    total = sum(amount, na.rm = TRUE),
+    .by = c(fuel, unit)
+  ) |>
+  filter(total > 0)
+```
+
+```{r}
+#| label: eda-3b2-fuel-plot
+#| fig-cap: "Total fuel consumed by US public transit in 2025, by fuel type."
+
+FUEL_TOTALS_PLOT <- FUEL_TOTALS |>
+  mutate(
+    highlight =
+      fuel %in% c(
+        "Diesel Fuel",
+        "Compressed Natural Gas",
+        "Gasoline",
+        "Electric Propulsion",
+        "Electric Battery"
+      ),
+
+    compact_value =
+      case_when(
+        total >= 1e9 ~
+          paste0(
+            round(total / 1e9, 2),
+            "B"
+          ),
+
+        total >= 1e6 ~
+          paste0(
+            round(total / 1e6, 1),
+            "M"
+          ),
+
+        total >= 1e3 ~
+          paste0(
+            round(total / 1e3, 1),
+            "K"
+          ),
+
+        TRUE ~
+          label_comma()(total)
+      ),
+
+    value_label =
+      case_when(
+        highlight & unit == "Gallons" ~
+          paste0(
+            compact_value,
+            " gal"
+          ),
+
+        highlight & unit == "Kilowatt-hours" ~
+          paste0(
+            compact_value,
+            " kWh"
+          ),
+
+        TRUE ~ ""
+      )
+  )
+
+
+ggplot(
+  FUEL_TOTALS_PLOT,
+  aes(
+    x = total,
+    y = fct_reorder(
+      fuel,
+      total
+    ),
+    fill = unit
+  )
+) +
+
+  geom_col(
+    width = 0.7,
+    show.legend = FALSE
+  ) +
+
+  # Labels only for the major fuel/electricity categories
+  geom_text(
+    aes(
+      label = value_label
+    ),
+    hjust = -0.10,
+    size = 3.5,
+    fontface = "bold",
+    show.legend = FALSE
+  ) +
+
+  facet_wrap(
+    ~ unit,
+    scales = "free",
+    ncol = 1
+  ) +
+
+  scale_x_continuous(
+    labels = label_comma(),
+    expand = expansion(
+      c(0, 0.18)
+    )
+  ) +
+
+  scale_fill_manual(
+    values = c(
+      "Gallons" = GTA_GREEN,
+      "Kilowatt-hours" = GTA_ACCENT
+    )
+  ) +
+
+  labs(
+    title =
+      "Fuel and Electricity Used by US Public Transit",
+
+    subtitle =
+      "Combustion fuels are measured in gallons; electricity is measured in kilowatt-hours",
+
+    x = NULL,
+    y = NULL,
+
+    caption =
+      "Source: FTA National Transit Database, 2025 Annual Database (Energy Consumption)."
+  ) +
+
+  theme(
+    panel.grid.major.y =
+      element_blank(),
+
+    plot.title.position =
+      "plot",
+
+    plot.caption =
+      element_text(
+        hjust = 0,
+        colour = "grey40"
+      ),
+
+    strip.text =
+      element_text(
+        face = "bold",
+        hjust = 0
+      )
+  )
+```
+
+> Among combustion fuels, Diesel Fuel overwhelmingly dominates US transit consumption, at `r round(FUEL_TOTALS$total[FUEL_TOTALS$fuel == "Diesel Fuel"] / 1e6, 1)` million gallons—more than Compressed Natural Gas (CNG) (`r round(FUEL_TOTALS$total[FUEL_TOTALS$fuel == "Compressed Natural Gas"] / 1e6, 1)` million gallons) and far more than Gasoline (`r round(FUEL_TOTALS$total[FUEL_TOTALS$fuel == "Gasoline"] / 1e6, 1)` million gallons). On the electric side, Electric Propulsion (`r round(FUEL_TOTALS$total[FUEL_TOTALS$fuel == "Electric Propulsion"] / 1e9, 2)` billion kWh) accounts for nearly all transit electricity usage, surpassing Electric Battery consumption (`r round(FUEL_TOTALS$total[FUEL_TOTALS$fuel == "Electric Battery"] / 1e6, 1)` million kWh).
+
+## NTD Service (Task 3c)
+
+### Average trip length on MTA New York City Transit (inline)
+
+> After inspecting all agencies operating within New York’s urbanized area, I isolated the primary municipal operator by filtering AGENCY specifically for “MTA New York City Transit,” rather than filtering by city name, since MTA operations span multiple boroughs.
+
+```{r}
+#| label: eda-3c2-nyc-agencies
+#| output: false
+# Inspect before filtering: MTA services are split across several NTD IDs and
+# several cities (New York City, Brooklyn, ...). Do not filter on `city` alone.
+NTD_SERVICE |>
+  filter(str_detect(uza_name, "New York")) |>
+  distinct(NTD_ID, AGENCY, city, state) |>
+  arrange(AGENCY)
+```
+
+```{r}
+#| label: eda-3c2-mta-trip-length
+MTA_NYCT <- NTD_SERVICE |>
+  filter(str_detect(AGENCY, regex("^MTA New York City Transit", ignore_case = TRUE)))
+
+stopifnot(nrow(MTA_NYCT) > 0)
+
+MTA_TRIP_LENGTH <- MTA_NYCT |>
+  summarize(
+    upt         = sum(total_upt, na.rm = TRUE),
+    pass_miles  = sum(sum_passenger_miles, na.rm = TRUE),
+    avg_trip_mi = pass_miles / upt
+  )
+```
+
+Across all of its modes, the average trip on MTA New York City Transit
+is `r round(MTA_TRIP_LENGTH$avg_trip_mi, 2)` miles long
+(`r label_comma()(MTA_TRIP_LENGTH$pass_miles)` passenger miles over
+`r label_comma()(MTA_TRIP_LENGTH$upt)` unlinked passenger trips).
+
+> An average trip length of `r round(MTA_TRIP_LENGTH$avg_trip_mi, 2)` miles across `r round(MTA_TRIP_LENGTH$upt / 1e9, 3)` billion unlinked trips (`r round(MTA_TRIP_LENGTH$pass_miles / 1e9, 3)` billion passenger miles) reflects the high-frequency, short-to-medium-distance urban commuting characteristic of dense subway and local bus networks.
+
+### Are all states represented?
+
+```{r}
+#| label: eda-3c5-missing-states
+STATES_IN_SERVICE <- NTD_SERVICE |>
+  filter(!is.na(state), state != "") |>
+  distinct(state) |>
+  pull(state)
+
+MISSING_STATES <- setdiff(state.abb, STATES_IN_SERVICE)          # in R, not in NTD
+EXTRA_REGIONS  <- setdiff(STATES_IN_SERVICE, state.abb)          # in NTD, not a state
+
+MISSING_STATE_NAMES <- state.name[match(MISSING_STATES, state.abb)]
+```
+
+`r if (length(MISSING_STATES) == 0) "All 50 states have at least one transit agency in the 2025 NTD service data." else paste0(length(MISSING_STATES), " state(s) have no agency in the 2025 NTD service data: ", paste(MISSING_STATE_NAMES, collapse = ", "), ".")`
+The data also contains `r length(EXTRA_REGIONS)` region code(s) that are
+not states: `r paste(EXTRA_REGIONS, collapse = ", ")`.
+
+> Although all 50 US states are represented, transit agencies in the `r length(EXTRA_REGIONS)` additional non-state jurisdictions (`r knitr::combine_words(sort(EXTRA_REGIONS))`) lack matching profiles in the state-level EIA table. They will receive NA values for CO2 intensity upon joining, requiring separate handling during the final awards evaluation.
+
+# Data Analysis
+
+> To evaluate environmental performance across U.S. transit providers, the analysis follows a four-stage pipeline at the agency-by-mode level. First, energy consumption records from the National Transit Database (NTD_ENERGY) are joined with operational service metrics (SERVICE_BY_MODE) and state-level electricity emission factors (EIA_SEP_REPORT), preserving all 1,134 agency-by-mode observations. Second, physical fuel volumes and kWh of electricity are converted into pounds of CO2 using standardized EIA and EPA emission coefficients. Third, mode-level emissions are aggregated at the agency level to establish each operator’s total carbon footprint. Finally, these totals are normalized by unlinked passenger trips and passenger miles to measure operational efficiency and rank agencies fairly, regardless of system size.
+
+## Calculating total emissions (Task 5)
+
+### Joining the three tables
+
+```{r}
+#| label: task5-join
+
+# Task 5 assumes Task 2 has already preserved the raw NTD mode code.
+stopifnot(
+  "mode_code" %in% names(NTD_ENERGY)
+)
+
+# Standardize join keys locally without modifying the source objects.
+NTD_ENERGY_JOIN <- NTD_ENERGY |>
+  mutate(
+    `NTD ID` = str_pad(
+      as.character(`NTD ID`),
+      width = 5,
+      side = "left",
+      pad = "0"
+    )
+  )
+
+SERVICE_BY_MODE_JOIN <- SERVICE_BY_MODE |>
+  mutate(
+    NTD_ID = str_pad(
+      as.character(NTD_ID),
+      width = 5,
+      side = "left",
+      pad = "0"
+    )
+  )
+
+# Confirm that both join keys now use the same type and format.
+stopifnot(
+  is.character(NTD_ENERGY_JOIN$`NTD ID`),
+  is.character(SERVICE_BY_MODE_JOIN$NTD_ID),
+  all(str_length(NTD_ENERGY_JOIN$`NTD ID`) == 5),
+  all(str_length(SERVICE_BY_MODE_JOIN$NTD_ID) == 5)
+)
+
+EMISSIONS <- NTD_ENERGY_JOIN |>
+  left_join(
+    SERVICE_BY_MODE_JOIN,
+    join_by(
+      `NTD ID` == NTD_ID,
+      mode_code == mode
+    )
+  ) |>
+  left_join(
+    EIA_SEP_REPORT |>
+      select(
+        abbreviation,
+        CO2_MWh,
+        primary_source
+      ),
+    join_by(
+      state == abbreviation
+    )
+  )
+
+# The join must not multiply agency × mode rows.
+stopifnot(
+  nrow(EMISSIONS) == nrow(NTD_ENERGY_JOIN)
+)
+
+JOIN_DIAGNOSTICS <- EMISSIONS |>
+  summarize(
+    rows = n(),
+
+    unmatched_to_service =
+      sum(is.na(AGENCY)),
+
+    matched_service_missing_state =
+      sum(!is.na(AGENCY) & is.na(state)),
+
+    matched_service_no_eia =
+      sum(
+        !is.na(AGENCY) &
+        !is.na(state) &
+        is.na(CO2_MWh)
+      ),
+
+    matched_service_with_eia =
+      sum(
+        !is.na(AGENCY) &
+        !is.na(CO2_MWh)
+      )
+  )
+
+JOIN_DIAGNOSTICS |>
+  show_table(caption = "Join diagnostics: agency × mode rows by match status.")
+
+NON_EIA_REGIONS <- EMISSIONS |>
+  filter(
+    !is.na(AGENCY),
+    !is.na(state),
+    is.na(CO2_MWh)
+  ) |>
+  count(
+    state,
+    sort = TRUE
+  )
+
+NON_EIA_REGIONS |>
+  rename(Region = state, `Agency × mode rows` = n) |>
+  show_table(caption = "Rows with service data but no EIA state profile.")
+```
+
+> All `r scales::comma(JOIN_DIAGNOSTICS$rows)` agency-by-mode rows matched cleanly to the NTD service table, with zero unmatched records (unmatched_to_service = `r JOIN_DIAGNOSTICS$unmatched_to_service`), while `r JOIN_DIAGNOSTICS$matched_service_no_eia` rows—`r NON_EIA_REGIONS$n[NON_EIA_REGIONS$state == "PR"]` in Puerto Rico (PR) and `r NON_EIA_REGIONS$n[NON_EIA_REGIONS$state == "DC"]` in the District of Columbia (DC)—lacked a corresponding state-level EIA electricity profile. Rather than discarding all `r JOIN_DIAGNOSTICS$matched_service_no_eia` records outright, fuel-only operations were retained, and only the `r sum(is.na(EMISSIONS$CO2_MWh) & (EMISSIONS[["Kilowatt hours of Electric Battery"]] + EMISSIONS[["Kilowatt hours of Electric Propulsion"]]) > 0)` rows that actively consume electricity in DC and PR, where no grid emission rate can be assigned, received NA totals and were excluded from the final awards evaluation.
+
+### Converting fuel to CO2: aligning NTD fuel names to EIA coefficients
+
+```{r}
+#| label: task5-conversion-factors
+
+# ============================================================
+# ACCOUNTING / CONVERSION ASSUMPTIONS
+# ============================================================
+
+# FALSE:
+# exclude biogenic CO2 from biodiesel and ethanol from the reported
+# fossil/energy-related CO2 total.
+#
+# TRUE:
+# count physical combustion CO2 using EPA mobile-combustion factors.
+BIOGENIC_FULL_COMBUSTION <- FALSE
+
+
+# NTD allows CNG gallon equivalents to be based on gasoline or diesel.
+# The annual file does not identify the basis row by row.
+# Keep the assumption explicit so it can be changed for sensitivity analysis.
+CNG_EQUIV_BASIS <- "GGE"
+
+stopifnot(
+  CNG_EQUIV_BASIS %in% c("GGE", "DGE")
+)
+
+
+# NTD 2025 Policy Manual:
+# gasoline gallon equivalent = 114,000 BTU
+# diesel gallon equivalent   = 138,000 BTU
+
+CNG_BTU_PER_EQ_GAL <- if (
+  CNG_EQUIV_BASIS == "GGE"
+) {
+  114000
+} else {
+  138000
+}
+
+
+# EIA natural gas coefficient:
+# 116.65 lb CO2 per MMBtu
+CNG_LBS_PER_EQ_GAL <-
+  116.65 * CNG_BTU_PER_EQ_GAL / 1e6
+
+
+# EPA 2025 physical combustion factors are reported in kg CO2 / gallon.
+KG_TO_LB <- 2.20462
+
+BIODIESEL_FULL_LBS_PER_GAL <- 9.45 * KG_TO_LB
+ETHANOL_FULL_LBS_PER_GAL   <- 5.75 * KG_TO_LB
+LNG_LBS_PER_GAL            <- 4.50 * KG_TO_LB
+
+
+# ============================================================
+# CO2 FACTOR TABLE
+# ============================================================
+
+CO2_FACTORS <- tribble(
+
+  ~ntd_column,
+  ~factor_source,
+  ~lbs_co2_per_unit,
+  ~unit,
+
+  "Gallons of Diesel Fuel",
+  "EIA",
+  22.45,
+  "gallon",
+
+  "Gallons of Gasoline",
+  "EIA",
+  18.73,
+  "gallon",
+
+  "Gallons of Bunker Fuel",
+  "EIA residual fuel factor",
+  24.78,
+  "gallon",
+
+  "Gallons of Compressed Natural Gas",
+  paste0("NTD ", CNG_EQUIV_BASIS, " assumption + EIA natural-gas factor"),
+  CNG_LBS_PER_EQ_GAL,
+  paste0("equivalent gallon (", CNG_EQUIV_BASIS, ")"),
+
+  "Gallons of Bio-Diesel",
+  if (BIOGENIC_FULL_COMBUSTION)
+    "EPA physical combustion"
+  else
+    "Biogenic CO2 excluded by accounting assumption",
+  if (BIOGENIC_FULL_COMBUSTION)
+    BIODIESEL_FULL_LBS_PER_GAL
+  else
+    0,
+  "gallon",
+
+  "Gallons of Ethanol",
+  if (BIOGENIC_FULL_COMBUSTION)
+    "EPA physical combustion"
+  else
+    "Biogenic CO2 excluded by accounting assumption",
+  if (BIOGENIC_FULL_COMBUSTION)
+    ETHANOL_FULL_LBS_PER_GAL
+  else
+    0,
+  "gallon",
+
+  "Gallons of Liquified Petroleum Gas",
+  "EIA propane factor",
+  12.68,
+  "gallon",
+
+  "Gallons of Liquified Nat Gas",
+  "EPA mobile combustion LNG factor",
+  LNG_LBS_PER_GAL,
+  "gallon",
+
+  "Gallons of Hydrogen",
+  "Direct combustion / tailpipe CO2",
+  0,
+  "gallon",
+
+  "Gallons of Kerosene",
+  "EIA kerosene factor",
+  21.78,
+  "gallon"
+)
+```
+
+
+> Mapping NTD energy consumption to EIA emission factors requires reconciling differences in fuel-naming conventions and physical units through two explicit accounting choices. First, following this research's analytical accounting conventions, biodiesel and ethanol are treated as the baseline, having biogenic fuels as 0 lbs CO2/gal, rather than being assigned full tailpipe combustion factors. Second, because the NTD reports Compressed Natural Gas (CNG) in equivalent liquid gallons rather than cubic feet, CNG volumes are standardized as Gasoline Gallon Equivalents (GGE) at `r scales::comma(CNG_BTU_PER_EQ_GAL)` BTU per gallon and multiplied by the EIA natural gas factor (116.65 lbs CO2/MMBtu), ensuring complete coverage across all `r sum(colSums(NTD_ENERGY[grep("^Gallons of ", names(NTD_ENERGY))]) > 0)` actively consumed combustion fuels.
+
+```{r}
+#| label: task5-factor-coverage
+#| output: false
+
+# Identify every combustion fuel with positive reported use.
+ACTIVE_FUEL_TOTALS <- NTD_ENERGY |>
+  summarize(
+    across(
+      matches("^Gallons of "),
+      ~ sum(.x, na.rm = TRUE)
+    )
+  ) |>
+  pivot_longer(
+    everything(),
+    names_to = "ntd_column",
+    values_to = "total"
+  ) |>
+  filter(total > 0)
+
+# Every actively used fuel must have a CO2 factor.
+UNCOVERED_ACTIVE_FUELS <- setdiff(
+  ACTIVE_FUEL_TOTALS$ntd_column,
+  CO2_FACTORS$ntd_column
+)
+
+if (length(UNCOVERED_ACTIVE_FUELS) > 0) {
+  stop(
+    "Active fuel columns with no CO2 factor: ",
+    paste(
+      UNCOVERED_ACTIVE_FUELS,
+      collapse = ", "
+    )
+  )
+}
+
+stopifnot(
+  nrow(ACTIVE_FUEL_TOTALS) > 0
+)
+
+```
+
+### Total emissions per agency × mode
+
+```{r}
+#| label: task5-emissions
+
+# Only factors corresponding to columns that actually exist in EMISSIONS.
+CO2_FACTORS_PRESENT <- CO2_FACTORS |>
+  filter(
+    ntd_column %in% names(EMISSIONS)
+  )
+
+FACTOR_VECTOR <- CO2_FACTORS_PRESENT$lbs_co2_per_unit
+
+
+EMISSIONS <- EMISSIONS |>
+  rowwise() |>
+  mutate(
+
+    # Combustion/direct fuel CO2
+    co2_from_fuel_lbs = sum(
+      c_across(
+        all_of(CO2_FACTORS_PRESENT$ntd_column)
+      ) * FACTOR_VECTOR,
+      na.rm = TRUE
+    ),
+
+    # Electricity reported by NTD in kWh
+    electric_kwh =
+      `Kilowatt hours of Electric Battery` +
+      `Kilowatt hours of Electric Propulsion`,
+
+    # Important:
+    # 0 kWh requires no EIA rate.
+    # Positive electricity use with no state EIA profile remains unknown.
+    co2_from_elec_lbs = case_when(
+
+      electric_kwh == 0 ~ 0,
+
+      !is.na(CO2_MWh) ~
+        electric_kwh / 1000 * CO2_MWh,
+
+      TRUE ~ NA_real_
+    ),
+
+    co2_total_lbs = case_when(
+
+      is.na(co2_from_elec_lbs) ~
+        NA_real_,
+
+      TRUE ~
+        co2_from_fuel_lbs + co2_from_elec_lbs
+    )
+  ) |>
+  ungroup()
+
+stopifnot(
+  length(FACTOR_VECTOR) ==
+    length(CO2_FACTORS_PRESENT$ntd_column)
+)
+```
+
+```{r}
+#| label: task5-top-emitters
+
+TOP_EMITTERS_10 <- EMISSIONS |>
+  filter(
+    !is.na(co2_total_lbs)
+  ) |>
+  slice_max(
+    co2_total_lbs,
+    n = 10,
+    with_ties = FALSE
+  ) |>
+  transmute(
+    Agency = `Agency Name`,
+    Mode,
+    State = state,
+
+    `CO2 from Fuel (tons)` =
+      co2_from_fuel_lbs / 2000,
+
+    `CO2 from Grid (tons)` =
+      co2_from_elec_lbs / 2000,
+
+    `Total CO2 (tons)` =
+      co2_total_lbs / 2000
+  )
+
+
+TOP_EMITTERS_10 |>
+  show_table(
+    caption =
+      "Ten largest agency × mode emitters (short tons of CO2)."
+  )
+```
+
+> The top-10 emissions table passes a clear analytical “sniff test”: the largest absolute emitters are major metropolitan transit networks, led by MTA New York City Transit Heavy Rail (`r scales::comma(TOP_EMITTERS_10[["Total CO2 (tons)"]][TOP_EMITTERS_10$Mode == "Heavy Rail" & str_detect(TOP_EMITTERS_10$Agency, "^MTA New York City Transit")])` short tons) and MTA New York City Transit Bus (`r scales::comma(TOP_EMITTERS_10[["Total CO2 (tons)"]][TOP_EMITTERS_10$Mode == "Bus" & str_detect(TOP_EMITTERS_10$Agency, "^MTA New York City Transit")])` short tons). Notably, the results confirm a sharp structural split by mode: electric rail emissions are driven almost entirely by indirect power-grid generation (100% grid-based for NYC Subway); commuter rail systems rely on a hybrid of diesel and grid electricity; and bus and ferry networks (such as LA Metro, CTA, and Washington State Ferries) are dominated by direct tailpipe fuel combustion. Because these raw totals reflect system scale rather than efficiency, normalizing by ridership is essential before ranking agencies.
+
+## Normalising emissions to transit usage (Task 6)
+
+> Raw total CO₂ emissions reflect system scale rather than environmental efficiency, penalizing high-capacity metropolitan networks simply for moving more people. Therefore, emissions and ridership must be aggregated at the complete-agency level before analysis to ensure that every mode operated by an agency is accounted for consistently.
+
+```{r}
+#| label: task6-agency-level
+
+# ============================================================
+# TASK 6A - AGGREGATE TO COMPLETE AGENCY LEVEL
+# ============================================================
+
+# If any mode for an agency lacks a usable total-emissions estimate,
+# exclude the entire agency so that awards are not based on partial operations.
+
+AGENCY_COMPLETENESS <- EMISSIONS |>
+  summarize(
+    n_modes_total = n(),
+    n_modes_complete = sum(!is.na(co2_total_lbs)),
+    all_modes_complete = all(!is.na(co2_total_lbs)),
+    .by = `NTD ID`
+  )
+
+
+# Confirm that an agency does not carry conflicting state assignments.
+AGENCY_STATE_CHECK <- EMISSIONS |>
+  summarize(
+    n_states = n_distinct(state, na.rm = TRUE),
+    .by = `NTD ID`
+  ) |>
+  filter(n_states > 1)
+
+stopifnot(
+  nrow(AGENCY_STATE_CHECK) == 0
+)
+
+
+AGENCY_LEVEL_RAW <- EMISSIONS |>
+  inner_join(
+    AGENCY_COMPLETENESS |>
+      filter(all_modes_complete),
+    join_by(`NTD ID`)
+  ) |>
+  summarize(
+    agency       = first(`Agency Name`),
+    state        = first(state),
+    uza_name     = first(uza_name),
+
+    co2_lbs      = sum(co2_total_lbs, na.rm = TRUE),
+    co2_fuel_lbs = sum(co2_from_fuel_lbs, na.rm = TRUE),
+    co2_elec_lbs = sum(co2_from_elec_lbs, na.rm = TRUE),
+
+    electric_kwh = sum(electric_kwh, na.rm = TRUE),
+
+    upt          = sum(total_upt, na.rm = TRUE),
+    pass_miles   = sum(sum_passenger_miles, na.rm = TRUE),
+
+    n_modes      = n(),
+    CO2_MWh      = first(CO2_MWh),
+
+    .by = `NTD ID`
+  ) |>
+  filter(
+    upt > 0,
+    pass_miles > 0
+  ) |>
+  mutate(
+    lbs_per_upt =
+      co2_lbs / upt,
+
+    lbs_per_pass_mile =
+      co2_lbs / pass_miles
+  )
+
+
+N_ENERGY_AGENCIES     <- n_distinct(EMISSIONS$`NTD ID`)
+N_INCOMPLETE_AGENCIES <- sum(!AGENCY_COMPLETENESS$all_modes_complete)
+N_COMPLETE_AGENCIES   <- nrow(AGENCY_LEVEL_RAW)
+
+INCOMPLETE_AGENCIES <- EMISSIONS |>
+  semi_join(
+    AGENCY_COMPLETENESS |>
+      filter(!all_modes_complete),
+    join_by(`NTD ID`)
+  ) |>
+  distinct(
+    `NTD ID`,
+    `Agency Name`,
+    state
+  )
+
+INCOMPLETE_AGENCIES |>
+  rename(Agency = `Agency Name`, Region = state) |>
+  show_table(caption = "Agencies excluded: at least one electric mode has no state grid factor.")
+
+
+EXPECTED_COMPLETE_EMISSIONS <- EMISSIONS |>
+  semi_join(
+    AGENCY_LEVEL_RAW,
+    join_by(`NTD ID`)
+  ) |>
+  summarize(
+    total = sum(co2_total_lbs, na.rm = TRUE)
+  ) |>
+  pull(total)
+
+stopifnot(
+  isTRUE(
+    all.equal(
+      sum(AGENCY_LEVEL_RAW$co2_lbs),
+      EXPECTED_COMPLETE_EMISSIONS
+    )
+  )
+)
+```
+
+Of the `r N_ENERGY_AGENCIES` agencies in the energy table,
+`r N_INCOMPLETE_AGENCIES` are excluded here and `r N_COMPLETE_AGENCIES`
+remain with positive ridership and passenger miles.
+
+### Size tiers
+
+```{r}
+#| label: task6-upt-distribution
+
+# ============================================================
+# TASK 6B - INSPECT RIDERSHIP DISTRIBUTION
+# ============================================================
+
+UPT_DECILES <- quantile(
+  AGENCY_LEVEL_RAW$upt,
+  probs = seq(0, 1, by = 0.1),
+  na.rm = TRUE
+) |>
+  round() |>
+  enframe(
+    name = "Decile",
+    value = "Annual UPT"
+  )
+
+UPT_DECILES |>
+  show_table(
+    caption =
+      "Deciles of annual unlinked passenger trips across complete agencies.",
+    page_length = 11
+  )
+
+
+UPT_DISTRIBUTION <- AGENCY_LEVEL_RAW |>
+  summarize(
+    n_agencies = n(),
+    minimum = min(upt),
+    q25 = quantile(upt, .25),
+    median = median(upt),
+    q75 = quantile(upt, .75),
+    p90 = quantile(upt, .90),
+    p95 = quantile(upt, .95),
+    maximum = max(upt)
+  )
+```
+
+```{r}
+#| label: task6-size-tiers
+
+# ============================================================
+# TASK 6C - APPLY SIZE TIERS
+# ============================================================
+
+UPT_FLOOR   <- 1e5
+TIER_BREAKS <- c(0, 1e6, 2e7, Inf)
+TIER_LABELS <- c(
+  "Small",
+  "Medium",
+  "Large"
+)
+
+AGENCY_LEVEL <- AGENCY_LEVEL_RAW |>
+  filter(
+    upt >= UPT_FLOOR
+  ) |>
+  mutate(
+    size = cut(
+      upt,
+      breaks = TIER_BREAKS,
+      labels = TIER_LABELS,
+      include.lowest = TRUE,
+      right = FALSE
+    )
+  )
+
+stopifnot(
+  !anyNA(AGENCY_LEVEL$size)
+)
+
+TIER_RANGES <- AGENCY_LEVEL |>
+  summarize(
+    n_agencies  = n(),
+    minimum_upt = min(upt),
+    median_upt  = median(upt),
+    maximum_upt = max(upt),
+    .by = size
+  ) |>
+  arrange(size)
+
+TIER_RANGES |>
+  rename(Tier = size, Agencies = n_agencies,
+         `Minimum UPT` = minimum_upt, `Median UPT` = median_upt,
+         `Maximum UPT` = maximum_upt) |>
+  show_table(caption = paste0("Size tiers after applying the ",
+                              label_comma()(UPT_FLOOR), " UPT floor."))
+```
+
+> To prevent small denominators from distorting efficiency ratios—where specialized or low-frequency operators with minimal ridership can produce extreme, unstable per-trip and per-mile figures—I applied a minimum threshold of  `r scales::comma(UPT_FLOOR)` annual Un-linked Passenger Trips (UPT).
+
+> Across all `r N_COMPLETE_AGENCIES` complete agencies, this threshold falls just below the 10th percentile (`r scales::comma(quantile(AGENCY_LEVEL_RAW$upt, 0.10))` UPT), excluding only `r N_COMPLETE_AGENCIES - nrow(AGENCY_LEVEL)` micro-agencies (~`r scales::percent((N_COMPLETE_AGENCIES - nrow(AGENCY_LEVEL)) / N_COMPLETE_AGENCIES, accuracy = 0.1)`) while retaining `r nrow(AGENCY_LEVEL)` agencies for award consideration.
+
+> The remaining population is divided into tiers at `r TIER_BREAKS[2] / 1e6` million and `r TIER_BREAKS[3] / 1e6` million UPT: Small (100k to <1M; `r sum(AGENCY_LEVEL$size == "Small")` agencies), Medium (1M to <20M; `r sum(AGENCY_LEVEL$size == "Medium")` agencies), and Large (≥20M; `r sum(AGENCY_LEVEL$size == "Large")` agencies). This places the lower cutoff near the overall median (`r round(UPT_DISTRIBUTION$median / 1e6, 2)`M UPT) and reserves the Large tier for major metropolitan systems above the 90th percentile (`r round(UPT_DISTRIBUTION$p90 / 1e6, 1)`M UPT).
+
+
+```{r}
+#| label: task6-upt-histogram
+#| fig-cap: "Distribution of annual UPT across agencies with the size-tier cut points."
+
+# Positions are calculated on the log scale so the tier labels
+# appear visually near the middle of each ridership range.
+
+TIER_LABEL_POSITIONS <- AGENCY_LEVEL |>
+  count(
+    size,
+    name = "n_agencies"
+  ) |>
+  mutate(
+    x_position =
+      case_when(
+        size == "Small" ~
+          sqrt(
+            UPT_FLOOR *
+              TIER_BREAKS[2]
+          ),
+
+        size == "Medium" ~
+          sqrt(
+            TIER_BREAKS[2] *
+              TIER_BREAKS[3]
+          ),
+
+        size == "Large" ~
+          sqrt(
+            TIER_BREAKS[3] *
+              max(
+                AGENCY_LEVEL$upt,
+                na.rm = TRUE
+              )
+          )
+      ),
+
+    tier_label =
+      paste0(
+        size,
+        "\n",
+        label_comma()(
+          n_agencies
+        ),
+        " agencies"
+      )
+  )
+
+
+TIER_BOUNDARY_LABELS <- tibble(
+  x_position = TIER_BREAKS[2:3],
+  boundary_label = paste(
+    label_number(scale_cut = cut_short_scale())(TIER_BREAKS[2:3]),
+    "UPT"
+  )
+)
+
+
+ggplot(
+  AGENCY_LEVEL,
+  aes(
+    x = upt
+  )
+) +
+
+  geom_histogram(
+    bins = 40,
+    fill = GTA_LIGHT,
+    colour = "white"
+  ) +
+
+  # Size-tier boundaries
+  geom_vline(
+    xintercept =
+      TIER_BREAKS[2:3],
+    linetype = "dashed",
+    colour = GTA_ACCENT
+  ) +
+
+  # Number of agencies in each tier
+  geom_text(
+    data =
+      TIER_LABEL_POSITIONS,
+
+    aes(
+      x = x_position,
+      y = Inf,
+      label = tier_label
+    ),
+
+    inherit.aes = FALSE,
+    vjust = 1.4,
+    size = 3.7,
+    fontface = "bold"
+  ) +
+
+  # Label the actual cut points
+  geom_text(
+    data =
+      TIER_BOUNDARY_LABELS,
+
+    aes(
+      x = x_position,
+      y = 2,
+      label = boundary_label
+    ),
+
+    inherit.aes = FALSE,
+    angle = 90,
+    hjust = 0,
+    size = 3.1,
+    colour = GTA_ACCENT
+  ) +
+
+  scale_x_log10(
+    labels =
+      label_comma()
+  ) +
+
+  labs(
+    title =
+      "Distribution of Transit Agencies by Annual Ridership",
+
+    subtitle =
+      paste0(
+        "Award population: ",
+        label_comma()(
+          nrow(AGENCY_LEVEL)
+        ),
+        " agencies; dashed lines mark the size-tier boundaries"
+      ),
+
+    x =
+      "Annual unlinked passenger trips",
+
+    y =
+      "Number of agencies",
+
+    caption =
+      "Source: FTA National Transit Database, 2025 Annual Database (Service by Agency)."
+  ) +
+
+  theme(
+    plot.title.position =
+      "plot",
+
+    plot.caption =
+      element_text(
+        hjust = 0,
+        colour = "grey40"
+      )
+  )
+```
+
+### Most efficient agencies on each basis
+
+```{r}
+#| label: task6-efficiency-per-mile
+
+EFFICIENCY_PER_MILE <- AGENCY_LEVEL |>
+  slice_min(
+    lbs_per_pass_mile,
+    n = 5,
+    by = size,
+    with_ties = FALSE
+  ) |>
+  arrange(
+    size,
+    lbs_per_pass_mile
+  )
+
+EFFICIENCY_PER_MILE |>
+  transmute(
+    Tier = size,
+    Agency = agency,
+    State = state,
+    `Annual UPT` = upt,
+    `lbs CO2 per Passenger Mile` =
+      round(lbs_per_pass_mile, 3),
+    `lbs CO2 per Trip` =
+      round(lbs_per_upt, 3)
+  ) |>
+  show_table(
+    caption =
+      "Five lowest-emission agencies per passenger mile, by size tier.",
+    digits = 3,
+    page_length = 15
+  ) |>
+  formatRound(
+    "Annual UPT",
+    digits = 0
+  )
+```
+
+```{r}
+#| label: task6-efficiency-per-trip
+
+EFFICIENCY_PER_TRIP <- AGENCY_LEVEL |>
+  slice_min(
+    lbs_per_upt,
+    n = 5,
+    by = size,
+    with_ties = FALSE
+  ) |>
+  arrange(
+    size,
+    lbs_per_upt
+  )
+
+EFFICIENCY_PER_TRIP |>
+  transmute(
+    Tier = size,
+    Agency = agency,
+    State = state,
+    `Annual UPT` = upt,
+    `lbs CO2 per Trip` =
+      round(lbs_per_upt, 3),
+    `lbs CO2 per Passenger Mile` =
+      round(lbs_per_pass_mile, 3)
+  ) |>
+  show_table(
+    caption =
+      "Five lowest-emission agencies per unlinked passenger trip, by size tier.",
+    digits = 3,
+    page_length = 15
+  ) |>
+  formatRound(
+    "Annual UPT",
+    digits = 0
+  )
+```
+
+```{r}
+#| label: task6-efficiency-overlap
+EFFICIENCY_OVERLAP <- inner_join(
+  EFFICIENCY_PER_MILE |>
+    select(
+      size,
+      agency
+    ),
+  EFFICIENCY_PER_TRIP |>
+    select(
+      size,
+      agency
+    ),
+  by = c(
+    "size",
+    "agency"
+  )
+) |>
+  count(
+    size,
+    name = "agencies_in_both_top5"
+  ) |>
+  arrange(size)
+
+EFFICIENCY_OVERLAP |>
+  rename(Tier = size, `Agencies in both top-5 lists` = agencies_in_both_top5) |>
+  show_table(caption = "Overlap between the per-passenger-mile and per-trip top-5 lists.")
+```
+
+> Comparing the top five agencies across both efficiency metrics reveals strong agreement in the Medium (`r EFFICIENCY_OVERLAP$agencies_in_both_top5[EFFICIENCY_OVERLAP$size == "Medium"]` of 5 overlap) and Large (`r EFFICIENCY_OVERLAP$agencies_in_both_top5[EFFICIENCY_OVERLAP$size == "Large"]` of 5 overlap) tiers, but sharp divergence in the Small tier (only `r EFFICIENCY_OVERLAP$agencies_in_both_top5[EFFICIENCY_OVERLAP$size == "Small"]` of 5 overlap, shared solely by Muncie Indiana Transit System). In the Small tier, the two metrics reward fundamentally different operating models: emissions per passenger-mile favor long-distance intercity coaches and regional vanpools (such as Adirondack Transit Lines at `r sprintf("%.3f", AGENCY_LEVEL$lbs_per_pass_mile[str_detect(AGENCY_LEVEL$agency, "^Adirondack")])` lbs/mile but `r sprintf("%.3f", AGENCY_LEVEL$lbs_per_upt[str_detect(AGENCY_LEVEL$agency, "^Adirondack")])` lbs/trip), whereas emissions per trip favor short-distance urban systems (such as City of Milwaukee at `r sprintf("%.3f", AGENCY_LEVEL$lbs_per_upt[str_detect(AGENCY_LEVEL$agency, "^City of Milwaukee")])` lbs/trip).
+
+> In the Large tier, TriMet (Oregon) leads both categories (`r sprintf("%.3f", AGENCY_LEVEL$lbs_per_pass_mile[str_detect(AGENCY_LEVEL$agency, "^Tri-County Metropolitan")])` lbs/mile; `r sprintf("%.3f", AGENCY_LEVEL$lbs_per_upt[str_detect(AGENCY_LEVEL$agency, "^Tri-County Metropolitan")])` lbs/trip), while MTA New York City Transit ranks in the top five on both bases (`r sprintf("%.3f", AGENCY_LEVEL$lbs_per_pass_mile[str_detect(AGENCY_LEVEL$agency, "^MTA New York City Transit")])` lbs/mile; `r sprintf("%.3f", AGENCY_LEVEL$lbs_per_upt[str_detect(AGENCY_LEVEL$agency, "^MTA New York City Transit")])` lbs/trip), demonstrating how high-volume urban transit achieves low per-rider emissions. 
+
+> Finally, the Medium tier’s top two spots—Southern California Regional Rail Authority and San Francisco Bay Area Water Emergency Transportation Authority—register 0.000 emissions on both metrics solely because they operate entirely on biodiesel, which is scored at zero under the biogenic accounting assumption.
+
+## Determining award winners (Task 7)
+
+> To recognize distinct dimensions of environmental performance among U.S. transit operators, I establish two size-tiered awards. Award 1, Greenest Transit Agency, honors the operator with the lowest overall carbon intensity per passenger-mile traveled. Award 2, Cleanest Grid, Best Used, recognizes agencies that pair high fleet electrification with clean regional power grids. Evaluating these metrics separately highlights both direct operational efficiency and strategic alignment between transit electrification and low-carbon electricity generation.
+
+```{r}
+#| label: task7-award-adjustment
+# ============================================================
+# TASK 7A-0 - AWARD EMISSIONS ADJUSTMENT
+# ============================================================
+
+# Task 5 used a biogenic-accounting convention in which biodiesel
+# and ethanol contributed zero CO2.
+#
+# For award ranking, use a physical-combustion sensitivity measure
+# so biodiesel-heavy agencies do not receive artificial zero emissions.
+
+# Reuse the Task 5 constants. If Task 5 already counted physical combustion
+# (BIOGENIC_FULL_COMBUSTION = TRUE) the adjustment must be zero, otherwise the
+# biogenic CO2 would be counted twice.
+BIODIESEL_AWARD_LBS_PER_GAL <-
+  if (BIOGENIC_FULL_COMBUSTION) 0 else BIODIESEL_FULL_LBS_PER_GAL
+
+ETHANOL_AWARD_LBS_PER_GAL <-
+  if (BIOGENIC_FULL_COMBUSTION) 0 else ETHANOL_FULL_LBS_PER_GAL
+
+
+BIOGENIC_AWARD_ADJUSTMENT <- EMISSIONS |>
+  semi_join(
+    AGENCY_LEVEL,
+    join_by(`NTD ID`)
+  ) |>
+  summarize(
+    biogenic_adjustment_lbs =
+      sum(
+        `Gallons of Bio-Diesel` *
+          BIODIESEL_AWARD_LBS_PER_GAL,
+        na.rm = TRUE
+      ) +
+      sum(
+        `Gallons of Ethanol` *
+          ETHANOL_AWARD_LBS_PER_GAL,
+        na.rm = TRUE
+      ),
+
+    .by = `NTD ID`
+  )
+
+
+AWARD_LEVEL <- AGENCY_LEVEL |>
+  left_join(
+    BIOGENIC_AWARD_ADJUSTMENT,
+    join_by(`NTD ID`)
+  ) |>
+  mutate(
+    biogenic_adjustment_lbs =
+      replace_na(
+        biogenic_adjustment_lbs,
+        0
+      ),
+
+    award_co2_lbs =
+      co2_lbs +
+      biogenic_adjustment_lbs,
+
+    award_lbs_per_upt =
+      award_co2_lbs /
+      upt,
+
+    award_lbs_per_pass_mile =
+      award_co2_lbs /
+      pass_miles
+  )
+
+
+N_BIOGENIC_ADJUSTED <- sum(AWARD_LEVEL$biogenic_adjustment_lbs > 0)
+
+AWARD_LEVEL |>
+  filter(biogenic_adjustment_lbs > 0) |>
+  slice_max(biogenic_adjustment_lbs, n = 10) |>
+  transmute(
+    Agency                      = agency,
+    State                       = state,
+    Tier                        = size,
+    `CO2, biogenic excluded (tons)` = co2_lbs / 2000,
+    `Biogenic CO2 added (tons)`     = biogenic_adjustment_lbs / 2000,
+    `CO2 for awards (tons)`         = award_co2_lbs / 2000,
+    `lbs per Passenger Mile (awards)` = award_lbs_per_pass_mile
+  ) |>
+  show_table(caption = "Ten agencies most affected by counting biogenic fuel combustion.",
+             digits = 3) |>
+  formatRound(c("CO2, biogenic excluded (tons)", "Biogenic CO2 added (tons)",
+                "CO2 for awards (tons)"), digits = 0)
+```
+
+`r N_BIOGENIC_ADJUSTED` of the `r nrow(AWARD_LEVEL)` award-eligible
+agencies report bio-diesel or ethanol and are affected by this
+adjustment.
+
+### Award 1: Greenest Transit Agency
+
+```{r}
+#| label: task7-award1-greenest
+# ============================================================
+# TASK 7A - GREENEST TRANSIT AGENCY
+# ============================================================
+
+GREENEST_REFERENCE <- AWARD_LEVEL |>
+  summarize(
+    median_lbs_per_pass_mile =
+      median(
+        award_lbs_per_pass_mile,
+        na.rm = TRUE
+      ),
+
+    p10_lbs_per_pass_mile =
+      quantile(
+        award_lbs_per_pass_mile,
+        0.10,
+        na.rm = TRUE
+      ),
+
+    n_agencies = n(),
+
+    .by = size
+  )
+
+stopifnot(
+  all(
+    GREENEST_REFERENCE$median_lbs_per_pass_mile > 0
+  )
+)
+
+GREENEST_WINNERS <- AWARD_LEVEL |>
+  slice_min(
+    award_lbs_per_pass_mile,
+    n = 1,
+    by = size,
+    with_ties = FALSE
+  ) |>
+  left_join(
+    GREENEST_REFERENCE,
+    join_by(size)
+  ) |>
+  mutate(
+    percent_below_median =
+      1 -
+      award_lbs_per_pass_mile /
+      median_lbs_per_pass_mile
+  ) |>
+  arrange(size)
+
+
+# Reference value for the press release: a typical US passenger vehicle emits
+# about 400 g CO2 per mile (US EPA, "Greenhouse Gas Emissions from a Typical
+# Passenger Vehicle"). With one occupant that is ~0.88 lbs per passenger mile.
+# [VERIFY and cite in the prose.]
+CAR_LBS_PER_MILE <- 400 / 453.592
+
+GREENEST_WINNERS <- GREENEST_WINNERS |>
+  mutate(times_cleaner_than_driving_alone = CAR_LBS_PER_MILE / award_lbs_per_pass_mile)
+
+GREENEST_WINNERS |>
+  transmute(
+    Tier = size,
+    Winner = agency,
+    State = state,
+    `lbs CO2 per Passenger Mile` = award_lbs_per_pass_mile,
+    `Tier Median`                = median_lbs_per_pass_mile,
+    `Percent Below Tier Median`  = percent_below_median,
+    `Times Cleaner than Driving Alone` = times_cleaner_than_driving_alone
+  ) |>
+  show_table(caption = "Greenest Transit Agency winners by size tier.", digits = 3) |>
+  formatPercentage("Percent Below Tier Median", digits = 1) |>
+  formatRound("Times Cleaner than Driving Alone", digits = 1)
+
+stopifnot(
+  nrow(GREENEST_WINNERS) ==
+    n_distinct(AWARD_LEVEL$size)
+)
+
+# ============================================================
+# TASK 7A - SENSITIVITY CHECK
+# ============================================================
+
+BASELINE_GREENEST <- AGENCY_LEVEL |>
+  slice_min(
+    lbs_per_pass_mile,
+    n = 1,
+    by = size,
+    with_ties = TRUE
+  ) |>
+  transmute(
+    size,
+    baseline_winner = agency,
+    baseline_metric = lbs_per_pass_mile
+  )
+
+
+AWARD_SENSITIVITY <- BASELINE_GREENEST |>
+  left_join(
+    GREENEST_WINNERS |>
+      transmute(
+        size,
+        adjusted_winner = agency,
+        adjusted_metric =
+          award_lbs_per_pass_mile
+      ),
+    join_by(size)
+  )
+
+
+AWARD_SENSITIVITY |>
+  rename(Tier = size,
+         `Winner, biogenic excluded` = baseline_winner,
+         `Metric, biogenic excluded` = baseline_metric,
+         `Winner, biogenic counted`  = adjusted_winner,
+         `Metric, biogenic counted`  = adjusted_metric) |>
+  show_table(caption = "Sensitivity of the Greenest award to the biogenic-fuel convention.",
+             digits = 3)
+```
+
+> The Greenest Transit Agency award goes to the single operator in each size tier (Small, Medium, and Large) with the lowest total pounds of CO2 per passenger-mile, evaluated against each tier’s median emissions intensity as the primary peer benchmark, as well as the US EPA single-occupant passenger vehicle benchmark of ~`r round(CAR_LBS_PER_MILE, 2)` lbs CO2/mile. To prevent biodiesel- and ethanol-heavy operators from receiving artificially low, zero-emission scores under biogenic exclusions, award rankings include physical tailpipe combustion factors across all `r N_BIOGENIC_ADJUSTED` affected agencies. On this adjusted basis, the Small-tier winner is `r GREENEST_WINNERS$agency[GREENEST_WINNERS$size == "Small"]` (`r sprintf("%.3f", GREENEST_WINNERS$award_lbs_per_pass_mile[GREENEST_WINNERS$size == "Small"])` lbs/mile, `r scales::percent(GREENEST_WINNERS$percent_below_median[GREENEST_WINNERS$size == "Small"], accuracy = 0.1)` below the `r sprintf("%.3f", GREENEST_WINNERS$median_lbs_per_pass_mile[GREENEST_WINNERS$size == "Small"])` lbs/passenger-mile tier median). The Medium-tier winner is `r GREENEST_WINNERS$agency[GREENEST_WINNERS$size == "Medium"]` (`r sprintf("%.3f", GREENEST_WINNERS$award_lbs_per_pass_mile[GREENEST_WINNERS$size == "Medium"])` lbs/mile, `r scales::percent(GREENEST_WINNERS$percent_below_median[GREENEST_WINNERS$size == "Medium"], accuracy = 0.1)` below the `r sprintf("%.3f", GREENEST_WINNERS$median_lbs_per_pass_mile[GREENEST_WINNERS$size == "Medium"])` tier median), and the Large-tier winner is `r GREENEST_WINNERS$agency[GREENEST_WINNERS$size == "Large"]` (`r sprintf("%.3f", GREENEST_WINNERS$award_lbs_per_pass_mile[GREENEST_WINNERS$size == "Large"])` lbs/mile, `r scales::percent(GREENEST_WINNERS$percent_below_median[GREENEST_WINNERS$size == "Large"], accuracy = 0.1)` below the `r sprintf("%.3f", GREENEST_WINNERS$median_lbs_per_pass_mile[GREENEST_WINNERS$size == "Large"])` tier median).
+
+### Award 2: Cleanest Grid, Best Used
+
+```{r}
+#| label: task7-award2-factors
+# ============================================================
+# TASK 7B-1 - COMMON ENERGY BASIS
+# ============================================================
+
+BTU_PER_KWH <- 3412
+GGE_BTU     <- 114000
+
+
+KWH_PER_UNIT <- c(
+
+  "Gallons of Diesel Fuel" =
+    137381 / BTU_PER_KWH,
+
+  "Gallons of Gasoline" =
+    120214 / BTU_PER_KWH,
+
+  "Gallons of Compressed Natural Gas" =
+    GGE_BTU / BTU_PER_KWH,
+
+  "Gallons of Bio-Diesel" =
+    127960 / BTU_PER_KWH,
+
+  "Gallons of Ethanol" =
+    84530 / BTU_PER_KWH,
+
+  "Gallons of Liquified Petroleum Gas" =
+    91452 / BTU_PER_KWH,
+
+  "Gallons of Liquified Nat Gas" =
+    (0.66 * GGE_BTU) / BTU_PER_KWH,
+
+  "Gallons of Hydrogen" =
+    (0.27 * GGE_BTU) / BTU_PER_KWH,
+
+  "Gallons of Bunker Fuel" =
+    149690 / BTU_PER_KWH,
+
+  "Gallons of Kerosene" =
+    135000 / BTU_PER_KWH
+)
+
+# Every fuel with positive national use must have an energy factor; a factor
+# for a fuel nobody uses is harmless.
+UNCOVERED_ENERGY_FUELS <- setdiff(ACTIVE_FUEL_TOTALS$ntd_column, names(KWH_PER_UNIT))
+if (length(UNCOVERED_ENERGY_FUELS) > 0) {
+  stop("Active fuels with no kWh factor: ", paste(UNCOVERED_ENERGY_FUELS, collapse = ", "))
+}
+
+tibble(
+  `NTD Fuel Column` = names(KWH_PER_UNIT),
+  `kWh-equivalent per Unit` = as.numeric(KWH_PER_UNIT)
+) |>
+  filter(`NTD Fuel Column` %in% ACTIVE_FUEL_TOTALS$ntd_column) |>
+  show_table(caption = "Energy content used to put fuels and electricity on a common kWh basis.",
+             digits = 1)
+```
+
+```{r}
+#| label: task7-agency-electrification_share
+
+# ============================================================
+# TASK 7B-2 - AGENCY ELECTRIFICATION SHARE
+# ============================================================
+
+ACTIVE_ENERGY_COLUMNS <-
+  ACTIVE_FUEL_TOTALS$ntd_column
+
+KWH_FACTOR_VECTOR <-
+  KWH_PER_UNIT[
+    ACTIVE_ENERGY_COLUMNS
+  ]
+
+
+ELECTRIFICATION <- EMISSIONS |>
+  semi_join(
+    AWARD_LEVEL,
+    join_by(`NTD ID`)
+  ) |>
+  rowwise() |>
+  mutate(
+    fuel_kwh_equiv = sum(
+      c_across(
+        all_of(
+          ACTIVE_ENERGY_COLUMNS
+        )
+      ) *
+        KWH_FACTOR_VECTOR,
+      na.rm = TRUE
+    )
+  ) |>
+  ungroup() |>
+  summarize(
+    fuel_kwh_equiv =
+      sum(
+        fuel_kwh_equiv,
+        na.rm = TRUE
+      ),
+
+    .by = `NTD ID`
+  )
+
+
+AWARD_LEVEL <- AWARD_LEVEL |>
+  select(
+    -any_of(
+      c(
+        "fuel_kwh_equiv",
+        "total_energy_kwh_equiv",
+        "electric_share",
+        "grid_advantage",
+        "clean_grid_score"
+      )
+    )
+  ) |>
+  left_join(
+    ELECTRIFICATION,
+    join_by(`NTD ID`)
+  ) |>
+  mutate(
+    total_energy_kwh_equiv =
+      electric_kwh +
+      fuel_kwh_equiv,
+
+    electric_share =
+      if_else(
+        total_energy_kwh_equiv > 0,
+        electric_kwh /
+          total_energy_kwh_equiv,
+        NA_real_
+      ),
+
+    grid_advantage =
+      if_else(
+        !is.na(CO2_MWh),
+        pmax(
+          0,
+          1 -
+            CO2_MWh /
+            US_AVG_CO2_MWh
+        ),
+        NA_real_
+      ),
+
+    clean_grid_score =
+      electric_share *
+      grid_advantage
+  )
+
+
+# Sanity checks
+stopifnot(
+  all(
+    is.na(AWARD_LEVEL$electric_share) |
+      (
+        AWARD_LEVEL$electric_share >= 0 &
+        AWARD_LEVEL$electric_share <= 1
+      )
+  ),
+
+  all(
+    is.na(AWARD_LEVEL$grid_advantage) |
+      (
+        AWARD_LEVEL$grid_advantage >= 0 &
+        AWARD_LEVEL$grid_advantage <= 1
+      )
+  ),
+
+  all(
+    is.na(AWARD_LEVEL$clean_grid_score) |
+      (
+        AWARD_LEVEL$clean_grid_score >= 0 &
+        AWARD_LEVEL$clean_grid_score <= 1
+      )
+  )
+)
+```
+
+```{r}
+#| label: task7-award2-cleanest-grid
+# ============================================================
+# TASK 7B-3 - CLEANEST GRID, BEST USED
+# ============================================================
+
+CLEAN_GRID_ELIGIBLE <- AWARD_LEVEL |>
+  filter(
+    !is.na(CO2_MWh),
+    !is.na(electric_share),
+    !is.na(clean_grid_score)
+  )
+
+
+CLEAN_GRID_REFERENCE <- CLEAN_GRID_ELIGIBLE |>
+  summarize(
+    median_score =
+      median(
+        clean_grid_score,
+        na.rm = TRUE
+      ),
+
+    median_electric_share =
+      median(
+        electric_share,
+        na.rm = TRUE
+      ),
+
+    n_eligible = n(),
+
+    .by = size
+  )
+
+
+CLEAN_GRID_WINNERS <- CLEAN_GRID_ELIGIBLE |>
+  slice_max(
+    clean_grid_score,
+    n = 1,
+    by = size,
+    with_ties = FALSE
+  ) |>
+  left_join(
+    CLEAN_GRID_REFERENCE,
+    join_by(size)
+  ) |>
+  arrange(size)
+
+
+CLEAN_GRID_WINNERS |>
+  transmute(
+    Tier = size,
+    Winner = agency,
+    State = state,
+
+    `Electrified Share` =
+      electric_share,
+
+    `State lbs CO2 per MWh` =
+      CO2_MWh,
+
+    `Grid Advantage vs US` =
+      grid_advantage,
+
+    `Clean-Grid Score` =
+      clean_grid_score,
+
+    `Tier Median Score` =
+      median_score,
+
+    `Eligible Agencies in Tier` =
+      n_eligible
+  ) |>
+  show_table(caption = "Cleanest Grid, Best Used winners by size tier.", digits = 3) |>
+  formatPercentage(c("Electrified Share", "Grid Advantage vs US"), digits = 1) |>
+  formatRound(c("State lbs CO2 per MWh", "Eligible Agencies in Tier"), digits = 0)
+
+stopifnot(
+  nrow(CLEAN_GRID_WINNERS) ==
+    n_distinct(CLEAN_GRID_ELIGIBLE$size)
+)
+```
+
+> The Cleanest Grid, Best Used award is scored on a 0-to-1 scale. The score is calculated by multiplying an agency’s electrified share of total fleet energy—converting all combustion fuels to kilowatt-hour equivalents using EIA heat contents—by its state grid advantage, defined as the percentage by which the state power grid’s CO2 intensity falls below the generation-weighted U.S. average of `r round(US_AVG_CO2_MWh)` lbs/MWh, with values floored at zero. This metric specifically rewards electrification where the grid is clean: an all-electric fleet operating in a coal-heavy state scores near zero, while agencies in low-carbon regions capture the full climate benefit of zero-tailpipe vehicles.
+
+> > Since more than half of all `r nrow(AWARD_LEVEL)` award-eligible agencies use no electricity, the tier median score is `r sprintf("%.3f", CLEAN_GRID_WINNERS$median_score[CLEAN_GRID_WINNERS$size == "Small"])` in small and `r sprintf("%.3f", CLEAN_GRID_WINNERS$median_score[CLEAN_GRID_WINNERS$size == "Medium"])` in medium categories and `r sprintf("%.3f", CLEAN_GRID_WINNERS$median_score[CLEAN_GRID_WINNERS$size == "Large"])` in the Large tier. The Cleanest Grid, Best Used winners are the `r CLEAN_GRID_WINNERS$agency[CLEAN_GRID_WINNERS$size == "Small"]` in the Small tier (scored `r sprintf("%.3f", CLEAN_GRID_WINNERS$clean_grid_score[CLEAN_GRID_WINNERS$size == "Small"])`; `r scales::percent(CLEAN_GRID_WINNERS$electric_share[CLEAN_GRID_WINNERS$size == "Small"], accuracy = 1)` electric on a `r round(CLEAN_GRID_WINNERS$CO2_MWh[CLEAN_GRID_WINNERS$size == "Small"])` lbs/MWh grid, `r scales::percent(CLEAN_GRID_WINNERS$grid_advantage[CLEAN_GRID_WINNERS$size == "Small"], accuracy = 0.1)` cleaner than the U.S. average), `r CLEAN_GRID_WINNERS$agency[CLEAN_GRID_WINNERS$size == "Medium"]` in the Medium tier (scored `r sprintf("%.3f", CLEAN_GRID_WINNERS$clean_grid_score[CLEAN_GRID_WINNERS$size == "Medium"])`; `r scales::percent(CLEAN_GRID_WINNERS$electric_share[CLEAN_GRID_WINNERS$size == "Medium"], accuracy = 1)` electric on Washington’s `r round(CLEAN_GRID_WINNERS$CO2_MWh[CLEAN_GRID_WINNERS$size == "Medium"])` lbs/MWh grid, `r scales::percent(CLEAN_GRID_WINNERS$grid_advantage[CLEAN_GRID_WINNERS$size == "Medium"], accuracy = 0.1)` cleaner than the U.S. average), and `r CLEAN_GRID_WINNERS$agency[CLEAN_GRID_WINNERS$size == "Large"]` in the Large tier (scored `r sprintf("%.3f", CLEAN_GRID_WINNERS$clean_grid_score[CLEAN_GRID_WINNERS$size == "Large"])`; `r scales::percent(CLEAN_GRID_WINNERS$electric_share[CLEAN_GRID_WINNERS$size == "Large"], accuracy = 1)` electric on California’s `r round(CLEAN_GRID_WINNERS$CO2_MWh[CLEAN_GRID_WINNERS$size == "Large"])` lbs/MWh grid, `r scales::percent(CLEAN_GRID_WINNERS$grid_advantage[CLEAN_GRID_WINNERS$size == "Large"], accuracy = 0.1)` cleaner than the U.S. average). While Seattle receives both awards in the Medium tier, the Small- and Large-tier winners differ from the Award 1 winners, confirming that grid-aware electrification represents a distinct strategic achievement.
+
+### Robustness check: are any winners built on flagged service records?
+
+```{r}
+#| label: task7-flag-check
+# NTD marks some service rows as "questionable". A winner whose ridership or
+# passenger miles rest on a flagged row deserves a caveat in the press release.
+WINNER_IDS <- union(GREENEST_WINNERS$`NTD ID`, CLEAN_GRID_WINNERS$`NTD ID`)
+
+WINNER_FLAGS <- NTD_SERVICE |>
+  filter(NTD_ID %in% WINNER_IDS) |>
+  summarize(
+    service_rows  = n(),
+    flagged_rows  = sum(flagged_likely_inaccurate),
+    flagged_upt   = sum(total_upt[flagged_likely_inaccurate], na.rm = TRUE),
+    .by = c(NTD_ID, AGENCY)
+  )
+
+WINNER_FLAGS |>
+  rename(`NTD ID` = NTD_ID, Agency = AGENCY, `Service Rows` = service_rows,
+         `Flagged Rows` = flagged_rows, `UPT on Flagged Rows` = flagged_upt) |>
+  show_table(caption = "NTD 'questionable record' flags among the award winners.")
+```
+
+> A verification check against the NTD service database confirms that none of the `r nrow(WINNER_FLAGS)` award-winning agencies rely on any flagged questionable service records (`r sum(WINNER_FLAGS$flagged_rows)` flagged rows and `r scales::comma(sum(WINNER_FLAGS$flagged_upt))` flagged un-linked passenger trips across all winners), meaning they are not flagged by NTD as questionable record.
+
+# Press Release: The 2026 GTA Green Transit Awards (Task 8)
+
+> The Green Transit Alliance (GTA) today announced the recipients of the 2026 GTA Green Transit Awards, recognizing all eligible energy-reporting agencies appeared in this analysis. The awards are based on a analytical review of 2025 Federal Transit Administration (FTA) National Transit Database (NTD) operational records and U.S. Energy Information Administration (EIA) state electricity profiles.
+
+> Because total carbon emissions can disadvantage high-capacity metropolitan networks simply for serving more riders—and per-trip averages can be skewed by short urban routes—GTA evaluated `r nrow(AGENCY_LEVEL)` qualifying agencies across three ridership tiers: Small (`r scales::comma(UPT_FLOOR)` to fewer than `r TIER_BREAKS[2] / 1e6` million annual trips), Medium (`r TIER_BREAKS[2] / 1e6` million to fewer than `r TIER_BREAKS[3] / 1e6` million trips), and Large (`r TIER_BREAKS[3] / 1e6` million or more trips).
+
+> Across these tiers, GTA presents two distinct honors: the Greenest Transit Agency award, which measures direct and indirect carbon intensity per passenger-mile traveled, and the Cleanest Grid, Best Used award, which recognizes operators that pair fleet electrification with low-carbon regional power grids.
+
+> In the Greenest Transit Agency category, emissions were calculated by dividing each agency’s physical-combustion-adjusted CO₂ emissions by its total annual passenger-miles. Each tier winner recorded per-mile emissions more than `r floor(100 * min(GREENEST_WINNERS$percent_below_median))`% below its peer median.
+
+> > In the Small tier, `r GREENEST_WINNERS$agency[GREENEST_WINNERS$size == "Small"]` (`r GREENEST_WINNERS$state[GREENEST_WINNERS$size == "Small"]`) earned top honors with `r sprintf("%.3f", GREENEST_WINNERS$award_lbs_per_pass_mile[GREENEST_WINNERS$size == "Small"])` lbs of CO₂ per passenger-mile—`r scales::percent(GREENEST_WINNERS$percent_below_median[GREENEST_WINNERS$size == "Small"], accuracy = 0.1)` below the tier median of `r sprintf("%.3f", GREENEST_WINNERS$median_lbs_per_pass_mile[GREENEST_WINNERS$size == "Small"])` lbs and `r round(GREENEST_WINNERS$times_cleaner_than_driving_alone[GREENEST_WINNERS$size == "Small"], 1)` times cleaner than a typical single-occupant passenger vehicle. In the Medium tier, the `r GREENEST_WINNERS$agency[GREENEST_WINNERS$size == "Medium"]` (`r GREENEST_WINNERS$state[GREENEST_WINNERS$size == "Medium"]`) placed above all medium-tiered transit agencies in this analysis, with emissions of just `r sprintf("%.3f", GREENEST_WINNERS$award_lbs_per_pass_mile[GREENEST_WINNERS$size == "Medium"])` lbs per passenger-mile—`r scales::percent(GREENEST_WINNERS$percent_below_median[GREENEST_WINNERS$size == "Medium"], accuracy = 0.1)` below the `r sprintf("%.3f", GREENEST_WINNERS$median_lbs_per_pass_mile[GREENEST_WINNERS$size == "Medium"])` lbs tier median and `r round(GREENEST_WINNERS$times_cleaner_than_driving_alone[GREENEST_WINNERS$size == "Medium"], 1)` times cleaner than driving alone. In the Large tier, the `r GREENEST_WINNERS$agency[GREENEST_WINNERS$size == "Large"]` (`r GREENEST_WINNERS$state[GREENEST_WINNERS$size == "Large"]`) took the top spot at `r sprintf("%.3f", GREENEST_WINNERS$award_lbs_per_pass_mile[GREENEST_WINNERS$size == "Large"])` lbs per passenger-mile, `r scales::percent(GREENEST_WINNERS$percent_below_median[GREENEST_WINNERS$size == "Large"], accuracy = 0.1)` below the `r sprintf("%.3f", GREENEST_WINNERS$median_lbs_per_pass_mile[GREENEST_WINNERS$size == "Large"])` lbs tier median and `r round(GREENEST_WINNERS$times_cleaner_than_driving_alone[GREENEST_WINNERS$size == "Large"], 1)` times cleaner than solo driving.
+
+> Because the climate benefits of fleet electrification vary significantly with regional power generation, GTA’s second honor—Cleanest Grid, Best Used—multiplies an agency’s electrified share of total fleet energy, with all fuels converted to kilowatt-hour equivalents, by the percentage advantage of its state grid over the generation-weighted U.S. average of `r round(US_AVG_CO2_MWh)` lbs of CO₂ per MWh.
+
+> > More than half of the agencies evaluated use no electricity, leaving the tier median score at `r sprintf("%.3f", CLEAN_GRID_WINNERS$median_score[CLEAN_GRID_WINNERS$size == "Small"])` in small and `r sprintf("%.3f", CLEAN_GRID_WINNERS$median_score[CLEAN_GRID_WINNERS$size == "Medium"])` in medium tiers and `r sprintf("%.3f", CLEAN_GRID_WINNERS$median_score[CLEAN_GRID_WINNERS$size == "Large"])` in large. All three winners, however, according to the reported energy propulsion, have their energy basis of 100% electricity while operating on cleaner-than-average grids: the `r CLEAN_GRID_WINNERS$agency[CLEAN_GRID_WINNERS$size == "Small"]` (`r CLEAN_GRID_WINNERS$state[CLEAN_GRID_WINNERS$size == "Small"]`) in the Small tier, with a score of `r sprintf("%.3f", CLEAN_GRID_WINNERS$clean_grid_score[CLEAN_GRID_WINNERS$size == "Small"])` and a grid intensity of `r round(CLEAN_GRID_WINNERS$CO2_MWh[CLEAN_GRID_WINNERS$size == "Small"])` lbs per MWh (`r scales::percent(CLEAN_GRID_WINNERS$grid_advantage[CLEAN_GRID_WINNERS$size == "Small"], accuracy = 0.1)` cleaner than the U.S. average); the `r CLEAN_GRID_WINNERS$agency[CLEAN_GRID_WINNERS$size == "Medium"]` (`r CLEAN_GRID_WINNERS$state[CLEAN_GRID_WINNERS$size == "Medium"]`) in the Medium tier, with a score of `r sprintf("%.3f", CLEAN_GRID_WINNERS$clean_grid_score[CLEAN_GRID_WINNERS$size == "Medium"])` and a grid intensity of `r round(CLEAN_GRID_WINNERS$CO2_MWh[CLEAN_GRID_WINNERS$size == "Medium"])` lbs per MWh (`r scales::percent(CLEAN_GRID_WINNERS$grid_advantage[CLEAN_GRID_WINNERS$size == "Medium"], accuracy = 0.1)` cleaner); and the `r CLEAN_GRID_WINNERS$agency[CLEAN_GRID_WINNERS$size == "Large"]` (`r CLEAN_GRID_WINNERS$state[CLEAN_GRID_WINNERS$size == "Large"]`) in the Large tier, with a score of `r sprintf("%.3f", CLEAN_GRID_WINNERS$clean_grid_score[CLEAN_GRID_WINNERS$size == "Large"])` and a grid intensity of `r round(CLEAN_GRID_WINNERS$CO2_MWh[CLEAN_GRID_WINNERS$size == "Large"])` lbs per MWh (`r scales::percent(CLEAN_GRID_WINNERS$grid_advantage[CLEAN_GRID_WINNERS$size == "Large"], accuracy = 0.1)` cleaner).
+
+## Greenest Transit Agency
+
+> In the first supplement, the horizontal bar charts compare each Greenest Transit Agency winner (highlighted in green) with the five lowest-emitting peers in its ridership tier and the dashed vertical line marking the tier median. They show how Adirondack Transit Lines (`r sprintf("%.3f", GREENEST_WINNERS$award_lbs_per_pass_mile[GREENEST_WINNERS$size == "Small"])` lbs/mile), the City of Seattle (`r sprintf("%.3f", GREENEST_WINNERS$award_lbs_per_pass_mile[GREENEST_WINNERS$size == "Medium"])` lbs/mile), and TriMet (`r sprintf("%.3f", GREENEST_WINNERS$award_lbs_per_pass_mile[GREENEST_WINNERS$size == "Large"])` lbs/mile) rank well below typical peer benchmarks. In addition, they prove that major, high-volume systems such as MTA New York City Transit rank among the top five in the Large tier when emissions are normalized by passenger distance.
+
+```{r}
+#| label: press-chart-greenest
+#| fig-cap: "Media supplement 1: Greenest Transit Agency winners against their size-tier peers."
+#| fig-height: 6
+
+GREENEST_TOP5 <- AWARD_LEVEL |>
+  slice_min(
+    award_lbs_per_pass_mile,
+    n = 5,
+    by = size,
+    with_ties = FALSE
+  ) |>
+  mutate(
+    is_winner =
+      `NTD ID` %in% GREENEST_WINNERS$`NTD ID`,
+
+    label =
+      paste0(
+        agency,
+        " (",
+        state,
+        ")"
+      )
+  )
+
+
+ggplot(
+  GREENEST_TOP5,
+  aes(
+    x = award_lbs_per_pass_mile,
+    y = reorder(
+      label,
+      -award_lbs_per_pass_mile
+    ),
+    fill = is_winner
+  )
+) +
+  geom_col(
+    width = 0.7,
+    show.legend = FALSE
+  ) +
+
+  # Winner value label
+  geom_text(
+    data =
+      GREENEST_TOP5 |>
+      filter(is_winner),
+
+    aes(
+      label =
+        label_number(
+          accuracy = 0.001
+        )(
+          award_lbs_per_pass_mile
+        )
+    ),
+
+    hjust = -0.25,
+    size = 3.5,
+    colour = GTA_GREEN,
+    fontface = "bold",
+    show.legend = FALSE
+  ) +
+
+  # Tier median
+  geom_vline(
+    data = GREENEST_REFERENCE,
+    aes(
+      xintercept =
+        median_lbs_per_pass_mile
+    ),
+    linetype = "dashed",
+    colour = GTA_ACCENT
+  ) +
+
+  facet_wrap(
+    ~ size,
+    scales = "free_y",
+    ncol = 1
+  ) +
+
+  scale_fill_manual(
+    values = c(
+      `TRUE` = GTA_GREEN,
+      `FALSE` = GTA_GREY
+    )
+  ) +
+
+  scale_x_continuous(
+    labels =
+      label_number(
+        accuracy = 0.01
+      ),
+
+    expand =
+      expansion(
+        c(0, 0.10)
+      )
+  ) +
+
+  labs(
+    title =
+      "Greenest Transit Agency",
+
+    subtitle =
+      "Pounds of CO2 per passenger mile, five lowest agencies per size tier; dashed line = tier median",
+
+    x =
+      "Pounds of CO2 per passenger mile",
+
+    y = NULL,
+
+    caption =
+      SOURCE_CAPTION
+  ) +
+
+  theme(
+    panel.grid.major.y =
+      element_blank(),
+
+    plot.title.position =
+      "plot",
+
+    plot.caption =
+      element_text(
+        hjust = 0,
+        colour = "grey40"
+      ),
+
+    strip.text =
+      element_text(
+        face = "bold",
+        hjust = 0
+      )
+  )
+```
+
+## Cleanest Grid, Best Used
+
+> In the second supplement, each agency’s electric energy share is plotted against its state’s grid carbon intensity. Most U.S. operators cluster near zero electrification, while all three Cleanest Grid, Best Used winners are at 100% electric and well below the dashed national grid average of `r round(US_AVG_CO2_MWh)` lbs/MWh.
+
+```{r}
+#| label: press-chart-clean-grid
+#| fig-cap: "Media supplement 2: fleet electrification against the carbon intensity of the state grid."
+#| fig-height: 6
+
+ggplot(
+  CLEAN_GRID_ELIGIBLE,
+  aes(
+    x = electric_share,
+    y = CO2_MWh
+  )
+) +
+
+  # US reference line
+  geom_hline(
+    yintercept =
+      US_AVG_CO2_MWh,
+    linetype = "dashed",
+    colour = GTA_ACCENT
+  ) +
+
+  annotate(
+    "text",
+    x = 0.02,
+    y = US_AVG_CO2_MWh,
+    vjust = -0.4,
+    hjust = 0,
+    size = 3.5,
+    colour = GTA_ACCENT,
+    label =
+      "US generation-weighted average"
+  ) +
+
+  # All eligible agencies
+  geom_point(
+    aes(
+      size = upt
+    ),
+    colour = GTA_GREY,
+    alpha = 0.6
+  ) +
+
+  # Award winners
+  geom_point(
+    data = CLEAN_GRID_WINNERS,
+    aes(
+      size = upt
+    ),
+    colour = GTA_GREEN,
+    alpha = 0.95
+  ) +
+
+  # Winner labels + statistics
+  geom_text(
+    data = CLEAN_GRID_WINNERS,
+
+    aes(
+      label =
+        paste0(
+          agency,
+          " (",
+          size,
+          ")\n",
+
+          label_percent(
+            accuracy = 1
+          )(
+            electric_share
+          ),
+
+          " electric | ",
+
+          label_number(
+            accuracy = 1
+          )(
+            CO2_MWh
+          ),
+
+          " lbs/MWh"
+        )
+    ),
+
+    hjust = 1.05,
+    vjust = -0.5,
+    size = 3.4,
+    colour = GTA_GREEN
+  ) +
+
+  scale_x_continuous(
+    labels =
+      label_percent(),
+
+    limits =
+      c(0, 1)
+  ) +
+
+  scale_y_continuous(
+    labels =
+      label_comma()
+  ) +
+
+  scale_size_area(
+    max_size = 12,
+    guide = "none"
+  ) +
+
+  labs(
+    title =
+      "Cleanest Grid, Best Used",
+
+    subtitle =
+      "Each point is an agency, sized by ridership.\nWinners sit far right and low: highly electrified fleets on clean grids.",
+
+    x =
+      "Share of fleet energy that is electric",
+
+    y =
+      "State grid carbon intensity (lbs CO2 per MWh)",
+
+    caption =
+      SOURCE_CAPTION
+  ) +
+
+  theme(
+    plot.title.position =
+      "plot",
+
+    plot.caption =
+      element_text(
+        hjust = 0,
+        colour = "grey40"
+      )
+  )
+```
+
+## Methodology note and limitations
+
+> To develop the award rankings, GTA linked `r scales::comma(JOIN_DIAGNOSTICS$rows)` agency-by-mode energy records from the 2025 FTA National Transit Database (NTD), covering `r scales::comma(n_distinct(NTD_ENERGY[["NTD ID"]]))` reporting agencies, with modal ridership and mileage data and 2024 state-level electricity emissions rates from the U.S. Energy Information Administration (EIA).
+
+
+> Following standardized fuel-alignment conventions, Compressed Natural Gas (CNG) volumes reported in liquid-equivalent gallons were converted using a gasoline gallon equivalent (GGE) heat basis of `r scales::comma(CNG_BTU_PER_EQ_GAL)` BTU per gallon and paired with the EIA natural gas emissions coefficient.
+
+> Although baseline emissions inventories exclude biogenic tailpipe CO₂ from biodiesel and ethanol, Award 1 rankings apply physical tailpipe combustion factors to all `r N_BIOGENIC_ADJUSTED` agencies using biofuels. This prevents biodiesel-heavy operators from receiving artificially low, zero-emission scores. A sensitivity check using this approach also resolved a zero-emission tie in the Medium tier in favor of the City of Seattle.
+
+> Four methodological limitations should be considered when interpreting these rankings. First, grid-related emissions are based on state-average electricity rates. The same CO₂/MWh intensity is applied to all electric transit providers in a state, without accounting for utility-specific power purchase contracts. Second, energy-reporting coverage limits the award pool. Although `r scales::comma(n_distinct(NTD_SERVICE$NTD_ID))` agencies appear in the NTD service dataset, only `r scales::comma(n_distinct(NTD_ENERGY[["NTD ID"]]))` report detailed energy consumption. Award eligibility is therefore limited to those agencies before additional filters are applied.
+
+> Third, agencies with fewer than `r scales::comma(UPT_FLOOR)` annual unlinked passenger trips were excluded to avoid unstable per-mile ratios caused by very small denominators. This removed `r N_COMPLETE_AGENCIES - nrow(AGENCY_LEVEL)` micro-operators—below approximately the 10th percentile for ridership—and left `r nrow(AGENCY_LEVEL)` award-eligible agencies: `r sum(AGENCY_LEVEL$size == "Small")` Small, `r sum(AGENCY_LEVEL$size == "Medium")` Medium, and `r sum(AGENCY_LEVEL$size == "Large")` Large.
+
+> Fourth, EIA state profiles cover only the 50 U.S. states, leaving `r JOIN_DIAGNOSTICS$matched_service_no_eia` agency-by-mode records without state grid factors: `r NON_EIA_REGIONS$n[NON_EIA_REGIONS$state == "PR"]` in Puerto Rico and `r NON_EIA_REGIONS$n[NON_EIA_REGIONS$state == "DC"]` in the District of Columbia. Although `r JOIN_DIAGNOSTICS$matched_service_no_eia - sum(is.na(EMISSIONS$CO2_MWh) & EMISSIONS$electric_kwh > 0)` fuel-only rows could still be evaluated, the `r sum(is.na(EMISSIONS$CO2_MWh) & EMISSIONS$electric_kwh > 0)` rows involving electricity consumption could not be scored. As a result, `r N_INCOMPLETE_AGENCIES` agencies—WMATA, the District Department of Transportation, and Alternativa de Transporte Integrado—were excluded from the agency-level rankings.
+
+# Conclusion
+
+> To conclude, the Greenest Transit Agency and Cleanest Grid, Best Used awards demonstrate that meaningful climate evaluation in public transit requires both ridership-normalized intensity metrics and regional grid context. Evaluating raw tonnage alone penalizes high-ridership networks like MTA New York City Transit, despite their strong per-mile efficiency. Meanwhile, rewarding fleet electrification without accounting for state grid intensity overlooks whether electric vehicles are powered by hydropower or coal—a distinction underscored by Seattle’s dual victory alongside distinct Small- and Large-tier winners. With additional data, a natural future extension of this framework would be a “Most Emissions Avoided” award that pairs NTD passenger miles with U.S. Corporate Average Fuel Economy (CAFE) standards and state-specific personal vehicle fleet benchmarks to estimate net regional greenhouse gas reductions relative to an transit vehicles.
+
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+\[Claude was used for initial QMD structure, code/framework assistance, edited code's error check, and in-line r-code rendering aid.
+ChatGPT was used for debugging, checking analytical logic and numbers in tables and graphs, and data visualization, and notetaking all discoveries into a single review familiar outline. 
+I was responsible for organizing all written analysis and explanations of the research output.\]
+:::
