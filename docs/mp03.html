@@ -6,8 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Sam Seong">
 
-<title>Mini-Project Placeholder – STA 9750 Submission Material</title>
+<title>Mini Project #3: New York City’s Korean American community – STA 9750 Submission Material</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -25,6 +26,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -73,11 +109,21 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<link href="site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet">
+<script src="site_libs/datatables-binding-0.34.0/datatables.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+<link href="site_libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet">
+<script src="site_libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+<link href="site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+<script src="site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
 
 
 </head>
 
-<body class="nav-fixed fullcontent quarto-light">
+<body class="nav-fixed quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -124,19 +170,55 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#data-acquisition" id="toc-data-acquisition" class="nav-link active" data-scroll-target="#data-acquisition">Data Acquisition</a>
+  <ul class="collapse">
+  <li><a href="#cbsa-population-breakdown-task-1" id="toc-cbsa-population-breakdown-task-1" class="nav-link" data-scroll-target="#cbsa-population-breakdown-task-1">CBSA Population Breakdown (Task 1)</a></li>
+  <li><a href="#nyc-tract-population-breakdown-task-2" id="toc-nyc-tract-population-breakdown-task-2" class="nav-link" data-scroll-target="#nyc-tract-population-breakdown-task-2">NYC Tract Population Breakdown (Task 2)</a></li>
+  <li><a href="#nyc-neighborhoods-file-download-task-3" id="toc-nyc-neighborhoods-file-download-task-3" class="nav-link" data-scroll-target="#nyc-neighborhoods-file-download-task-3">NYC Neighborhoods: File Download (Task 3)</a></li>
+  <li><a href="#aggregating-tract-data-to-ntas-task-4" id="toc-aggregating-tract-data-to-ntas-task-4" class="nav-link" data-scroll-target="#aggregating-tract-data-to-ntas-task-4">Aggregating Tract Data to NTAs (Task 4)</a></li>
+  <li><a href="#nyc-pluto-api-usage-task-5" id="toc-nyc-pluto-api-usage-task-5" class="nav-link" data-scroll-target="#nyc-pluto-api-usage-task-5">NYC PLUTO: API Usage (Task 5)</a></li>
+  </ul></li>
+  <li><a href="#data-integration-and-initial-exploration-task-6" id="toc-data-integration-and-initial-exploration-task-6" class="nav-link" data-scroll-target="#data-integration-and-initial-exploration-task-6">Data Integration and Initial Exploration (Task 6)</a>
+  <ul class="collapse">
+  <li><a href="#q1.-which-nyc-census-tract-has-the-most-office-floor-area-table" id="toc-q1.-which-nyc-census-tract-has-the-most-office-floor-area-table" class="nav-link" data-scroll-target="#q1.-which-nyc-census-tract-has-the-most-office-floor-area-table">Q1. Which NYC census tract has the most office floor area? (table)</a></li>
+  <li><a href="#q2.-which-nta-has-the-most-residential-units-table" id="toc-q2.-which-nta-has-the-most-residential-units-table" class="nav-link" data-scroll-target="#q2.-which-nta-has-the-most-residential-units-table">Q2. Which NTA has the most residential units? (table)</a></li>
+  <li><a href="#q3.-which-tract-is-densest-per-square-foot-of-residential-space-and-per-residential-unit-inline-table" id="toc-q3.-which-tract-is-densest-per-square-foot-of-residential-space-and-per-residential-unit-inline-table" class="nav-link" data-scroll-target="#q3.-which-tract-is-densest-per-square-foot-of-residential-space-and-per-residential-unit-inline-table">Q3. Which tract is densest per square foot of residential space, and per residential unit? (inline + table)</a></li>
+  <li><a href="#q4.-which-5-metro-areas-other-than-nyc-have-the-largest-korean-american-share-table" id="toc-q4.-which-5-metro-areas-other-than-nyc-have-the-largest-korean-american-share-table" class="nav-link" data-scroll-target="#q4.-which-5-metro-areas-other-than-nyc-have-the-largest-korean-american-share-table">Q4. Which 5 metro areas other than NYC have the largest Korean-American share? (table)</a></li>
+  <li><a href="#q5.-distribution-within-a-large-non-nyc-metro-map-table" id="toc-q5.-distribution-within-a-large-non-nyc-metro-map-table" class="nav-link" data-scroll-target="#q5.-distribution-within-a-large-non-nyc-metro-map-table">Q5. Distribution within a large non-NYC metro (map + table)</a></li>
+  <li><a href="#q6.-what-share-of-all-us-korean-americans-live-in-ny-and-other-major-metros-table-inline" id="toc-q6.-what-share-of-all-us-korean-americans-live-in-ny-and-other-major-metros-table-inline" class="nav-link" data-scroll-target="#q6.-what-share-of-all-us-korean-americans-live-in-ny-and-other-major-metros-table-inline">Q6. What share of all US Korean-Americans live in NY and other major metros? (table + inline)</a></li>
+  <li><a href="#q7.-is-population-vs.-housing-roughly-linear-across-nyc-tracts-non-spatial-plot" id="toc-q7.-is-population-vs.-housing-roughly-linear-across-nyc-tracts-non-spatial-plot" class="nav-link" data-scroll-target="#q7.-is-population-vs.-housing-roughly-linear-across-nyc-tracts-non-spatial-plot">Q7. Is population vs.&nbsp;housing roughly linear across NYC tracts? (non-spatial plot)</a></li>
+  <li><a href="#q8.-which-ntas-have-the-highest-buildings-table" id="toc-q8.-which-ntas-have-the-highest-buildings-table" class="nav-link" data-scroll-target="#q8.-which-ntas-have-the-highest-buildings-table">Q8. Which NTAs have the highest buildings? (table)</a></li>
+  <li><a href="#q9.-how-does-population-density-vary-across-nyc-spatial-plot" id="toc-q9.-how-does-population-density-vary-across-nyc-spatial-plot" class="nav-link" data-scroll-target="#q9.-how-does-population-density-vary-across-nyc-spatial-plot">Q9. How does population density vary across NYC? (spatial plot)</a></li>
+  <li><a href="#q10.-how-many-new-yorkers-live-in-primarily-commercial-areas-inline" id="toc-q10.-how-many-new-yorkers-live-in-primarily-commercial-areas-inline" class="nav-link" data-scroll-target="#q10.-how-many-new-yorkers-live-in-primarily-commercial-areas-inline">Q10. How many New Yorkers live in “primarily commercial” areas? (inline)</a></li>
+  </ul></li>
+  <li><a href="#atlas-of-communities-entry-task-7" id="toc-atlas-of-communities-entry-task-7" class="nav-link" data-scroll-target="#atlas-of-communities-entry-task-7">Atlas of Communities Entry (Task 7)</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Mini-Project Placeholder</h1>
+<h1 class="title">Mini Project #3: New York City’s Korean American community</h1>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Sam Seong </p>
+          </div>
+  </div>
     
   
     
@@ -147,9 +229,949 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This is a placeholder for STA9750 Mini-Project 3. Check back soon for more!</p>
+<!--
+  mp_start(N = 03) writes its own YAML (title/author/site metadata). Keep what it
+  generated and merge in only the format:/execute:/editor: blocks above.
+
+  BEFORE THE FIRST RENDER (once, in the R Console, never in this file):
+    tidycensus::census_api_key("YOUR_KEY_HERE", install = TRUE)
+  then restart R. Task 0 is done when Sys.getenv("CENSUS_API_KEY") is non-empty.
+-->
+<blockquote class="blockquote">
+<p>This project is dedicated to examining New York City’s Korean American community, one of the city’s most dynamic diaspora populations. Its cultural presence extends from Midtown’s busy commercial corridors to the residential neighborhoods of northeastern Queens. This entry addresses two key geographic questions: where Korean Americans have settled across the city and how New York City’s community compares with major Korean American population centers nationwide. To ground the analysis in empirical evidence, I combine demographic estimates from the U.S. Census Bureau’s 2020–2024 American Community Survey (ACS) five-year estimates, accessed through tidycensus, with neighborhood boundaries from the NYC Department of City Planning’s 2020 Neighborhood Tabulation Areas (NTAs) and building records from NYC’s MapPLUTO dataset.</p>
+</blockquote>
+<section id="data-acquisition" class="level1">
+<h1>Data Acquisition</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cache tabular datasets as CSV</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>cache_csv <span class="ot">&lt;-</span> <span class="cf">function</span>(name, fetch) {</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="fu">paste0</span>(name, <span class="st">".csv"</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>fs<span class="sc">::</span><span class="fu">file_exists</span>(path)) {</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    readr<span class="sc">::</span><span class="fu">write_csv</span>(<span class="fu">fetch</span>(), path)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  readr<span class="sc">::</span><span class="fu">read_csv</span>(</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    path,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">col_types =</span> <span class="fu">cols</span>(</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">GEOID =</span> <span class="fu">col_character</span>(),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">.default =</span> <span class="fu">col_guess</span>()</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Cache spatial datasets as GeoPackage</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>cache_sf <span class="ot">&lt;-</span> <span class="cf">function</span>(name, fetch) {</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="fu">paste0</span>(name, <span class="st">".gpkg"</span>))</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>fs<span class="sc">::</span><span class="fu">file_exists</span>(path)) {</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    sf<span class="sc">::</span><span class="fu">write_sf</span>(<span class="fu">fetch</span>(), path)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  shape <span class="ot">&lt;-</span> sf<span class="sc">::</span><span class="fu">read_sf</span>(path)</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>(shape)[</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">names</span>(shape) <span class="sc">==</span> <span class="fu">attr</span>(shape, <span class="st">"sf_column"</span>)</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  ] <span class="ot">&lt;-</span> <span class="st">"geometry"</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>  sf<span class="sc">::</span><span class="fu">st_geometry</span>(shape) <span class="ot">&lt;-</span> <span class="st">"geometry"</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  shape</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p>To support reproducibility and avoid redundant API calls, all data acquisition in this project follows a local caching workflow implemented through two wrapper functions, cache_csv() and cache_sf(). Before making a network request—including tidycensus queries, NYC Open Data downloads, and spatial boundary queries—each function checks the data/mp03/ directory for an existing local copy. Data are retrieved from remote sources only when no cached copy is available. Tabular datasets are saved as .csv files, while spatial layers are stored as GeoPackages (.gpkg) to prevent shapefile column-name truncation. As a result, each subsequent render reads the data from disk without accessing the network.</p>
+</blockquote>
+<section id="cbsa-population-breakdown-task-1" class="level2">
+<h2 class="anchored" data-anchor-id="cbsa-population-breakdown-task-1">CBSA Population Breakdown (Task 1)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>CBSA <span class="ot">&lt;-</span> <span class="fu">cache_csv</span>(<span class="st">"acs_cbsa"</span>, <span class="cf">function</span>() {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_acs</span>(<span class="at">geography =</span> <span class="st">"cbsa"</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">variables =</span> <span class="fu">c</span>(TOTAL_VAR, GROUP_VAR),</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">year =</span> ACS_YEAR, <span class="at">survey =</span> ACS_SURVEY,</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">output =</span> <span class="st">"wide"</span>, <span class="at">cache_table =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy_wide_acs</span>()</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(CBSA) <span class="sc">&gt;</span> <span class="dv">900</span>, NYC_CBSA_GEOID <span class="sc">%in%</span> CBSA<span class="sc">$</span>GEOID)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>CBSA <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(total, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Metro Area</span><span class="st">`</span> <span class="ot">=</span> NAME, <span class="st">`</span><span class="at">Total Population</span><span class="st">`</span> <span class="ot">=</span> total,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Korean-American</span><span class="st">`</span> <span class="ot">=</span> korean, <span class="st">`</span><span class="at">Share</span><span class="st">`</span> <span class="ot">=</span> share) <span class="sc">|&gt;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_table</span>(<span class="at">caption =</span> <span class="st">"Ten most populous metro areas (CBSAs)."</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">formatPercentage</span>(<span class="st">"Share"</span>, <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-592472535984518e13ef" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-592472535984518e13ef">{"x":{"filter":"none","vertical":false,"caption":"<caption>Ten most populous metro areas (CBSAs).<\/caption>","data":[["New York-Newark-Jersey City, NY-NJ Metro Area","Los Angeles-Long Beach-Anaheim, CA Metro Area","Chicago-Naperville-Elgin, IL-IN Metro Area","Dallas-Fort Worth-Arlington, TX Metro Area","Houston-Pasadena-The Woodlands, TX Metro Area","Washington-Arlington-Alexandria, DC-VA-MD-WV Metro Area","Philadelphia-Camden-Wilmington, PA-NJ-DE-MD Metro Area","Atlanta-Sandy Springs-Roswell, GA Metro Area","Miami-Fort Lauderdale-West Palm Beach, FL Metro Area","Phoenix-Mesa-Chandler, AZ Metro Area"],[19798537,12974487,9371595,7985590,7442788,6318377,6272014,6256377,6249291,5028754],[225542,343006,65745,52885,27943,108241,42165,62611,8738,24611],[0.01139185183228437,0.02643696047481492,0.007015347974384296,0.006622553875167646,0.003754372689373928,0.01713113984809707,0.006722720963314176,0.01000754909750483,0.001398238616188621,0.004894055266970705]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>Metro Area<\/th>\n      <th>Total Population<\/th>\n      <th>Korean-American<\/th>\n      <th>Share<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatPercentage(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[1,2,3]},{"name":"Metro Area","targets":0},{"name":"Total Population","targets":1},{"name":"Korean-American","targets":2},{"name":"Share","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>A Core Based Statistical Area (CBSA) is a Census Bureau geographic region that encompasses the nation’s 935 metropolitan and micropolitan statistical areas. Each CBSA consists of an urban core and surrounding counties that are integrated with it through commuting. Metropolitan areas are an appropriate unit for examining the distribution of Korean Americans across the United States because they capture regionally integrated populations across municipal and state boundaries. For example, the New York–Newark–Jersey City CBSA spans New York, New Jersey, and Pennsylvania, allowing the analysis to represent the broader community rather than fragmenting it according to city limits.</p>
+</blockquote>
+</section>
+<section id="nyc-tract-population-breakdown-task-2" class="level2">
+<h2 class="anchored" data-anchor-id="nyc-tract-population-breakdown-task-2">NYC Tract Population Breakdown (Task 2)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>TRACTS <span class="ot">&lt;-</span> <span class="fu">cache_sf</span>(<span class="st">"acs_nyc_tracts"</span>, <span class="cf">function</span>() {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_acs</span>(<span class="at">geography =</span> <span class="st">"tract"</span>, <span class="at">state =</span> <span class="st">"NY"</span>, <span class="at">county =</span> NYC_COUNTIES,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">variables =</span> <span class="fu">c</span>(TOTAL_VAR, GROUP_VAR),</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">year =</span> ACS_YEAR, <span class="at">survey =</span> ACS_SURVEY,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">output =</span> <span class="st">"wide"</span>, <span class="at">geometry =</span> <span class="cn">TRUE</span>, <span class="at">cache_table =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy_wide_acs</span>() <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">area_sqmi =</span> <span class="fu">as.numeric</span>(units<span class="sc">::</span><span class="fu">set_units</span>(<span class="fu">st_area</span>(geometry), <span class="st">"mi^2"</span>)),</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">pop_per_sqmi =</span> <span class="fu">if_else</span>(area_sqmi <span class="sc">&gt;</span> <span class="dv">0</span>, total <span class="sc">/</span> area_sqmi, <span class="cn">NA_real_</span>))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">inherits</span>(TRACTS, <span class="st">"sf"</span>), <span class="fu">nrow</span>(TRACTS) <span class="sc">&gt;</span> <span class="dv">2000</span>, <span class="fu">all</span>(<span class="fu">str_sub</span>(TRACTS<span class="sc">$</span>GEOID, <span class="dv">1</span>, <span class="dv">2</span>) <span class="sc">==</span> <span class="st">"36"</span>))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>NYC_TRACT_SUMMARY <span class="ot">&lt;-</span> TRACTS <span class="sc">|&gt;</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">tracts =</span> <span class="fu">n</span>(), <span class="at">total =</span> <span class="fu">sum</span>(total), <span class="at">korean =</span> <span class="fu">sum</span>(korean),</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>            <span class="at">share =</span> korean <span class="sc">/</span> total, <span class="at">zero_pop_tracts =</span> <span class="fu">sum</span>(total <span class="sc">==</span> <span class="dv">0</span>))</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>NYC_TRACT_SUMMARY <span class="sc">|&gt;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">Tracts =</span> tracts, <span class="st">`</span><span class="at">Total Population</span><span class="st">`</span> <span class="ot">=</span> total,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">Korean-American</span><span class="st">`</span> <span class="ot">=</span> korean, <span class="at">Share =</span> share, <span class="st">`</span><span class="at">Zero-population tracts</span><span class="st">`</span> <span class="ot">=</span> zero_pop_tracts) <span class="sc">|&gt;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_table</span>(<span class="at">caption =</span> <span class="st">"NYC census tracts: totals from the tract table."</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">formatPercentage</span>(<span class="st">"Share"</span>, <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-0f15ebf2917ae99f0daf" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-0f15ebf2917ae99f0daf">{"x":{"filter":"none","vertical":false,"caption":"<caption>NYC census tracts: totals from the tract table.<\/caption>","data":[[2327],[8483844],[92002],[0.01084437667642168],[0]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>Tracts<\/th>\n      <th>Total Population<\/th>\n      <th>Korean-American<\/th>\n      <th>Share<\/th>\n      <th>Zero-population tracts<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatPercentage(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":0,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":4,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[0,1,2,3,4]},{"name":"Tracts","targets":0},{"name":"Total Population","targets":1},{"name":"Korean-American","targets":2},{"name":"Share","targets":3},{"name":"Zero-population tracts","targets":4}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render","options.columnDefs.5.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>The TRACTS table records population counts at the 2020 U.S. Census tract level for New York City’s 2,327 tracts, which together contain 8,483,844 residents and 92,002 Korean Americans. Although NYC_TRACT_SUMMARY$zero_pop_tracts indicates that 0 tracts in the cartographic boundary file have an exact population of zero, non-residential or sparsely populated tracts—such as those containing parks, cemeteries, and airports—still require careful treatment when calculating population and housing densities.</p>
+</blockquote>
+</section>
+<section id="nyc-neighborhoods-file-download-task-3" class="level2">
+<h2 class="anchored" data-anchor-id="nyc-neighborhoods-file-download-task-3">NYC Neighborhoods: File Download (Task 3)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Official 2020 NTA boundaries, published by the NYC Dept. of City Planning on</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># NYC Open Data (dataset 9nt8-h7nd). Socrata's "export as Shapefile" endpoint</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># is stable, unlike the versioned Bytes-of-the-Big-Apple zips (nynta2020_25c…).</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>NTA_URL       <span class="ot">&lt;-</span> <span class="st">"https://data.cityofnewyork.us/api/geospatial/9nt8-h7nd?method=export&amp;format=Shapefile"</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>NTA_MIN_BYTES <span class="ot">&lt;-</span> <span class="dv">500000</span>   <span class="co"># a real NTA shapefile zip is a few MB; anything smaller is an error page</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>load_nyc_nta <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">url =</span> NTA_URL) {</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  fs<span class="sc">::</span><span class="fu">dir_create</span>(DATA_DIR, <span class="at">recurse =</span> <span class="cn">TRUE</span>)                       <span class="co"># 1. data directory</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  zip_path  <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="st">"nynta2020.zip"</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  unzip_dir <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="st">"nynta2020"</span>)</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># A failed earlier download can leave a tiny error page behind: treat it as absent.</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">file_exists</span>(zip_path) <span class="sc">&amp;&amp;</span> fs<span class="sc">::</span><span class="fu">file_size</span>(zip_path) <span class="sc">&lt;</span> NTA_MIN_BYTES) {</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    fs<span class="sc">::</span><span class="fu">file_delete</span>(zip_path)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">dir_exists</span>(unzip_dir)) fs<span class="sc">::</span><span class="fu">dir_delete</span>(unzip_dir)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>fs<span class="sc">::</span><span class="fu">file_exists</span>(zip_path)) {                              <span class="co"># 2. download if missing</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    part <span class="ot">&lt;-</span> <span class="fu">paste0</span>(zip_path, <span class="st">".part"</span>)                            <span class="co">#    into a temp name so a</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">request</span>(url) <span class="sc">|&gt;</span>                                              <span class="co">#    failure cannot poison the cache</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>      <span class="fu">req_headers</span>(<span class="st">`</span><span class="at">User-Agent</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"Mozilla/5.0 (STA 9750 coursework)"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>      <span class="fu">req_timeout</span>(<span class="dv">300</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>      <span class="fu">req_retry</span>(<span class="at">max_tries =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>      <span class="fu">req_perform</span>(<span class="at">path =</span> part)</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">stopifnot</span>(<span class="st">"NTA download is too small to be a shapefile zip"</span> <span class="ot">=</span></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>                fs<span class="sc">::</span><span class="fu">file_size</span>(part) <span class="sc">&gt;=</span> NTA_MIN_BYTES)</span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    fs<span class="sc">::</span><span class="fu">file_move</span>(part, zip_path)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (fs<span class="sc">::</span><span class="fu">dir_exists</span>(unzip_dir)) fs<span class="sc">::</span><span class="fu">dir_delete</span>(unzip_dir)    <span class="co"># stale unzip of an old zip</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>fs<span class="sc">::</span><span class="fu">dir_exists</span>(unzip_dir)) <span class="fu">unzip</span>(zip_path, <span class="at">exdir =</span> unzip_dir)   <span class="co"># 3. unzip once</span></span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  shp <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">dir_ls</span>(unzip_dir, <span class="at">recurse =</span> <span class="cn">TRUE</span>, <span class="at">glob =</span> <span class="st">"*.shp"</span>)   <span class="co"># 4. read the .shp with sf</span></span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stopifnot</span>(<span class="st">"No .shp found inside the NTA zip"</span> <span class="ot">=</span> <span class="fu">length</span>(shp) <span class="sc">&gt;=</span> <span class="dv">1</span>)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a>  nta <span class="ot">&lt;-</span> sf<span class="sc">::</span><span class="fu">st_read</span>(shp[[<span class="dv">1</span>]], <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-37"><a href="#cb4-37" aria-hidden="true" tabindex="-1"></a>  <span class="co"># 5. keep the useful columns. The export's field names are lower case</span></span>
+<span id="cb4-38"><a href="#cb4-38" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    (nta2020, ntaname, ...). Match them case-insensitively through select():</span></span>
+<span id="cb4-39"><a href="#cb4-39" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    assigning names(nta) &lt;- ... desynchronises sf's agr metadata and makes</span></span>
+<span id="cb4-40"><a href="#cb4-40" aria-hidden="true" tabindex="-1"></a>  <span class="co">#    every later rename()/select() fail with "can't find `agr` columns".</span></span>
+<span id="cb4-41"><a href="#cb4-41" aria-hidden="true" tabindex="-1"></a>  pick <span class="ot">&lt;-</span> <span class="cf">function</span>(want) {</span>
+<span id="cb4-42"><a href="#cb4-42" aria-hidden="true" tabindex="-1"></a>    hit <span class="ot">&lt;-</span> <span class="fu">names</span>(nta)[<span class="fu">tolower</span>(<span class="fu">names</span>(nta)) <span class="sc">==</span> <span class="fu">tolower</span>(want)]</span>
+<span id="cb4-43"><a href="#cb4-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">length</span>(hit) <span class="sc">!=</span> <span class="dv">1</span>) {</span>
+<span id="cb4-44"><a href="#cb4-44" aria-hidden="true" tabindex="-1"></a>      <span class="fu">stop</span>(<span class="st">"Expected one column matching '"</span>, want, <span class="st">"' in the NTA file; found: "</span>,</span>
+<span id="cb4-45"><a href="#cb4-45" aria-hidden="true" tabindex="-1"></a>           <span class="fu">paste</span>(<span class="fu">names</span>(nta), <span class="at">collapse =</span> <span class="st">", "</span>))</span>
+<span id="cb4-46"><a href="#cb4-46" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb4-47"><a href="#cb4-47" aria-hidden="true" tabindex="-1"></a>    hit</span>
+<span id="cb4-48"><a href="#cb4-48" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-49"><a href="#cb4-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-50"><a href="#cb4-50" aria-hidden="true" tabindex="-1"></a>  nta <span class="sc">|&gt;</span></span>
+<span id="cb4-51"><a href="#cb4-51" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(<span class="at">NTA2020    =</span> <span class="fu">all_of</span>(<span class="fu">pick</span>(<span class="st">"nta2020"</span>)),</span>
+<span id="cb4-52"><a href="#cb4-52" aria-hidden="true" tabindex="-1"></a>           <span class="at">NTAName    =</span> <span class="fu">all_of</span>(<span class="fu">pick</span>(<span class="st">"ntaname"</span>)),</span>
+<span id="cb4-53"><a href="#cb4-53" aria-hidden="true" tabindex="-1"></a>           <span class="at">NTAType    =</span> <span class="fu">all_of</span>(<span class="fu">pick</span>(<span class="st">"ntatype"</span>)),</span>
+<span id="cb4-54"><a href="#cb4-54" aria-hidden="true" tabindex="-1"></a>           <span class="at">BoroName   =</span> <span class="fu">all_of</span>(<span class="fu">pick</span>(<span class="st">"boroname"</span>)),</span>
+<span id="cb4-55"><a href="#cb4-55" aria-hidden="true" tabindex="-1"></a>           <span class="at">CountyFIPS =</span> <span class="fu">all_of</span>(<span class="fu">pick</span>(<span class="st">"countyfips"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb4-56"><a href="#cb4-56" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">NTAType    =</span> <span class="fu">as.character</span>(NTAType),</span>
+<span id="cb4-57"><a href="#cb4-57" aria-hidden="true" tabindex="-1"></a>           <span class="at">CountyFIPS =</span> <span class="fu">str_pad</span>(<span class="fu">as.character</span>(CountyFIPS), <span class="at">width =</span> <span class="dv">3</span>, <span class="at">pad =</span> <span class="st">"0"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb4-58"><a href="#cb4-58" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The export is in longitude/latitude; DCP's native CRS is NAD83 / New York</span></span>
+<span id="cb4-59"><a href="#cb4-59" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Long Island (US ft), EPSG:2263. Planar feet make Task 4's largest-overlap</span></span>
+<span id="cb4-60"><a href="#cb4-60" aria-hidden="true" tabindex="-1"></a>    <span class="co"># join measure areas properly.</span></span>
+<span id="cb4-61"><a href="#cb4-61" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_transform</span>(<span class="dv">2263</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-62"><a href="#cb4-62" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_make_valid</span>()                                              <span class="co"># 6. return to caller</span></span>
+<span id="cb4-63"><a href="#cb4-63" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb4-64"><a href="#cb4-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-65"><a href="#cb4-65" aria-hidden="true" tabindex="-1"></a>NTA <span class="ot">&lt;-</span> <span class="fu">load_nyc_nta</span>()</span>
+<span id="cb4-66"><a href="#cb4-66" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">inherits</span>(NTA, <span class="st">"sf"</span>), <span class="fu">nrow</span>(NTA) <span class="sc">&gt;</span> <span class="dv">200</span>,</span>
+<span id="cb4-67"><a href="#cb4-67" aria-hidden="true" tabindex="-1"></a>          <span class="fu">n_distinct</span>(NTA<span class="sc">$</span>NTA2020) <span class="sc">==</span> <span class="fu">nrow</span>(NTA), <span class="fu">all</span>(<span class="fu">st_is_valid</span>(NTA)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>NTA <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(BoroName, NTAType, <span class="at">name =</span> <span class="st">"n_ntas"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> NTAType, <span class="at">values_from =</span> n_ntas, <span class="at">values_fill =</span> <span class="dv">0</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>              <span class="at">names_prefix =</span> <span class="st">"Type "</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">Borough =</span> BoroName) <span class="sc">|&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_table</span>(<span class="at">caption =</span> <span class="st">"2020 NTAs by borough and NTA type (0 = residential; others are parks, airports, cemeteries, etc.)."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-2058065838aaf96aa9a9" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-2058065838aaf96aa9a9">{"x":{"filter":"none","vertical":false,"caption":"<caption>2020 NTAs by borough and NTA type (0 = residential; others are parks, airports, cemeteries, etc.).<\/caption>","data":[["Bronx","Brooklyn","Manhattan","Queens","Staten Island"],[37,53,32,59,16],[1,0,0,0,0],[1,2,1,3,1],[2,4,0,8,0],[9,10,5,10,6],[0,0,0,2,0]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>Borough<\/th>\n      <th>Type 0<\/th>\n      <th>Type 5<\/th>\n      <th>Type 6<\/th>\n      <th>Type 7<\/th>\n      <th>Type 9<\/th>\n      <th>Type 8<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":4,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":5,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":6,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[1,2,3,4,5,6]},{"name":"Borough","targets":0},{"name":"Type 0","targets":1},{"name":"Type 5","targets":2},{"name":"Type 6","targets":3},{"name":"Type 7","targets":4},{"name":"Type 9","targets":5},{"name":"Type 8","targets":6}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render","options.columnDefs.5.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>Neighborhood Tabulation Areas (NTAs) are neighborhood-scale statistical polygons created by the NYC Department of City Planning. The city has 262 NTAs: 197 residential neighborhoods (NTAType 0) and 65 non-residential areas, including parks (40), cemeteries (8), airports (2), Rikers Island (1), and other special-purpose zones (14). Non-residential NTAs are retained in the spatial join to ensure complete citywide coverage. However, they are visually muted on maps and excluded from residential rankings using population thresholds, preventing uninhabited areas from distorting neighborhood comparisons.</p>
+</blockquote>
+</section>
+<section id="aggregating-tract-data-to-ntas-task-4" class="level2">
+<h2 class="anchored" data-anchor-id="aggregating-tract-data-to-ntas-task-4">Aggregating Tract Data to NTAs (Task 4)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Spatial join: assign each tract to the NTA it overlaps MOST (largest = TRUE),</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># so a tract straddling two NTAs is counted once. Both layers must share a CRS.</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>TRACT_NTA_XWALK <span class="ot">&lt;-</span> <span class="fu">cache_csv</span>(<span class="st">"tract_nta_crosswalk"</span>, <span class="cf">function</span>() {</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  TRACTS <span class="sc">|&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(GEOID, geometry) <span class="sc">|&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_transform</span>(<span class="fu">st_crs</span>(NTA)) <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_join</span>(NTA <span class="sc">|&gt;</span> <span class="fu">select</span>(NTA2020, NTAName), <span class="at">join =</span> st_intersects, <span class="at">largest =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">st_drop_geometry</span>()</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Every tract must land in exactly one NTA.</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(TRACT_NTA_XWALK) <span class="sc">==</span> <span class="fu">nrow</span>(TRACTS))</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>N_UNASSIGNED_TRACTS <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(TRACT_NTA_XWALK<span class="sc">$</span>NTA2020))</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>NTA_POP <span class="ot">&lt;-</span> TRACTS <span class="sc">|&gt;</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">inner_join</span>(TRACT_NTA_XWALK, <span class="at">by =</span> <span class="st">"GEOID"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">tracts =</span> <span class="fu">n</span>(),</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>            <span class="at">total  =</span> <span class="fu">sum</span>(total),</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>            <span class="at">korean =</span> <span class="fu">sum</span>(korean),</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>            <span class="at">area_sqmi =</span> <span class="fu">sum</span>(area_sqmi),</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> NTA2020) <span class="sc">|&gt;</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">share =</span> <span class="fu">if_else</span>(total <span class="sc">&gt;</span> <span class="dv">0</span>, korean <span class="sc">/</span> total, <span class="cn">NA_real_</span>),</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>         <span class="at">pop_per_sqmi =</span> <span class="fu">if_else</span>(area_sqmi <span class="sc">&gt;</span> <span class="dv">0</span>, total <span class="sc">/</span> area_sqmi, <span class="cn">NA_real_</span>))</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Conservation: aggregation must not change the city-wide totals</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a><span class="co"># (tracts that fell in no NTA are the only permitted difference).</span></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">isTRUE</span>(<span class="fu">all.equal</span>(</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>  NTA_POP <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(NTA2020)) <span class="sc">|&gt;</span> <span class="fu">pull</span>(total) <span class="sc">|&gt;</span> <span class="fu">sum</span>(),</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>  TRACTS <span class="sc">|&gt;</span> <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span> <span class="fu">semi_join</span>(TRACT_NTA_XWALK <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(NTA2020)), <span class="at">by =</span> <span class="st">"GEOID"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(total) <span class="sc">|&gt;</span> <span class="fu">sum</span>()</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>)))</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Reconnect to the NTA geometry for mapping later.</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Remove any previously joined population columns first.</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>NTA <span class="ot">&lt;-</span> NTA <span class="sc">|&gt;</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>        <span class="sc">-</span><span class="fu">matches</span>(</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>            <span class="st">"^(tracts|total|korean|area_sqmi|share|pop_per_sqmi)(</span><span class="sc">\\</span><span class="st">..*)?$"</span></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(NTA_POP, <span class="at">by =</span> <span class="st">"NTA2020"</span>)</span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>NTA <span class="sc">|&gt;</span></span>
+<span id="cb6-46"><a href="#cb6-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-47"><a href="#cb6-47" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(total)) <span class="sc">|&gt;</span></span>
+<span id="cb6-48"><a href="#cb6-48" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(korean, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-49"><a href="#cb6-49" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">NTA =</span> NTAName, <span class="at">Borough =</span> BoroName, <span class="at">Tracts =</span> tracts,</span>
+<span id="cb6-50"><a href="#cb6-50" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Total Population</span><span class="st">`</span> <span class="ot">=</span> total, <span class="st">`</span><span class="at">Korean-American</span><span class="st">`</span> <span class="ot">=</span> korean, <span class="at">Share =</span> share) <span class="sc">|&gt;</span></span>
+<span id="cb6-51"><a href="#cb6-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_table</span>(<span class="at">caption =</span> <span class="st">"Ten NTAs with the most Korean-American residents."</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-52"><a href="#cb6-52" aria-hidden="true" tabindex="-1"></a>  <span class="fu">formatPercentage</span>(<span class="st">"Share"</span>, <span class="at">digits =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-23e38df8ca58555b7214" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-23e38df8ca58555b7214">{"x":{"filter":"none","vertical":false,"caption":"<caption>Ten NTAs with the most Korean-American residents.<\/caption>","data":[["Murray Hill-Broadway Flushing","Bayside","Douglaston-Little Neck","Auburndale","Flushing-Willets Point","Upper West Side-Lincoln Square","Fresh Meadows-Utopia","East Flushing","Financial District-Battery Park City","Oakland Gardens-Hollis Hills"],["Queens","Queens","Queens","Queens","Queens","Manhattan","Queens","Queens","Manhattan","Queens"],[15,13,6,13,14,11,6,14,7,5],[53912,35395,25623,34216,61079,69909,20679,30771,48198,24840],[7944,4014,3697,3141,3116,2818,2793,2632,2451,2257],[0.1473512390562398,0.1134058482836559,0.1442844319556648,0.09179915828851999,0.05101589744429345,0.04030954526598864,0.1350645582474975,0.08553508173280036,0.05085273247852608,0.09086151368760065]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>NTA<\/th>\n      <th>Borough<\/th>\n      <th>Tracts<\/th>\n      <th>Total Population<\/th>\n      <th>Korean-American<\/th>\n      <th>Share<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":5,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatPercentage(data, 1, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":4,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":5,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[2,3,4,5]},{"name":"NTA","targets":0},{"name":"Borough","targets":1},{"name":"Tracts","targets":2},{"name":"Total Population","targets":3},{"name":"Korean-American","targets":4},{"name":"Share","targets":5}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<p>3 tract(s) did not intersect any NTA polygon.</p>
+<blockquote class="blockquote">
+<p>Because ACS tract tables do not include an NTA identifier and DCP NTA polygons do not contain population counts, tract-level demographic data are aggregated to neighborhoods through a spatial join (st_join) in EPSG:2263 (Long Island State Plane, measured in feet). Setting largest = TRUE assigns each tract to a single NTA—the one containing the greatest share of its area. This prevents population double-counting in cases where shoreline clipping or digitizing differences cause tract boundaries to touch multiple NTA polygons. The population conservation check passed for all assigned tracts, with 3 tracts remaining unassigned. The resulting table shows that 8 of the top 10 NTAs by Korean-American population are located in a contiguous corridor in northeastern Queens, led by Murray Hill–Broadway Flushing, with 7,944 Korean Americans, or 14.7% of its 53,912 residents.</p>
+</blockquote>
+</section>
+<section id="nyc-pluto-api-usage-task-5" class="level2">
+<h2 class="anchored" data-anchor-id="nyc-pluto-api-usage-task-5">NYC PLUTO: API Usage (Task 5)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Field names verified against the dataset header (NYC OpenData 64uk-42ks).</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>PLUTO_COLUMNS <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"bbl"</span>, <span class="st">"borough"</span>, <span class="st">"borocode"</span>, <span class="st">"block"</span>, <span class="st">"lot"</span>, <span class="st">"bct2020"</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"landuse"</span>, <span class="st">"bldgclass"</span>, <span class="st">"lotarea"</span>, <span class="st">"bldgarea"</span>, <span class="st">"comarea"</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"resarea"</span>, <span class="st">"officearea"</span>, <span class="st">"retailarea"</span>, <span class="st">"unitsres"</span>, <span class="st">"unitstotal"</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"numfloors"</span>, <span class="st">"yearbuilt"</span>, <span class="st">"latitude"</span>, <span class="st">"longitude"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>load_pluto <span class="ot">&lt;-</span> <span class="cf">function</span>(<span class="at">page_size =</span> <span class="dv">50000</span>) {</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>  path <span class="ot">&lt;-</span> fs<span class="sc">::</span><span class="fu">path</span>(DATA_DIR, <span class="st">"pluto.csv"</span>)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span>fs<span class="sc">::</span><span class="fu">file_exists</span>(path)) {                                  <span class="co"># i. cached copy?</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    base_url <span class="ot">&lt;-</span> <span class="st">"https://data.cityofnewyork.us/resource/64uk-42ks.csv"</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    pages  <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    offset <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">repeat</span> {                                                     <span class="co"># ii. paginate</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>      resp <span class="ot">&lt;-</span> <span class="fu">request</span>(base_url) <span class="sc">|&gt;</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_url_query</span>(<span class="st">`</span><span class="at">$select</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste</span>(PLUTO_COLUMNS, <span class="at">collapse =</span> <span class="st">","</span>),</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>                      <span class="st">`</span><span class="at">$order</span><span class="st">`</span>  <span class="ot">=</span> <span class="st">"bbl"</span>,                         <span class="co"># stable page order</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>                      <span class="st">`</span><span class="at">$limit</span><span class="st">`</span>  <span class="ot">=</span> page_size,</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>                      <span class="st">`</span><span class="at">$offset</span><span class="st">`</span> <span class="ot">=</span> offset) <span class="sc">|&gt;</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_headers</span>(<span class="st">`</span><span class="at">User-Agent</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"Mozilla/5.0 (STA 9750 coursework)"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_timeout</span>(<span class="dv">600</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_retry</span>(<span class="at">max_tries =</span> <span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>        <span class="fu">req_perform</span>()</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>      page <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="fu">resp_body_string</span>(resp),</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>                              <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">.default =</span> <span class="fu">col_character</span>()),</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>                              <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>      pages[[<span class="fu">length</span>(pages) <span class="sc">+</span> <span class="dv">1</span>]] <span class="ot">&lt;-</span> page</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>      <span class="fu">message</span>(<span class="st">"PLUTO rows fetched: "</span>, offset <span class="sc">+</span> <span class="fu">nrow</span>(page))</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="fu">nrow</span>(page) <span class="sc">&lt;</span> page_size) <span class="cf">break</span>                         <span class="co"># last page</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>      offset <span class="ot">&lt;-</span> offset <span class="sc">+</span> page_size</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(pages) <span class="sc">|&gt;</span> readr<span class="sc">::</span><span class="fu">write_csv</span>(path)            <span class="co"># iii + iv. combine, save</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>  readr<span class="sc">::</span><span class="fu">read_csv</span>(</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>    path,</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">col_types =</span> <span class="fu">cols</span>(</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>      <span class="at">bbl =</span> <span class="fu">col_character</span>(), <span class="at">borough =</span> <span class="fu">col_character</span>(), <span class="at">borocode =</span> <span class="fu">col_character</span>(),</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>      <span class="at">block =</span> <span class="fu">col_character</span>(), <span class="at">lot =</span> <span class="fu">col_character</span>(), <span class="at">bct2020 =</span> <span class="fu">col_character</span>(),</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>      <span class="at">landuse =</span> <span class="fu">col_character</span>(), <span class="at">bldgclass =</span> <span class="fu">col_character</span>(),</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>      <span class="at">.default =</span> <span class="fu">col_double</span>()</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>    <span class="at">show_col_types =</span> <span class="cn">FALSE</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>PLUTO <span class="ot">&lt;-</span> <span class="fu">load_pluto</span>()</span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(PLUTO) <span class="sc">&gt;</span> <span class="dv">800000</span>, <span class="fu">all</span>(PLUTO_COLUMNS <span class="sc">%in%</span> <span class="fu">names</span>(PLUTO)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># bct2020 = borough digit (1-5) + 6-digit 2020 tract, e.g. "4157903".</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Census GEOID = "36" + county FIPS + 6-digit tract, so map the borough digit.</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>BORO_TO_COUNTY_FIPS <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">`</span><span class="at">1</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"061"</span>, <span class="st">`</span><span class="at">2</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"005"</span>, <span class="st">`</span><span class="at">3</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"047"</span>, <span class="st">`</span><span class="at">4</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"081"</span>, <span class="st">`</span><span class="at">5</span><span class="st">`</span> <span class="ot">=</span> <span class="st">"085"</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>PLUTO <span class="ot">&lt;-</span> PLUTO <span class="sc">|&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">bct2020     =</span> <span class="fu">str_pad</span>(bct2020, <span class="at">width =</span> <span class="dv">7</span>, <span class="at">side =</span> <span class="st">"left"</span>, <span class="at">pad =</span> <span class="st">"0"</span>),</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">tract_geoid =</span> <span class="fu">if_else</span>(<span class="sc">!</span><span class="fu">is.na</span>(bct2020) <span class="sc">&amp;</span> <span class="fu">str_length</span>(bct2020) <span class="sc">==</span> <span class="dv">7</span>,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">paste0</span>(<span class="st">"36"</span>, BORO_TO_COUNTY_FIPS[<span class="fu">str_sub</span>(bct2020, <span class="dv">1</span>, <span class="dv">1</span>)],</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>                                 <span class="fu">str_sub</span>(bct2020, <span class="dv">2</span>, <span class="dv">7</span>)),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>                          <span class="cn">NA_character_</span>),</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(<span class="fu">c</span>(officearea, resarea, comarea, bldgarea, retailarea, lotarea,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>             unitsres, unitstotal, numfloors), <span class="sc">~</span> <span class="fu">replace_na</span>(.x, <span class="dv">0</span>))   <span class="co"># hint: treat NA area as 0</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>PLUTO_KEY_CHECK <span class="ot">&lt;-</span> PLUTO <span class="sc">|&gt;</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">lots =</span> <span class="fu">n</span>(),</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>            <span class="at">lots_without_tract =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(tract_geoid)),</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>            <span class="at">lots_tract_not_in_acs =</span> <span class="fu">sum</span>(<span class="sc">!</span><span class="fu">is.na</span>(tract_geoid) <span class="sc">&amp;</span> <span class="sc">!</span>tract_geoid <span class="sc">%in%</span> TRACTS<span class="sc">$</span>GEOID))</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>PLUTO_KEY_CHECK <span class="sc">|&gt;</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="st">`</span><span class="at">Tax lots</span><span class="st">`</span> <span class="ot">=</span> lots, <span class="st">`</span><span class="at">Lots with no 2020 tract</span><span class="st">`</span> <span class="ot">=</span> lots_without_tract,</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>         <span class="st">`</span><span class="at">Lots whose tract is not in the ACS table</span><span class="st">`</span> <span class="ot">=</span> lots_tract_not_in_acs) <span class="sc">|&gt;</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_table</span>(<span class="at">caption =</span> <span class="st">"PLUTO-to-census-tract key check."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-ef7c0c8cb8e99ddd6564" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-ef7c0c8cb8e99ddd6564">{"x":{"filter":"none","vertical":false,"caption":"<caption>PLUTO-to-census-tract key check.<\/caption>","data":[[858312],[1102],[0]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>Tax lots<\/th>\n      <th>Lots with no 2020 tract<\/th>\n      <th>Lots whose tract is not in the ACS table<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":0,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[0,1,2]},{"name":"Tax lots","targets":0},{"name":"Lots with no 2020 tract","targets":1},{"name":"Lots whose tract is not in the ACS table","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render"],"jsHooks":[]}</script>
+</div>
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Tract-level built-environment totals used throughout the EDA.</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>PLUTO_TRACT <span class="ot">&lt;-</span> PLUTO <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(tract_geoid)) <span class="sc">|&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">lots       =</span> <span class="fu">n</span>(),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">officearea =</span> <span class="fu">sum</span>(officearea),</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">resarea    =</span> <span class="fu">sum</span>(resarea),</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">comarea    =</span> <span class="fu">sum</span>(comarea),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">bldgarea   =</span> <span class="fu">sum</span>(bldgarea),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">unitsres   =</span> <span class="fu">sum</span>(unitsres),</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">unitstotal =</span> <span class="fu">sum</span>(unitstotal),</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">max_floors =</span> <span class="fu">max</span>(numfloors),</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> tract_geoid)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>TRACT_STATS <span class="ot">&lt;-</span> TRACTS <span class="sc">|&gt;</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(PLUTO_TRACT, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"GEOID"</span> <span class="ot">=</span> <span class="st">"tract_geoid"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(TRACT_NTA_XWALK, <span class="at">by =</span> <span class="st">"GEOID"</span>)</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(TRACT_STATS) <span class="sc">==</span> <span class="fu">nrow</span>(TRACTS))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p>The load_pluto() function retrieves tax-lot records from the NYC Open Data Socrata API in paginated batches using $limit and $offset parameters. It continues requesting pages until a returned page contains fewer rows than the page limit, yielding 858,312 tax lots across 21 variables. To link these lots to census tracts, each lot’s 7-character bct2020 code (a leading borough digit followed by a 6-digit tract code) is converted into an 11-digit tract_geoid. This conversion maps borough digits 1–5 to their corresponding New York State county FIPS codes: 061, 005, 047, 081, and 085. A key-integrity check confirms that 1,102 of the 858,312 lots (0.13%) lack a 2020 tract key, while 0 lots have a tract key that is missing from the ACS tract table.</p>
+</blockquote>
+</section>
+</section>
+<section id="data-integration-and-initial-exploration-task-6" class="level1">
+<h1>Data Integration and Initial Exploration (Task 6)</h1>
+<blockquote class="blockquote">
+<p>To examine the physical and demographic geography of New York City and major U.S. metropolitan areas, this analysis addresses ten questions using ACS population counts, DCP Neighborhood Tabulation Areas, and PLUTO tax-lot records from TRACT_STATS and related summary tables. The findings are presented through interactive summary tables, inline statistical values, a non-spatial log-log scatterplot and regression plot, and spatial choropleth maps.</p>
+</blockquote>
+<section id="q1.-which-nyc-census-tract-has-the-most-office-floor-area-table" class="level2">
+<h2 class="anchored" data-anchor-id="q1.-which-nyc-census-tract-has-the-most-office-floor-area-table">Q1. Which NYC census tract has the most office floor area? (table)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>Q1_TOP <span class="ot">&lt;-</span> TRACT_STATS <span class="sc">|&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(officearea, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Census Tract</span><span class="st">`</span> <span class="ot">=</span> NAME, <span class="at">NTA =</span> NTAName,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Office Floor Area (sq ft)</span><span class="st">`</span> <span class="ot">=</span> officearea,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Tax Lots</span><span class="st">`</span> <span class="ot">=</span> lots, <span class="st">`</span><span class="at">Residents</span><span class="st">`</span> <span class="ot">=</span> total)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="fu">show_table</span>(Q1_TOP, <span class="at">caption =</span> <span class="st">"Ten NYC census tracts with the most office floor area (PLUTO)."</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-a3cd6aca2f8b3471d417" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-a3cd6aca2f8b3471d417">{"x":{"filter":"none","vertical":false,"caption":"<caption>Ten NYC census tracts with the most office floor area (PLUTO).<\/caption>","data":[["Census Tract 9; New York County; New York","Census Tract 13; New York County; New York","Census Tract 113; New York County; New York","Census Tract 94; New York County; New York","Census Tract 7; New York County; New York","Census Tract 92; New York County; New York","Census Tract 102; New York County; New York","Census Tract 109; New York County; New York","Census Tract 131; New York County; New York","Census Tract 99.03; New York County; New York"],["Financial District-Battery Park City","Financial District-Battery Park City","Midtown-Times Square","Midtown-Times Square","Financial District-Battery Park City","East Midtown-Turtle Bay","Midtown-Times Square","Midtown-Times Square","Midtown-Times Square","Chelsea-Hudson Yards"],[17396739,16889181,15679979,15433200,14790091,13488814,13441220,13395785,12579261,11911713],[103,85,103,92,68,77,101,128,56,60],[1966,5062,136,70,9134,1387,267,208,3485,1465]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>Census Tract<\/th>\n      <th>NTA<\/th>\n      <th>Office Floor Area (sq ft)<\/th>\n      <th>Tax Lots<\/th>\n      <th>Residents<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":4,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[2,3,4]},{"name":"Census Tract","targets":0},{"name":"NTA","targets":1},{"name":"Office Floor Area (sq ft)","targets":2},{"name":"Tax Lots","targets":3},{"name":"Residents","targets":4}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>Census Tract 9 in New York County, located within the Financial District–Battery Park City NTA, has the greatest office floor area in New York City, with 17,396,739 square feet across 103 tax lots and a residential population of 1,966.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>All 10 tracts with the largest office floor areas are located in Manhattan. Their office floor areas fall within a relatively narrow range, from 11,911,713 to 17,396,739 square feet. These tracts are concentrated in two primary commercial districts: Midtown, which includes five tracts in Midtown–Times Square and one in East Midtown–Turtle Bay, and Lower Manhattan, which includes three tracts in Financial District–Battery Park City and one in Chelsea–Hudson Yards. Residential populations vary substantially across these districts. Four of the five Midtown–Times Square tracts have between 70 and 267 residents, while Tract 131 has 3,485. By comparison, the three Financial District–Battery Park City tracts have between 1,966 and 9,134 residents, alongside comparable amounts of office floor area.</p>
+</blockquote>
+</section>
+<section id="q2.-which-nta-has-the-most-residential-units-table" class="level2">
+<h2 class="anchored" data-anchor-id="q2.-which-nta-has-the-most-residential-units-table">Q2. Which NTA has the most residential units? (table)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>NTA_BUILT <span class="ot">&lt;-</span> TRACT_STATS <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(NTA2020)) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">unitsres =</span> <span class="fu">sum</span>(unitsres, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">resarea  =</span> <span class="fu">sum</span>(resarea,  <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">comarea  =</span> <span class="fu">sum</span>(comarea,  <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">total    =</span> <span class="fu">sum</span>(total),</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">max_floors =</span> <span class="fu">max</span>(max_floors, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> <span class="fu">c</span>(NTA2020, NTAName))</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>Q2_TOP <span class="ot">&lt;-</span> NTA_BUILT <span class="sc">|&gt;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(unitsres, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">NTA =</span> NTAName, <span class="st">`</span><span class="at">Residential Units</span><span class="st">`</span> <span class="ot">=</span> unitsres,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Residents</span><span class="st">`</span> <span class="ot">=</span> total, <span class="st">`</span><span class="at">Residents per Unit</span><span class="st">`</span> <span class="ot">=</span> total <span class="sc">/</span> unitsres)</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="fu">show_table</span>(Q2_TOP, <span class="at">caption =</span> <span class="st">"Ten NTAs with the most residential units (PLUTO)."</span>, <span class="at">digits =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">formatRound</span>(<span class="fu">c</span>(<span class="st">"Residential Units"</span>, <span class="st">"Residents"</span>), <span class="at">digits =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-79947f1ed9e9f37d78d3" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-79947f1ed9e9f37d78d3">{"x":{"filter":"none","vertical":false,"caption":"<caption>Ten NTAs with the most residential units (PLUTO).<\/caption>","data":[["Upper East Side-Lenox Hill-Roosevelt Island","Upper West Side (Central)","Upper East Side-Yorkville","Chelsea-Hudson Yards","Upper West Side-Lincoln Square","Forest Hills","Murray Hill-Kips Bay","Hell's Kitchen","East Village","Upper East Side-Carnegie Hill"],[60305,57297,50974,46254,45373,43709,42865,40966,40171,40016],[77188,101153,78549,62960,69909,93621,53742,54743,69437,56073],[1.27996020230495,1.765415292249158,1.540962059088947,1.361179573658494,1.540762127256298,2.141915852570409,1.253750145806602,1.336303275887321,1.728535510691793,1.401264494202319]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>NTA<\/th>\n      <th>Residential Units<\/th>\n      <th>Residents<\/th>\n      <th>Residents per Unit<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[1,2,3]},{"name":"NTA","targets":0},{"name":"Residential Units","targets":1},{"name":"Residents","targets":2},{"name":"Residents per Unit","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>Upper East Side–Lenox Hill–Roosevelt Island has the largest number of residential units of any NTA in New York City, with 60,305 units and 77,188 residents, or 1.28 residents per unit.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>Nine of the top ten NTAs by residential unit count are in Manhattan. Three are Upper East Side NTAs—Lenox Hill–Roosevelt Island, Yorkville, and Carnegie Hill—which together contain 151,295 units. Forest Hills in Queens is the only outer-borough NTA in the top ten, ranking sixth with 43,709 units. Comparing unit counts with ACS population estimates shows differences in residents per recorded residential unit: the nine Manhattan NTAs have an average of 1.25 to 1.77 residents per unit, while Forest Hills has the highest ratio in the top ten, at 2.14 residents per unit (93,621 residents across 43,709 units).</p>
+</blockquote>
+</section>
+<section id="q3.-which-tract-is-densest-per-square-foot-of-residential-space-and-per-residential-unit-inline-table" class="level2">
+<h2 class="anchored" data-anchor-id="q3.-which-tract-is-densest-per-square-foot-of-residential-space-and-per-residential-unit-inline-table">Q3. Which tract is densest per square foot of residential space, and per residential unit? (inline + table)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Tiny denominators make ratios explode; set a floor and say why.</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>MIN_RES_UNITS <span class="ot">&lt;-</span> <span class="dv">100</span>   <span class="co"># [EDIT: minimum residential units for a tract to be ranked]</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>Q3 <span class="ot">&lt;-</span> TRACT_STATS <span class="sc">|&gt;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(unitsres <span class="sc">&gt;=</span> MIN_RES_UNITS, resarea <span class="sc">&gt;</span> <span class="dv">0</span>, total <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pop_per_1000sqft =</span> total <span class="sc">/</span> (resarea <span class="sc">/</span> <span class="dv">1000</span>),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">pop_per_unit     =</span> total <span class="sc">/</span> unitsres)</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>Q3_BY_AREA <span class="ot">&lt;-</span> Q3 <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(pop_per_1000sqft, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>Q3_BY_UNIT <span class="ot">&lt;-</span> Q3 <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(pop_per_unit, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>Q3 <span class="sc">|&gt;</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(pop_per_1000sqft, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Census Tract</span><span class="st">`</span> <span class="ot">=</span> NAME, <span class="at">NTA =</span> NTAName, <span class="at">Residents =</span> total,</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Residential sq ft</span><span class="st">`</span> <span class="ot">=</span> resarea, <span class="st">`</span><span class="at">Units</span><span class="st">`</span> <span class="ot">=</span> unitsres,</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Residents per 1,000 sq ft</span><span class="st">`</span> <span class="ot">=</span> pop_per_1000sqft,</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Residents per Unit</span><span class="st">`</span> <span class="ot">=</span> pop_per_unit) <span class="sc">|&gt;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_table</span>(<span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">"Densest tracts by residents per 1,000 sq ft of residential floor area (tracts with at least "</span>,</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>                              <span class="fu">label_comma</span>()(MIN_RES_UNITS), <span class="st">" units)."</span>), <span class="at">digits =</span> <span class="dv">2</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">formatRound</span>(<span class="fu">c</span>(<span class="st">"Residents"</span>, <span class="st">"Residential sq ft"</span>, <span class="st">"Units"</span>), <span class="at">digits =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-c3d5f689a1fa397f056c" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-c3d5f689a1fa397f056c">{"x":{"filter":"none","vertical":false,"caption":"<caption>Densest tracts by residents per 1,000 sq ft of residential floor area (tracts with at least 100 units).<\/caption>","data":[["Census Tract 462.03; Bronx County; New York","Census Tract 1208.02; Kings County; New York","Census Tract 223.02; New York County; New York","Census Tract 29.01; New York County; New York","Census Tract 334.05; Queens County; New York","Census Tract 1567; Queens County; New York","Census Tract 397; Bronx County; New York","Census Tract 85; Queens County; New York","Census Tract 27; Richmond County; New York","Census Tract 411; Queens County; New York"],["Co-op City","East New York-City Line","Manhattanville-West Harlem","Tribeca-Civic Center","Springfield Gardens (North)-Rochdale Village","Bellerose","Belmont","Queensbridge-Ravenswood-Dutch Kills","Tompkinsville-Stapleton-Clifton-Fox Hills","Corona"],[6756,5247,2870,562,3643,1751,4219,1821,2627,4250],[288566,345920,272830,56768,428233,240600,626139,300993,454202,747252],[312,319,359,182,393,250,791,551,487,892],[23.41232161793143,15.16824699352451,10.51937103690943,9.899943630214205,8.507051067993359,7.27763923524522,6.738120449293208,6.049974584126542,5.783770216775796,5.687505687505688],[21.65384615384615,16.44827586206896,7.994428969359332,3.087912087912088,9.26972010178117,7.004,5.333754740834387,3.304900181488203,5.394250513347022,4.76457399103139]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>Census Tract<\/th>\n      <th>NTA<\/th>\n      <th>Residents<\/th>\n      <th>Residential sq ft<\/th>\n      <th>Units<\/th>\n      <th>Residents per 1,000 sq ft<\/th>\n      <th>Residents per Unit<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":4,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":4,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":5,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":6,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 2, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[2,3,4,5,6]},{"name":"Census Tract","targets":0},{"name":"NTA","targets":1},{"name":"Residents","targets":2},{"name":"Residential sq ft","targets":3},{"name":"Units","targets":4},{"name":"Residents per 1,000 sq ft","targets":5},{"name":"Residents per Unit","targets":6}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render","options.columnDefs.5.render","options.columnDefs.6.render","options.columnDefs.7.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<p>By residential floor area the densest tract is <strong>Census Tract 462.03; Bronx County; New York</strong> (Co-op City) at 23.41 residents per 1,000 sq ft; by residential unit it is <strong>Census Tract 462.03; Bronx County; New York</strong> (Co-op City) at 21.65 residents per unit.</p>
+<blockquote class="blockquote">
+<p>Using a minimum threshold of MIN_RES_UNITS = 100 residential units, which retains 2,207 of NYC’s 2,327 tracts and prevents small denominators from inflating ratios, the top-ranked tract is the same under both denominators. Census Tract 462.03 in Bronx County (Co-op City) ranks first on both measures, with 23.41 residents per 1,000 square feet of residential floor area and 21.65 residents per unit (6,756 residents across 288,566 square feet and 312 units). Below the first rank, however, the rankings diverge because residential floor area reflects unit size, whereas unit counts measure residents per housing unit. For example, Census Tract 29.01 in Tribeca–Civic Center ranks fourth by floor area, with 9.90 residents per 1,000 square feet across 56,768 square feet. This result is associated with smaller units; by the unit-count measure, the tract has 3.09 residents per unit across its 182 units.</p>
+</blockquote>
+</section>
+<section id="q4.-which-5-metro-areas-other-than-nyc-have-the-largest-korean-american-share-table" class="level2">
+<h2 class="anchored" data-anchor-id="q4.-which-5-metro-areas-other-than-nyc-have-the-largest-korean-american-share-table">Q4. Which 5 metro areas other than NYC have the largest Korean-American share? (table)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>CBSA_MIN_POP <span class="ot">&lt;-</span> <span class="dv">0</span>   <span class="co"># [EDIT: 0 keeps every CBSA; e.g. 250000 restricts to larger metros]</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>Q4_TOP <span class="ot">&lt;-</span> CBSA <span class="sc">|&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(GEOID <span class="sc">!=</span> NYC_CBSA_GEOID, total <span class="sc">&gt;=</span> CBSA_MIN_POP) <span class="sc">|&gt;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(share, <span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Metro Area</span><span class="st">`</span> <span class="ot">=</span> NAME, <span class="st">`</span><span class="at">Total Population</span><span class="st">`</span> <span class="ot">=</span> total,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Korean-American</span><span class="st">`</span> <span class="ot">=</span> korean, <span class="at">Share =</span> share)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="fu">show_table</span>(Q4_TOP, <span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">"Five metro areas (excluding NYC) with the highest Korean-American share"</span>,</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>                                   <span class="cf">if</span> (CBSA_MIN_POP <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">paste0</span>(<span class="st">", population at least "</span>, <span class="fu">label_comma</span>()(CBSA_MIN_POP)) <span class="cf">else</span> <span class="st">""</span>, <span class="st">"."</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">formatPercentage</span>(<span class="st">"Share"</span>, <span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-bf062f72b7eb4d037566" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-bf062f72b7eb4d037566">{"x":{"filter":"none","vertical":false,"caption":"<caption>Five metro areas (excluding NYC) with the highest Korean-American share.<\/caption>","data":[["Urban Honolulu, HI Metro Area","Los Angeles-Long Beach-Anaheim, CA Metro Area","San Jose-Sunnyvale-Santa Clara, CA Metro Area","Seattle-Tacoma-Bellevue, WA Metro Area","Hilo-Kailua, HI Micro Area"],[1001146,12974487,1969337,4061920,205769],[42534,343006,43894,85648,3873],[0.0424853118326398,0.02643696047481492,0.02228871950306118,0.02108559498956159,0.01882207718363796]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>Metro Area<\/th>\n      <th>Total Population<\/th>\n      <th>Korean-American<\/th>\n      <th>Share<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatPercentage(data, 2, 3, \",\", \".\", null);\n  }"},{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[1,2,3]},{"name":"Metro Area","targets":0},{"name":"Total Population","targets":1},{"name":"Korean-American","targets":2},{"name":"Share","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>Excluding the New York–Newark–Jersey City metro area, the 5 Core Based Statistical Areas (CBSAs) with the largest Korean-American population shares are Urban Honolulu, HI Metro Area (4.25%, or 42,534 of 1,001,146 residents); Los Angeles–Long Beach–Anaheim, CA Metro Area (2.64%, or 343,006 of 12,974,487); San Jose–Sunnyvale–Santa Clara, CA Metro Area (2.23%, or 43,894 of 1,969,337); Seattle–Tacoma–Bellevue, WA Metro Area (2.11%, or 85,648 of 4,061,920); and Hilo–Kailua, HI Micro Area (1.88%, or 3,873 of 205,769).</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>No minimum population threshold was applied (CBSA_MIN_POP = 0), so all 935 Census CBSAs—including metropolitan and micropolitan statistical areas—were retained. This approach avoids excluding smaller regional concentrations. Because micropolitan areas are included under CBSA_MIN_POP = 0, Hilo–Kailua, HI Micro Area ranks fifth alongside four large metropolitan statistical areas. This is consistent with Hawaii having the highest state-level Korean-American population share nationwide.</p>
+</blockquote>
+</section>
+<section id="q5.-distribution-within-a-large-non-nyc-metro-map-table" class="level2">
+<h2 class="anchored" data-anchor-id="q5.-distribution-within-a-large-non-nyc-metro-map-table">Q5. Distribution within a large non-NYC metro (map + table)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Pick one large metro from Q4. PUMAs (~100k people each) are "not too granular".</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>FOCUS_STATE   <span class="ot">&lt;-</span> <span class="st">"CA"</span>                                   <span class="co"># [EDIT after seeing Q4]</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>FOCUS_PATTERN <span class="ot">&lt;-</span> <span class="st">"Los Angeles County|Orange County"</span>     <span class="co"># [EDIT: PUMA NAME pattern for that metro]</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>FOCUS_LABEL   <span class="ot">&lt;-</span> <span class="st">"Los Angeles metro"</span>                    <span class="co"># [EDIT]</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>FOCUS_PUMAS <span class="ot">&lt;-</span> <span class="fu">cache_sf</span>(<span class="fu">paste0</span>(<span class="st">"acs_puma_"</span>, FOCUS_STATE), <span class="cf">function</span>() {</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_acs</span>(<span class="at">geography =</span> <span class="st">"public use microdata area"</span>, <span class="at">state =</span> FOCUS_STATE,</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>          <span class="at">variables =</span> <span class="fu">c</span>(TOTAL_VAR, GROUP_VAR),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>          <span class="at">year =</span> ACS_YEAR, <span class="at">survey =</span> ACS_SURVEY,</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>          <span class="at">output =</span> <span class="st">"wide"</span>, <span class="at">geometry =</span> <span class="cn">TRUE</span>, <span class="at">cache_table =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tidy_wide_acs</span>() <span class="sc">|&gt;</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">str_detect</span>(NAME, FOCUS_PATTERN))</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">nrow</span>(FOCUS_PUMAS) <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Lookups for inline references in the Q5 commentary</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>Q5_LOOKUP <span class="ot">&lt;-</span> <span class="cf">function</span>(fragment, column) {</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> FOCUS_PUMAS <span class="sc">|&gt;</span> <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(stringr<span class="sc">::</span><span class="fu">str_detect</span>(NAME, stringr<span class="sc">::</span><span class="fu">fixed</span>(fragment, <span class="at">ignore_case =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">nrow</span>(rows) <span class="sc">&lt;</span> <span class="dv">1</span>) <span class="fu">return</span>(<span class="cn">NA_real_</span>)</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>  rows <span class="ot">&lt;-</span> rows <span class="sc">|&gt;</span> <span class="fu">arrange</span>(<span class="fu">desc</span>(share))</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>  rows[[column]][<span class="dv">1</span>]</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>Q5_TOP10 <span class="ot">&lt;-</span> FOCUS_PUMAS <span class="sc">|&gt;</span> <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(share, <span class="at">n =</span> <span class="dv">10</span>)</span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>Q5_METRO_KOREAN <span class="ot">&lt;-</span> CBSA <span class="sc">|&gt;</span> <span class="fu">filter</span>(stringr<span class="sc">::</span><span class="fu">str_detect</span>(NAME, <span class="st">"^Los Angeles"</span>)) <span class="sc">|&gt;</span> <span class="fu">pull</span>(korean)</span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a>FOCUS_PUMAS <span class="sc">|&gt;</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(share, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">PUMA =</span> NAME, <span class="st">`</span><span class="at">Total Population</span><span class="st">`</span> <span class="ot">=</span> total, <span class="st">`</span><span class="at">Korean-American</span><span class="st">`</span> <span class="ot">=</span> korean, <span class="at">Share =</span> share) <span class="sc">|&gt;</span></span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_table</span>(<span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">"PUMAs in the "</span>, FOCUS_LABEL, <span class="st">" with the highest Korean-American share."</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>  <span class="fu">formatPercentage</span>(<span class="st">"Share"</span>, <span class="at">digits =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-d5ea757feca51ebc4fe2" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d5ea757feca51ebc4fe2">{"x":{"filter":"none","vertical":false,"caption":"<caption>PUMAs in the Los Angeles metro with the highest Korean-American share.<\/caption>","data":[["Los Angeles County (Central)--LA City (Central/Koreatown) PUMA; California","Orange County (Northwest)--Buena Park, Cypress &amp; Seal Beach Cities PUMA; California","Los Angeles County (West Central)--LA City (Central/Hancock Park &amp; Mid-Wilshire) PUMA; California","Orange County (North Central)--Fullerton &amp; Placentia Cities PUMA; California","Los Angeles County (South Central)--Torrance City PUMA; California","Orange County (Central)--Irvine City (Central) PUMA; California","Los Angeles County (Central)--San Gabriel Valley Region (North) PUMA; California","Orange County (North)--Yorba Linda, La Habra &amp; Brea Cities PUMA; California","Orange County (Northeast)--Lake Forest, Irvine (North) Cities &amp; Silverado PUMA; California","Los Angeles County--Diamond Bar, La Habra Heights (East) Cities &amp; Rowland Heights PUMA; California"],[111045,182956,162974,194648,123638,139473,107635,189846,142204,103271],[21565,20525,18084,20655,11275,11459,7843,12749,9424,6515],[0.1942005493268495,0.1121854434946107,0.1109624848135285,0.1061146274300275,0.09119364596645044,0.08215927097000854,0.07286663260091977,0.06715443043308787,0.06627099097071812,0.06308644246690746]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>PUMA<\/th>\n      <th>Total Population<\/th>\n      <th>Korean-American<\/th>\n      <th>Share<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatPercentage(data, 1, 3, \",\", \".\", null);\n  }"},{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[1,2,3]},{"name":"PUMA","targets":0},{"name":"Total Population","targets":1},{"name":"Korean-American","targets":2},{"name":"Share","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_choropleth</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  FOCUS_PUMAS, share,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">"Korean-American Share by PUMA"</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">subtitle =</span> <span class="fu">paste0</span>(</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    FOCUS_LABEL,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">" | ACS 5-year "</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    ACS_YEAR <span class="sc">-</span> <span class="dv">4</span>, <span class="st">"–"</span>, ACS_YEAR</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">legend_title =</span> <span class="st">"Share"</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> SOURCE_ACS,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">outline =</span> <span class="st">"white"</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="mp03_files/figure-html/q5-focus-map-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="1350"></p>
+</figure>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>Within the Los Angeles–Long Beach–Anaheim, CA Metro Area, defined here by Public Use Microdata Areas (PUMAs) across Los Angeles County and Orange County to match the CBSA’s county composition, the Korean-American population is concentrated in two distinct clusters rather than a single neighborhood. The first cluster is in central Los Angeles and is led by the LA City (Central)–Koreatown PUMA, where Korean Americans make up 19.4% of the population (21,565 of 111,045 residents). The adjacent LA City (West Central)–Hancock Park &amp; Mid-Wilshire PUMA has a Korean-American share of 11.1% (18,084 residents). The second major cluster spans northern and central Orange County. It includes Orange County (Northwest)–Buena Park, Cypress &amp; Seal Beach (11.2%, 20,525 residents), Orange County (North Central)–Fullerton &amp; Placentia (10.6%, 20,655 residents), Orange County (Central)–Irvine (8.2%, 11,459 residents), and Orange County (North)–Yorba Linda, La Habra &amp; Brea (6.7%, 12,749 residents). Additional concentrations are found in Torrance (9.1%) and the eastern San Gabriel Valley (7.3% in North San Gabriel Valley and 6.3% in Diamond Bar/Rowland Heights).</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>Overall, the Korean-American population is substantially concentrated but geographically dispersed across suburban nodes. The top 10 PUMAs contain 140,094 Korean Americans, or 40.8% of the metro area’s 343,006 Korean-American residents. The Koreatown PUMA has the highest percentage share among the geographies in this analysis (19.4%), measured at the scale of a PUMA with approximately 110,000 residents. However, raw population counts show that suburban Orange County PUMAs—such as Fullerton–Placentia (20,655) and Buena Park–Cypress–Seal Beach (20,525)—have nearly as many Korean-American residents as central Koreatown (21,565), distributed across larger total populations.</p>
+</blockquote>
+</section>
+<section id="q6.-what-share-of-all-us-korean-americans-live-in-ny-and-other-major-metros-table-inline" class="level2">
+<h2 class="anchored" data-anchor-id="q6.-what-share-of-all-us-korean-americans-live-in-ny-and-other-major-metros-table-inline">Q6. What share of all US Korean-Americans live in NY and other major metros? (table + inline)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>US_TOTALS <span class="ot">&lt;-</span> <span class="fu">cache_csv</span>(<span class="st">"acs_us"</span>, <span class="cf">function</span>() {</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_acs</span>(<span class="at">geography =</span> <span class="st">"us"</span>, <span class="at">variables =</span> <span class="fu">c</span>(TOTAL_VAR, GROUP_VAR),</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">year =</span> ACS_YEAR, <span class="at">survey =</span> ACS_SURVEY, <span class="at">output =</span> <span class="st">"wide"</span>, <span class="at">cache_table =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span> <span class="fu">tidy_wide_acs</span>()</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>STATES <span class="ot">&lt;-</span> <span class="fu">cache_sf</span>(<span class="st">"acs_states"</span>, <span class="cf">function</span>() {</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">get_acs</span>(<span class="at">geography =</span> <span class="st">"state"</span>, <span class="at">variables =</span> <span class="fu">c</span>(TOTAL_VAR, GROUP_VAR),</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>          <span class="at">year =</span> ACS_YEAR, <span class="at">survey =</span> ACS_SURVEY,</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>          <span class="at">output =</span> <span class="st">"wide"</span>, <span class="at">geometry =</span> <span class="cn">TRUE</span>, <span class="at">cache_table =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span> <span class="fu">tidy_wide_acs</span>()</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>US_KOREAN <span class="ot">&lt;-</span> US_TOTALS<span class="sc">$</span>korean</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>NY_STATE_SHARE_OF_US <span class="ot">&lt;-</span> STATES <span class="sc">|&gt;</span> <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span> <span class="fu">filter</span>(GEOID <span class="sc">==</span> <span class="st">"36"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(korean) <span class="sc">/</span> US_KOREAN</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>NYC_METRO_SHARE_OF_US <span class="ot">&lt;-</span> CBSA <span class="sc">|&gt;</span> <span class="fu">filter</span>(GEOID <span class="sc">==</span> NYC_CBSA_GEOID) <span class="sc">|&gt;</span> <span class="fu">pull</span>(korean) <span class="sc">/</span> US_KOREAN</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>Q6_METROS <span class="ot">&lt;-</span> CBSA <span class="sc">|&gt;</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">share_of_us =</span> korean <span class="sc">/</span> US_KOREAN) <span class="sc">|&gt;</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(korean, <span class="at">n =</span> <span class="dv">10</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="st">`</span><span class="at">Metro Area</span><span class="st">`</span> <span class="ot">=</span> NAME, <span class="st">`</span><span class="at">Korean-American</span><span class="st">`</span> <span class="ot">=</span> korean,</span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Share of all US Korean-Americans</span><span class="st">`</span> <span class="ot">=</span> share_of_us,</span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Share of Metro Population</span><span class="st">`</span> <span class="ot">=</span> share)</span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a><span class="fu">show_table</span>(Q6_METROS, <span class="at">caption =</span> <span class="st">"Metro areas with the most Korean-American residents and their share of the national total."</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">formatPercentage</span>(<span class="fu">c</span>(<span class="st">"Share of all US Korean-Americans"</span>, <span class="st">"Share of Metro Population"</span>), <span class="at">digits =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-5861195d963b95ae2114" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-5861195d963b95ae2114">{"x":{"filter":"none","vertical":false,"caption":"<caption>Metro areas with the most Korean-American residents and their share of the national total.<\/caption>","data":[["Los Angeles-Long Beach-Anaheim, CA Metro Area","New York-Newark-Jersey City, NY-NJ Metro Area","Washington-Arlington-Alexandria, DC-VA-MD-WV Metro Area","Seattle-Tacoma-Bellevue, WA Metro Area","San Francisco-Oakland-Fremont, CA Metro Area","Chicago-Naperville-Elgin, IL-IN Metro Area","Atlanta-Sandy Springs-Roswell, GA Metro Area","Dallas-Fort Worth-Arlington, TX Metro Area","San Jose-Sunnyvale-Santa Clara, CA Metro Area","Urban Honolulu, HI Metro Area"],[343006,225542,108241,85648,67253,65745,62611,52885,43894,42534],[0.1663282777856711,0.1093683854752857,0.05248753408336538,0.04153188088776044,0.03261189502784131,0.03188064530363593,0.0303609260492197,0.0256446562762611,0.0212847980068111,0.02062531549691765],[0.02643696047481492,0.01139185183228437,0.01713113984809707,0.02108559498956159,0.01447848872418235,0.007015347974384296,0.01000754909750483,0.006622553875167646,0.02228871950306118,0.0424853118326398]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>Metro Area<\/th>\n      <th>Korean-American<\/th>\n      <th>Share of all US Korean-Americans<\/th>\n      <th>Share of Metro Population<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatPercentage(data, 1, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatPercentage(data, 1, 3, \",\", \".\", null);\n  }"},{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[1,2,3]},{"name":"Metro Area","targets":0},{"name":"Korean-American","targets":1},{"name":"Share of all US Korean-Americans","targets":2},{"name":"Share of Metro Population","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<p>Of the 2,062,223 Korean-Americans counted nationally, <strong>7.1%</strong> live in New York State and <strong>10.9%</strong> in the New York metro area.</p>
+<blockquote class="blockquote">
+<p>Of the 2,062,223 Korean Americans counted nationwide, 10.9% (225,542 residents) live in the New York–Newark–Jersey City, NY-NJ Metro Area, which ranks second to Los Angeles–Long Beach–Anaheim, CA, where 16.6% (343,006 residents) reside. Together, these two metropolitan areas are home to 27.6% of all Korean Americans in the United States. The ten largest metro areas combined account for 53.2% of the national Korean-American population, indicating substantial concentration in metropolitan areas without dominance by a single city.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>Comparisons across state, metropolitan, and municipal boundaries show that New York’s regional community extends across state lines. While 7.1% of all U.S. Korean Americans (approximately 145,733 residents) live in New York State and 92,002 live within New York City proper, the broader NYC metro area contains 225,542 Korean Americans. New York City’s population represents 40.8% of the metro total and 63.1% of the state total. Other major hubs among the top ten include Washington–Arlington–Alexandria (5.2%, 108,241), Seattle–Tacoma–Bellevue (4.2%, 85,648), San Francisco–Oakland–Fremont (3.3%, 67,253), Chicago–Naperville–Elgin (3.2%, 65,745), Atlanta–Sandy Springs–Roswell (3.0%, 62,611), Dallas–Fort Worth–Arlington (2.6%, 52,885), San Jose–Sunnyvale–Santa Clara (2.1%, 43,894), and Urban Honolulu (2.1%, 42,534).</p>
+</blockquote>
+</section>
+<section id="q7.-is-population-vs.-housing-roughly-linear-across-nyc-tracts-non-spatial-plot" class="level2">
+<h2 class="anchored" data-anchor-id="q7.-is-population-vs.-housing-roughly-linear-across-nyc-tracts-non-spatial-plot">Q7. Is population vs.&nbsp;housing roughly linear across NYC tracts? (non-spatial plot)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>Q7 <span class="ot">&lt;-</span> TRACT_STATS <span class="sc">|&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(total <span class="sc">&gt;</span> <span class="dv">0</span>, unitsres <span class="sc">&gt;</span> <span class="dv">0</span>, resarea <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(GEOID, total, unitsres, resarea) <span class="sc">|&gt;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(unitsres, resarea), <span class="at">names_to =</span> <span class="st">"measure"</span>, <span class="at">values_to =</span> <span class="st">"housing"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">measure =</span> <span class="fu">recode_values</span>(measure,</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"unitsres"</span> <span class="sc">~</span> <span class="st">"Residential units"</span>,</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"resarea"</span>  <span class="sc">~</span> <span class="st">"Residential floor area (sq ft)"</span>))</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>Q7_FITS <span class="ot">&lt;-</span> Q7 <span class="sc">|&gt;</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">slope_loglog =</span> <span class="fu">coef</span>(<span class="fu">lm</span>(<span class="fu">log10</span>(total) <span class="sc">~</span> <span class="fu">log10</span>(housing)))[<span class="dv">2</span>],</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>            <span class="at">r2_linear    =</span> <span class="fu">summary</span>(<span class="fu">lm</span>(total <span class="sc">~</span> housing))<span class="sc">$</span>r.squared,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> measure)</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Look up Q7 fit statistics by measurement name</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>Q7_STAT <span class="ot">&lt;-</span> <span class="cf">function</span>(measure_name, stat_name) {</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>  Q7_FITS <span class="sc">|&gt;</span> <span class="fu">filter</span>(measure <span class="sc">==</span> measure_name) <span class="sc">|&gt;</span> <span class="fu">pull</span>(<span class="fu">all_of</span>(stat_name))</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(Q7, <span class="fu">aes</span>(<span class="at">x =</span> housing, <span class="at">y =</span> total)) <span class="sc">+</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">alpha =</span> <span class="fl">0.25</span>, <span class="at">size =</span> <span class="fl">0.8</span>, <span class="at">colour =</span> ATLAS_BLUE) <span class="sc">+</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">formula =</span> y <span class="sc">~</span> x, <span class="at">colour =</span> ATLAS_ACCENT, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">formula =</span> y <span class="sc">~</span> x, <span class="at">colour =</span> <span class="st">"black"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>              <span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>(<span class="at">labels =</span> <span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_log10</span>(<span class="at">labels =</span> <span class="fu">label_comma</span>()) <span class="sc">+</span></span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> measure, <span class="at">scales =</span> <span class="st">"free_x"</span>) <span class="sc">+</span></span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title    =</span> <span class="st">"Housing vs. Residential - NYC Linearity Measurement"</span>,</span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Each point is a census tract (log-log axes); solid = linear fit, dashed = loess"</span>,</span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Housing measure (log scale)"</span>, <span class="at">y =</span> <span class="st">"Residents (log scale)"</span>,</span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> SOURCE_ALL) <span class="sc">+</span></span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.title.position =</span> <span class="st">"plot"</span>,</span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>        <span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"grey40"</span>),</span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>        <span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">hjust =</span> <span class="dv">0</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="mp03_files/figure-html/q7-pop-vs-housing-1.png" class="img-fluid figure-img" width="1350"></p>
+<figcaption>Tract population against residential units and residential floor area.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>Q7_FITS <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">Measure =</span> measure, <span class="st">`</span><span class="at">Log-log slope</span><span class="st">`</span> <span class="ot">=</span> slope_loglog, <span class="st">`</span><span class="at">R² (linear fit)</span><span class="st">`</span> <span class="ot">=</span> r2_linear) <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_table</span>(<span class="at">caption =</span> <span class="st">"Fit summaries: a log-log slope of 1 means proportional; below 1 means density falls as housing grows."</span>,</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">digits =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-87c217db83ab18513403" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-87c217db83ab18513403">{"x":{"filter":"none","vertical":false,"caption":"<caption>Fit summaries: a log-log slope of 1 means proportional; below 1 means density falls as housing grows.<\/caption>","data":[["Residential units","Residential floor area (sq ft)"],[0.6780990233255009,0.6827580216673513],[0.5952041108094868,0.573818457556981]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>Measure<\/th>\n      <th>Log-log slope<\/th>\n      <th>R² (linear fit)<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 3, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[1,2]},{"name":"Measure","targets":0},{"name":"Log-log slope","targets":1},{"name":"R² (linear fit)","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>Across New York City’s 2,219 populated tracts with positive residential-unit and floor-area values, population increases sub-linearly with housing stock rather than in a strictly one-to-one relationship. On log-log axes, the data follow an approximately linear pattern across the central range of tracts. The log-log slopes are 0.678 for residential units (raw-scale linear R² = 0.595) and 0.683 for residential floor area (raw-scale linear R² = 0.574). However, the dashed loess curve departs from the linear fit at both ends. At the low end, the curve flattens: tracts with very few recorded residential units or little residential floor area still have around 100 or more residents. This pattern may reflect group quarters, such as dormitories, shelters, or nursing homes, as well as multi-tract complexes whose units are recorded on an adjacent tax lot. The curve also bends slightly downward at the extreme upper right.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>Because both log-log slopes are well below 1 (approximately 0.68), proportional increases in housing stock correspond to smaller proportional increases in resident population. For example, a tract with 10 times as many residential units has roughly (4.8) times as many residents. Substantively, a slope below 1 indicates that the number of residents per unit declines as total housing stock increases.</p>
+</blockquote>
+</section>
+<section id="q8.-which-ntas-have-the-highest-buildings-table" class="level2">
+<h2 class="anchored" data-anchor-id="q8.-which-ntas-have-the-highest-buildings-table">Q8. Which NTAs have the highest buildings? (table)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>MIN_TALL_FLOORS <span class="ot">&lt;-</span> <span class="dv">20</span>   <span class="co"># [EDIT: what counts as a "tall" building]</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>Q8 <span class="ot">&lt;-</span> PLUTO <span class="sc">|&gt;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(tract_geoid), numfloors <span class="sc">&lt;=</span> <span class="dv">120</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(TRACT_NTA_XWALK, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"tract_geoid"</span> <span class="ot">=</span> <span class="st">"GEOID"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(NTA2020)) <span class="sc">|&gt;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">tallest_floors =</span> <span class="fu">max</span>(numfloors),</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">lots_over_threshold =</span> <span class="fu">sum</span>(numfloors <span class="sc">&gt;=</span> MIN_TALL_FLOORS),</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">median_floors_built =</span> <span class="fu">median</span>(numfloors[numfloors <span class="sc">&gt;</span> <span class="dv">0</span>]),</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> <span class="fu">c</span>(NTA2020, NTAName)) <span class="sc">|&gt;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(tallest_floors, <span class="at">n =</span> <span class="dv">10</span>)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Look up Q8 values by normalized NTA name</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>Q8_STAT <span class="ot">&lt;-</span> <span class="cf">function</span>(nta_name, field) {</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>  row <span class="ot">&lt;-</span> Q8 <span class="sc">|&gt;</span> <span class="fu">filter</span>(stringr<span class="sc">::</span><span class="fu">str_replace_all</span>(NTAName, <span class="st">"[–—]"</span>, <span class="st">"-"</span>) <span class="sc">==</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>                       stringr<span class="sc">::</span><span class="fu">str_replace_all</span>(nta_name, <span class="st">"[–—]"</span>, <span class="st">"-"</span>))</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>  row[[field]][<span class="dv">1</span>]</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>Q8 <span class="sc">|&gt;</span></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(<span class="at">NTA =</span> NTAName, <span class="st">`</span><span class="at">Tallest Building (floors)</span><span class="st">`</span> <span class="ot">=</span> tallest_floors,</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Lots with ≥ threshold floors</span><span class="st">`</span> <span class="ot">=</span> lots_over_threshold,</span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">Median Floors (built lots)</span><span class="st">`</span> <span class="ot">=</span> median_floors_built) <span class="sc">|&gt;</span></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_table</span>(<span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">"NTAs with the tallest buildings (PLUTO numfloors); threshold = "</span>,</span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>                              MIN_TALL_FLOORS, <span class="st">" floors."</span>), <span class="at">digits =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">formatRound</span>(<span class="fu">c</span>(<span class="st">"Tallest Building (floors)"</span>, <span class="st">"Lots with ≥ threshold floors"</span>), <span class="at">digits =</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e1b57e5958e43b1d3486" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e1b57e5958e43b1d3486">{"x":{"filter":"none","vertical":false,"caption":"<caption>NTAs with the tallest buildings (PLUTO numfloors); threshold = 20 floors.<\/caption>","data":[["Financial District-Battery Park City","Midtown South-Flatiron-Union Square","Midtown-Times Square","East Midtown-Turtle Bay","Downtown Brooklyn-DUMBO-Boerum Hill","Chinatown-Two Bridges","Chelsea-Hudson Yards","Tribeca-Civic Center","Long Island City-Hunters Point","Queensbridge-Ravenswood-Dutch Kills"],[104,102,98,77,74,72,71,70,69,64],[182,112,360,161,55,10,84,35,45,8],[9,7,12,5,3,5,5,6,3,2]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>NTA<\/th>\n      <th>Tallest Building (floors)<\/th>\n      <th>Lots with ≥ threshold floors<\/th>\n      <th>Median Floors (built lots)<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 1, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 1, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 1, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[1,2,3]},{"name":"NTA","targets":0},{"name":"Tallest Building (floors)","targets":1},{"name":"Lots with ≥ threshold floors","targets":2},{"name":"Median Floors (built lots)","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>After records above 120 stories were excluded using the numfloors &lt;= 120 filter, Financial District–Battery Park City had the tallest single building in New York City, at 104 floors. It was followed by Midtown South–Flatiron–Union Square (102 floors), Midtown–Times Square (98 floors), East Midtown–Turtle Bay (77 floors), and Downtown Brooklyn–DUMBO–Boerum Hill (74 floors). Seven of the top 10 NTAs are in Manhattan. The remaining three are outer-borough waterfront neighborhoods: Downtown Brooklyn–DUMBO–Boerum Hill (74 floors), Long Island City–Hunters Point (69 floors), and Queensbridge–Ravenswood–Dutch Kills (64 floors).</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>Two methodological caveats apply to PLUTO’s numfloors variable. First, numfloors records the number of stories rather than a building’s physical height in feet. Ranking NTAs by their maximum story count can therefore allow a single isolated tower to elevate an otherwise low-rise area. For example, Chinatown–Two Bridges has a maximum of 72 floors, but only 10 lots at or above 20 floors. Queensbridge–Ravenswood–Dutch Kills has a maximum of 64 floors, but only 8 high-rise lots and a median of 2 floors. By comparison, Midtown–Times Square has the largest concentration of high-rises, with 360 lots of at least 20 floors and a median of 12 floors across built lots. Second, the raw PLUTO records include an apparent data-entry error for Borough Park: a building is recorded as having 342.87 floors, despite the NTA’s median of 2.5 floors and only 2 lots with 20 or more stories. This record was removed using the numfloors &lt;= 120 plausibility filter.</p>
+</blockquote>
+</section>
+<section id="q9.-how-does-population-density-vary-across-nyc-spatial-plot" class="level2">
+<h2 class="anchored" data-anchor-id="q9.-how-does-population-density-vary-across-nyc-spatial-plot">Q9. How does population density vary across NYC? (spatial plot)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>TRACTS <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">pop_per_sqmi =</span> <span class="fu">if_else</span>(total <span class="sc">==</span> <span class="dv">0</span>, <span class="cn">NA_real_</span>, pop_per_sqmi)) <span class="sc">|&gt;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_choropleth</span>(</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    pop_per_sqmi,</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">title    =</span> <span class="st">"Population density by census tract: New York City"</span>,</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Residents per square mile by census tract (log colour scale); grey = missing or excluded values"</span>,</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend_title =</span> <span class="st">"Residents / sq mi"</span>,</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption  =</span> SOURCE_ACS,</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">labels   =</span> <span class="fu">label_comma</span>(),</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">trans    =</span> <span class="st">"log10"</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="mp03_files/figure-html/q9-density-map-1.png" class="img-fluid figure-img" width="1350"></p>
+<figcaption>Population density by census tract across New York City.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>Across New York City’s 2,327 census tracts, population density varies by several orders of magnitude, from roughly 10 to more than 100,000 residents per square mile on a log10 scale. The map shows a pronounced core-to-periphery gradient. Density is highest in the Manhattan core, particularly north of 14th Street, as well as in the western Bronx (west of the Bronx River), northern Brooklyn, and western Queens. In these areas, most tracts fall within the range of 10,000 to 100,000+ residents per square mile.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>Moving outward across Brooklyn and Queens, population density generally declines toward eastern and southeastern Queens and the Rockaways. Staten Island has the lowest overall residential density among the five boroughs. Light-colored and grey patches on the map correspond to major parks, cemeteries, airports, and non-residential or water-adjacent tracts—such as Central Park, Flushing Meadows, JFK Airport, and Floyd Bennett Field—where residential populations are minimal or absent.</p>
+</blockquote>
+</section>
+<section id="q10.-how-many-new-yorkers-live-in-primarily-commercial-areas-inline" class="level2">
+<h2 class="anchored" data-anchor-id="q10.-how-many-new-yorkers-live-in-primarily-commercial-areas-inline">Q10. How many New Yorkers live in “primarily commercial” areas? (inline)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One defensible definition: a tract is primarily commercial when commercial</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co"># floor area exceeds a chosen share of all commercial + residential floor area.</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>COMMERCIAL_SHARE_THRESHOLD <span class="ot">&lt;-</span> <span class="fl">0.5</span>   <span class="co"># [EDIT and justify]</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>Q10 <span class="ot">&lt;-</span> TRACT_STATS <span class="sc">|&gt;</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">built_area =</span> comarea <span class="sc">+</span> resarea,</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">commercial_share =</span> <span class="fu">if_else</span>(built_area <span class="sc">&gt;</span> <span class="dv">0</span>, comarea <span class="sc">/</span> built_area, <span class="cn">NA_real_</span>))</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>Q10_SENSITIVITY <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">threshold =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">0.9</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">residents =</span> <span class="fu">map_dbl</span>(threshold, \(t) Q10 <span class="sc">|&gt;</span> <span class="fu">filter</span>(commercial_share <span class="sc">&gt;</span> t) <span class="sc">|&gt;</span> <span class="fu">pull</span>(total) <span class="sc">|&gt;</span> <span class="fu">sum</span>()),</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">tracts    =</span> <span class="fu">map_int</span>(threshold, \(t) Q10 <span class="sc">|&gt;</span> <span class="fu">filter</span>(commercial_share <span class="sc">&gt;</span> t) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()),</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>         <span class="at">share_of_nyc =</span> residents <span class="sc">/</span> <span class="fu">sum</span>(Q10<span class="sc">$</span>total))</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>Q10_RESIDENTS <span class="ot">&lt;-</span> Q10_SENSITIVITY <span class="sc">|&gt;</span> <span class="fu">filter</span>(threshold <span class="sc">==</span> COMMERCIAL_SHARE_THRESHOLD) <span class="sc">|&gt;</span> <span class="fu">pull</span>(residents)</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>Q10_SHARE     <span class="ot">&lt;-</span> Q10_SENSITIVITY <span class="sc">|&gt;</span> <span class="fu">filter</span>(threshold <span class="sc">==</span> COMMERCIAL_SHARE_THRESHOLD) <span class="sc">|&gt;</span> <span class="fu">pull</span>(share_of_nyc)</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>Q10_SENSITIVITY <span class="sc">|&gt;</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="st">`</span><span class="at">Commercial share threshold</span><span class="st">`</span> <span class="ot">=</span> threshold, <span class="at">Residents =</span> residents,</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>         <span class="at">Tracts =</span> tracts, <span class="st">`</span><span class="at">Share of NYC population</span><span class="st">`</span> <span class="ot">=</span> share_of_nyc) <span class="sc">|&gt;</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">show_table</span>(<span class="at">caption =</span> <span class="st">"Residents of tracts whose commercial floor area exceeds the threshold share of built floor area."</span>) <span class="sc">|&gt;</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">formatPercentage</span>(<span class="fu">c</span>(<span class="st">"Commercial share threshold"</span>, <span class="st">"Share of NYC population"</span>), <span class="at">digits =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-53a1224518a711cbe6e6" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-53a1224518a711cbe6e6">{"x":{"filter":"none","vertical":false,"caption":"<caption>Residents of tracts whose commercial floor area exceeds the threshold share of built floor area.<\/caption>","data":[[0.5,0.75,0.9],[647175,158579,44904],[312,162,110],[0.07628322727292015,0.01869188070879191,0.005292883744679888]],"container":"<table class=\"stripe hover compact\">\n  <thead>\n    <tr>\n      <th>Commercial share threshold<\/th>\n      <th>Residents<\/th>\n      <th>Tracts<\/th>\n      <th>Share of NYC population<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"dom":"t","scrollX":true,"columnDefs":[{"targets":0,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatPercentage(data, 1, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatPercentage(data, 1, 3, \",\", \".\", null);\n  }"},{"targets":0,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":1,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":2,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"targets":3,"render":"function(data, type, row, meta) {\n    return type !== 'display' ? data : DTWidget.formatRound(data, 0, 3, \",\", \".\", null);\n  }"},{"className":"dt-right","targets":[0,1,2,3]},{"name":"Commercial share threshold","targets":0},{"name":"Residents","targets":1},{"name":"Tracts","targets":2},{"name":"Share of NYC population","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":["options.columnDefs.0.render","options.columnDefs.1.render","options.columnDefs.2.render","options.columnDefs.3.render","options.columnDefs.4.render","options.columnDefs.5.render"],"jsHooks":[]}</script>
+</div>
+</div>
+<p>Under the 50% definition, <strong>647,175</strong> New Yorkers (7.6% of the city) live in primarily commercial tracts.</p>
+<blockquote class="blockquote">
+<p>A tract’s commercial share is defined as commercial floor area divided by the combined commercial and residential floor area (comarea / (comarea + resarea)). Using COMMERCIAL_SHARE_THRESHOLD = 0.5 as the primary threshold—meaning that commercial floor space accounts for more than 50% of the combined built commercial and residential floor area—647,175 New Yorkers, or 7.6% of the city’s population, live in 312 primarily commercial census tracts. The 50% cutoff provides a transparent majority-share baseline: tracts above 0.5 have more floor area devoted to commercial uses than to housing.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>The sensitivity table shows that this total varies substantially depending on how strictly “primarily commercial” is defined. Raising the cutoff from 50.0% to 75.0% reduces the population to 158,579 residents (1.9% of NYC) across 162 tracts. Increasing the cutoff to 90.0% further reduces the population to 44,904 residents (0.5% of NYC) across 110 tracts. These results show that core commercial districts such as Lower Manhattan still contain tens of thousands of residents. However, the 50% threshold also includes mixed-use neighborhood corridors, which have higher average residential populations per tract: 2,074 residents per tract at 0.50, compared with 979 at 0.75 and 408 at 0.90.</p>
+</blockquote>
+</section>
+</section>
+<section id="atlas-of-communities-entry-task-7" class="level1">
+<h1>Atlas of Communities Entry (Task 7)</h1>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Numbers for the entry; cite them inline rather than typing them.</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>ATLAS <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">us_korean       =</span> US_KOREAN,</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">nyc_metro_korean =</span> CBSA <span class="sc">|&gt;</span> <span class="fu">filter</span>(GEOID <span class="sc">==</span> NYC_CBSA_GEOID) <span class="sc">|&gt;</span> <span class="fu">pull</span>(korean),</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nyc_metro_share_of_us =</span> NYC_METRO_SHARE_OF_US,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">nyc_city_korean =</span> NYC_TRACT_SUMMARY<span class="sc">$</span>korean,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">nyc_city_share  =</span> NYC_TRACT_SUMMARY<span class="sc">$</span>share,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">top_nta         =</span> NTA <span class="sc">|&gt;</span> <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(share), total <span class="sc">&gt;=</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(share, <span class="at">n =</span> <span class="dv">1</span>),</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">top_nta_by_count =</span> NTA <span class="sc">|&gt;</span> <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(korean)) <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(korean, <span class="at">n =</span> <span class="dv">1</span>),</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">top_metro_share =</span> Q4_TOP <span class="sc">|&gt;</span> <span class="fu">slice</span>(<span class="dv">1</span>),</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">top_state       =</span> STATES <span class="sc">|&gt;</span> <span class="fu">st_drop_geometry</span>() <span class="sc">|&gt;</span> <span class="fu">slice_max</span>(korean, <span class="at">n =</span> <span class="dv">1</span>)</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<blockquote class="blockquote">
+<p>For travelers exploring New York City’s cultural geography, the Korean-American community is represented across two distinct urban landscapes: Midtown Manhattan’s commercial blocks along West 32nd Street and the residential and commercial avenues of northeastern Queens. Korean migration to the United States began in the early twentieth century, when agricultural laborers arrived in Hawaii. Migration continued with students, professionals, and military spouses following the Korean War in the 1950s, and expanded significantly after the Immigration and Nationality Act of 1965 eliminated national-origins quotas and prioritized family reunification and skilled workers. In New York, early newcomers initially settled in Manhattan and western Queens during the late 1960s and 1970s. As small businesses grew around 32nd Street, establishing Manhattan’s Koreatown, families increasingly moved east along the Long Island Rail Road corridor to Flushing, Murray Hill, and Bayside.</p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>NTA_LABELS <span class="ot">&lt;-</span> NTA <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(share), total <span class="sc">&gt;=</span> <span class="dv">1000</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_max</span>(share, <span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">label =</span> <span class="fu">paste0</span>(NTAName, <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>, <span class="fu">label_percent</span>(<span class="at">accuracy =</span> <span class="dv">1</span>)(share)))</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>NTA <span class="sc">|&gt;</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">share =</span> <span class="fu">if_else</span>(NTAType <span class="sc">==</span> <span class="st">"0"</span>, share, <span class="cn">NA_real_</span>)) <span class="sc">|&gt;</span>   <span class="co"># grey out parks/airports</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">plot_choropleth</span>(</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    share,</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">title    =</span> <span class="st">"Share of residents in NYC - Korean-American"</span>,</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">paste0</span>(<span class="st">"Korean-American share of residents by 2020 NTA, ACS 5-year "</span>, ACS_YEAR <span class="sc">-</span> <span class="dv">4</span>, <span class="st">"-"</span>, ACS_YEAR),</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">legend_title =</span> <span class="st">"Share"</span>,</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">outline  =</span> <span class="st">"white"</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf_text</span>(<span class="at">data =</span> NTA_LABELS, <span class="fu">aes</span>(<span class="at">label =</span> label), <span class="at">size =</span> <span class="dv">3</span>, <span class="at">colour =</span> <span class="st">"black"</span>,</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>               <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">check_overlap =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="mp03_files/figure-html/atlas-map-nyc-1.png" class="img-fluid figure-img" width="1350"></p>
+<figcaption>Korean-American share of residents by NYC neighborhood (NTA).</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>Today, the broader New York–Newark–Jersey City metropolitan area is home to 225,542 Korean Americans, representing 10.9% of the 2,062,223 Korean Americans nationwide. Within New York City’s five boroughs, 92,002 residents identify as Korean American, accounting for 1.08% of the city’s total population. As shown in the New York City neighborhood map above, Korean-American settlement within the city is concentrated in a contiguous corridor in northeastern Queens rather than in Manhattan’s high-density core. Murray Hill–Broadway Flushing ranks first in both population and concentration: its 7,944 Korean-American residents make up 14.7% of the neighborhood’s 53,912 residents, a share more than 14 times the citywide proportion. Neighboring areas also have substantial concentrations, including Douglaston–Little Neck (14.4%), Fresh Meadows–Utopia (13.5%), and Bayside (11.3%).</p>
+</blockquote>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>STATES_SHIFTED <span class="ot">&lt;-</span> STATES <span class="sc">|&gt;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span>GEOID <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"72"</span>)) <span class="sc">|&gt;</span>                        <span class="co"># drop Puerto Rico for the inset layout</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>  tigris<span class="sc">::</span><span class="fu">shift_geometry</span>()</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_choropleth</span>(</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  STATES_SHIFTED, share,</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">title    =</span> <span class="st">"Korean-American share of residents by state of United States"</span>,</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">subtitle =</span> <span class="fu">paste0</span>(<span class="st">"Korean-American share of residents by state, ACS 5-year "</span>, ACS_YEAR <span class="sc">-</span> <span class="dv">4</span>, <span class="st">"-"</span>, ACS_YEAR),</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">legend_title =</span> <span class="st">"Share"</span>,</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption  =</span> SOURCE_ACS,</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">labels   =</span> <span class="fu">label_percent</span>(<span class="at">accuracy =</span> <span class="fl">0.1</span>),</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">outline  =</span> <span class="st">"white"</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="mp03_files/figure-html/atlas-map-us-1.png" class="img-fluid figure-img" width="1350"></p>
+<figcaption>Korean-American share of residents by state.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<blockquote class="blockquote">
+<p>At the national scale, the U.S. state map above shows that Korean-American communities are concentrated along coastal gateways while also forming regional hubs across the country. California has the largest state population, with 571,134 Korean Americans, representing 1.45% of the state’s population. The Los Angeles–Long Beach–Anaheim metropolitan area accounts for 343,006 of these residents. Urban Honolulu, HI Metro Area has the nation’s highest metropolitan share, at 4.25%, reflecting Hawaii’s century-long role as an early center of Korean settlement in the United States. Together with New York, New Jersey, Washington, Virginia, and Maryland, these patterns illustrate how post-1965 migration contributed to the growth of a bi-coastal, increasingly suburban Korean-American diaspora. In the New York region, this population remains concentrated in northeastern Queens.</p>
+</blockquote>
+</section>
+<section id="conclusion" class="level1">
+<h1>Conclusion</h1>
+<blockquote class="blockquote">
+<p>By integrating 2020–2024 ACS demographic estimates with NYC DCP neighborhood boundaries and MapPLUTO tax-lot records, this analysis examines the relationship between New York City’s built environment and the regional distribution of its Korean-American community. Across the five boroughs, population density and commercial floor area are highest in Manhattan’s core. In contrast, the city’s 92,002 Korean Americans are concentrated primarily in medium-density neighborhoods in northeastern Queens, led by Murray Hill–Broadway Flushing, where they account for 14.7% of residents. These communities are part of a wider, 225,542-person bi-state metropolitan hub, which ranks second nationally only to Los Angeles.</p>
+</blockquote>
+<blockquote class="blockquote">
+<p>Several data limitations should be considered when interpreting these findings. Five-year ACS estimates at the census-tract level have substantial margins of error. The Census category “Korean alone” (B02018_005) excludes multiracial Korean Americans. In addition, MapPLUTO building attributes are based on administrative tax-lot records that may contain reporting anomalies, such as implausible floor counts or multi-tract housing complexes whose units are assigned to a single lot.</p>
+</blockquote>
+<div class="callout callout-style-default callout-note callout-titled" title="AI Usage Statement">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>AI Usage Statement
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Claude was used for initial QMD structure and code/framework assistance; ChatGPT was used for debugging, edited code’s error check, and in-line r-code rendering aid. I was responsible for organizing all written analysis and explanations of the research output.</p>
+</div>
+</div>
+</div>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

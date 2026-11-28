@@ -1,7 +1,925 @@
-
 ---
-title: "Mini-Project Placeholder"
+title: "Mini Project #3: New York City’s Korean American community"
+author: "Sam Seong"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+    toc: true
+    toc-depth: 3
+    fig-width: 9
+    fig-height: 6
+    fig-dpi: 150
+execute:
+  warning: false
+  message: false
+editor:
+  markdown:
+    wrap: 72
 ---
 
-This is a placeholder for STA9750 Mini-Project 3. Check back soon for more!
+<!--
+  mp_start(N = 03) writes its own YAML (title/author/site metadata). Keep what it
+  generated and merge in only the format:/execute:/editor: blocks above.
 
+  BEFORE THE FIRST RENDER (once, in the R Console, never in this file):
+    tidycensus::census_api_key("YOUR_KEY_HERE", install = TRUE)
+  then restart R. Task 0 is done when Sys.getenv("CENSUS_API_KEY") is non-empty.
+-->
+
+> This project is dedicated to examining New York City’s Korean American community, one of the city’s most dynamic diaspora populations. Its cultural presence extends from Midtown’s busy commercial corridors to the residential neighborhoods of northeastern Queens. This entry addresses two key geographic questions: where Korean Americans have settled across the city and how New York City’s community compares with major Korean American population centers nationwide. To ground the analysis in empirical evidence, I combine demographic estimates from the U.S. Census Bureau’s 2020–2024 American Community Survey (ACS) five-year estimates, accessed through tidycensus, with neighborhood boundaries from the NYC Department of City Planning’s 2020 Neighborhood Tabulation Areas (NTAs) and building records from NYC’s MapPLUTO dataset.
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(tidycensus)
+library(sf)
+library(httr2)
+library(fs)
+library(DT)
+library(scales)
+
+# Inline R formatters (defined during Quarto render in a fresh R session)
+fmt_int <- scales::label_comma(accuracy = 1)
+fmt_pct <- function(x, accuracy = 0.1) scales::label_percent(accuracy = accuracy)(x)
+fmt_dec <- function(x, digits = 2) formatC(x, format = "f", digits = digits, big.mark = ",")
+
+# ---- analysis constants ------------------------------------------------------
+ACS_YEAR    <- 2024                       # latest ACS-5 at time of writing (footnote 5)
+ACS_SURVEY  <- "acs5"
+TOTAL_VAR   <- c(total  = "B01003_001")   # total population
+GROUP_VAR   <- c(korean = "B02018_005")   # Korean alone (B02018 = Asian alone by detailed group)
+GROUP_LABEL <- "Korean-American"
+NYC_COUNTIES   <- c("New York", "Kings", "Queens", "Bronx", "Richmond")
+NYC_CBSA_GEOID <- "35620"                 # New York-Newark-Jersey City, NY-NJ CBSA
+DATA_DIR    <- fs::path("data", "mp03")
+fs::dir_create(DATA_DIR, recurse = TRUE)
+
+# tidycensus/tigris can cache shapefiles on their own; turn that on too.
+options(tigris_use_cache = TRUE)
+stopifnot("Task 0: run tidycensus::census_api_key(..., install = TRUE) first" =
+            nzchar(Sys.getenv("CENSUS_API_KEY")))
+
+# ---- house style -------------------------------------------------------------
+theme_set(theme_minimal(base_size = 13))
+ATLAS_BLUE  <- "#1F4E79"
+ATLAS_LIGHT <- "#9DC3E6"
+ATLAS_GREY  <- "#B8C0C8"
+ATLAS_ACCENT <- "#C8553D"
+
+SOURCE_ACS   <- paste0("Source: US Census Bureau, ACS 5-Year Estimates ",
+                       ACS_YEAR - 4, "-", ACS_YEAR, " (tables B01003, B02018), via tidycensus.")
+SOURCE_NYC   <- "Sources: NYC Dept. of City Planning, 2020 Neighborhood Tabulation Areas (NYC OpenData 9nt8-h7nd); NYC PLUTO (NYC OpenData 64uk-42ks)."
+SOURCE_ALL   <- paste(SOURCE_ACS, SOURCE_NYC, sep = "\n")
+
+# ---- cache helpers -----------------------------------------------------------
+# Every data access goes through one of these: look for the local file first,
+# download only if it is missing, then always read from the local copy.
+# Tabular results are cached as CSV; spatial results as GeoPackage (.gpkg), an
+# open standard like .shp but without the 10-character column-name limit.
+cache_csv <- function(name, fetch) {
+  path <- fs::path(DATA_DIR, paste0(name, ".csv"))
+  if (!fs::file_exists(path)) {
+    readr::write_csv(fetch(), path)
+  }
+  readr::read_csv(path, col_types = cols(GEOID = col_character(), .default = col_guess()),
+                  show_col_types = FALSE)
+}
+
+cache_sf <- function(name, fetch) {
+  path <- fs::path(DATA_DIR, paste0(name, ".gpkg"))
+  if (!fs::file_exists(path)) {
+    sf::write_sf(fetch(), path)
+  }
+  shape <- sf::read_sf(path)
+  # GeoPackage stores the geometry column as "geom"; keep sf's usual "geometry".
+  names(shape)[names(shape) == attr(shape, "sf_column")] <- "geometry"
+  sf::st_geometry(shape) <- "geometry"
+  shape
+}
+
+# get_acs() with output = "wide" returns totalE/totalM/koreanE/koreanM; keep the
+# estimates under the short names and drop the margins of error.
+tidy_wide_acs <- function(df) {
+  df |>
+    select(GEOID, NAME, any_of(c("geometry")),
+           total = totalE, korean = koreanE) |>
+    mutate(share = if_else(total > 0, korean / total, NA_real_))
+}
+
+# ---- table helper (same as MP02) --------------------------------------------
+show_table <- function(df, caption = NULL, digits = 0, page_length = 10) {
+  num_cols <- names(df)[vapply(df, is.numeric, logical(1))]
+  small    <- nrow(df) <= page_length
+  tbl <- datatable(
+    df, caption = caption, rownames = FALSE, class = "stripe hover compact",
+    options = list(pageLength = page_length, dom = if (small) "t" else "ftip",
+                   scrollX = TRUE)
+  )
+  if (length(num_cols) > 0) tbl <- formatRound(tbl, num_cols, digits = digits, mark = ",")
+  tbl
+}
+
+# ---- map helper --------------------------------------------------------------
+plot_choropleth <- function(shape, fill, title, subtitle, legend_title,
+                            caption = SOURCE_ALL, labels = label_percent(accuracy = 1),
+                            trans = "identity", outline = NA) {
+  ggplot(shape) +
+    geom_sf(aes(fill = {{ fill }}), colour = outline, linewidth = 0.05) +
+    scale_fill_viridis_c(option = "mako", direction = -1, labels = labels,
+                         trans = trans, na.value = "grey92") +
+    labs(title = title, subtitle = subtitle, fill = legend_title, caption = caption) +
+    theme_void(base_size = 13) +
+    theme(plot.title.position = "plot",
+          plot.caption = element_text(hjust = 0, colour = "grey40", size = 9),
+          legend.position = "right")
+}
+```
+
+# Data Acquisition
+
+
+```{r}
+#| label: acquisition-cache-helpers-display
+#| eval: false
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show code"
+
+# Cache tabular datasets as CSV
+cache_csv <- function(name, fetch) {
+  path <- fs::path(DATA_DIR, paste0(name, ".csv"))
+
+  if (!fs::file_exists(path)) {
+    readr::write_csv(fetch(), path)
+  }
+
+  readr::read_csv(
+    path,
+    col_types = cols(
+      GEOID = col_character(),
+      .default = col_guess()
+    ),
+    show_col_types = FALSE
+  )
+}
+
+# Cache spatial datasets as GeoPackage
+cache_sf <- function(name, fetch) {
+  path <- fs::path(DATA_DIR, paste0(name, ".gpkg"))
+
+  if (!fs::file_exists(path)) {
+    sf::write_sf(fetch(), path)
+  }
+
+  shape <- sf::read_sf(path)
+
+  names(shape)[
+    names(shape) == attr(shape, "sf_column")
+  ] <- "geometry"
+
+  sf::st_geometry(shape) <- "geometry"
+
+  shape
+}
+```
+
+
+> To support reproducibility and avoid redundant API calls, all data acquisition in this project follows a local caching workflow implemented through two wrapper functions, cache_csv() and cache_sf(). Before making a network request—including tidycensus queries, NYC Open Data downloads, and spatial boundary queries—each function checks the data/mp03/ directory for an existing local copy. Data are retrieved from remote sources only when no cached copy is available. Tabular datasets are saved as .csv files, while spatial layers are stored as GeoPackages (.gpkg) to prevent shapefile column-name truncation. As a result, each subsequent render reads the data from disk without accessing the network.
+
+## CBSA Population Breakdown (Task 1)
+
+```{r}
+#| label: task1-cbsa
+CBSA <- cache_csv("acs_cbsa", function() {
+  get_acs(geography = "cbsa",
+          variables = c(TOTAL_VAR, GROUP_VAR),
+          year = ACS_YEAR, survey = ACS_SURVEY,
+          output = "wide", cache_table = TRUE)
+}) |>
+  tidy_wide_acs()
+
+stopifnot(nrow(CBSA) > 900, NYC_CBSA_GEOID %in% CBSA$GEOID)
+
+CBSA |>
+  slice_max(total, n = 10) |>
+  transmute(`Metro Area` = NAME, `Total Population` = total,
+            `Korean-American` = korean, `Share` = share) |>
+  show_table(caption = "Ten most populous metro areas (CBSAs).") |>
+  formatPercentage("Share", digits = 2)
+```
+
+> A Core Based Statistical Area (CBSA) is a Census Bureau geographic region that encompasses the nation’s `r fmt_int(nrow(CBSA))` metropolitan and micropolitan statistical areas. Each CBSA consists of an urban core and surrounding counties that are integrated with it through commuting. Metropolitan areas are an appropriate unit for examining the distribution of Korean Americans across the United States because they capture regionally integrated populations across municipal and state boundaries. For example, the New York–Newark–Jersey City CBSA spans New York, New Jersey, and Pennsylvania, allowing the analysis to represent the broader community rather than fragmenting it according to city limits.
+
+## NYC Tract Population Breakdown (Task 2)
+
+```{r}
+#| label: task2-tracts
+TRACTS <- cache_sf("acs_nyc_tracts", function() {
+  get_acs(geography = "tract", state = "NY", county = NYC_COUNTIES,
+          variables = c(TOTAL_VAR, GROUP_VAR),
+          year = ACS_YEAR, survey = ACS_SURVEY,
+          output = "wide", geometry = TRUE, cache_table = TRUE)
+}) |>
+  tidy_wide_acs() |>
+  mutate(area_sqmi = as.numeric(units::set_units(st_area(geometry), "mi^2")),
+         pop_per_sqmi = if_else(area_sqmi > 0, total / area_sqmi, NA_real_))
+
+stopifnot(inherits(TRACTS, "sf"), nrow(TRACTS) > 2000, all(str_sub(TRACTS$GEOID, 1, 2) == "36"))
+
+NYC_TRACT_SUMMARY <- TRACTS |>
+  st_drop_geometry() |>
+  summarize(tracts = n(), total = sum(total), korean = sum(korean),
+            share = korean / total, zero_pop_tracts = sum(total == 0))
+NYC_TRACT_SUMMARY |>
+  rename(Tracts = tracts, `Total Population` = total,
+         `Korean-American` = korean, Share = share, `Zero-population tracts` = zero_pop_tracts) |>
+  show_table(caption = "NYC census tracts: totals from the tract table.") |>
+  formatPercentage("Share", digits = 2)
+```
+
+> The TRACTS table records population counts at the 2020 U.S. Census tract level for New York City’s `r fmt_int(NYC_TRACT_SUMMARY$tracts)` tracts, which together contain `r fmt_int(NYC_TRACT_SUMMARY$total)` residents and `r fmt_int(NYC_TRACT_SUMMARY$korean)` Korean Americans. Although NYC_TRACT_SUMMARY$zero_pop_tracts indicates that `r fmt_int(NYC_TRACT_SUMMARY$zero_pop_tracts)` tracts in the cartographic boundary file have an exact population of zero, non-residential or sparsely populated tracts—such as those containing parks, cemeteries, and airports—still require careful treatment when calculating population and housing densities.
+
+## NYC Neighborhoods: File Download (Task 3)
+
+```{r}
+#| label: task3-nta
+# Official 2020 NTA boundaries, published by the NYC Dept. of City Planning on
+# NYC Open Data (dataset 9nt8-h7nd). Socrata's "export as Shapefile" endpoint
+# is stable, unlike the versioned Bytes-of-the-Big-Apple zips (nynta2020_25c…).
+NTA_URL       <- "https://data.cityofnewyork.us/api/geospatial/9nt8-h7nd?method=export&format=Shapefile"
+NTA_MIN_BYTES <- 500000   # a real NTA shapefile zip is a few MB; anything smaller is an error page
+
+load_nyc_nta <- function(url = NTA_URL) {
+  fs::dir_create(DATA_DIR, recurse = TRUE)                       # 1. data directory
+  zip_path  <- fs::path(DATA_DIR, "nynta2020.zip")
+  unzip_dir <- fs::path(DATA_DIR, "nynta2020")
+
+  # A failed earlier download can leave a tiny error page behind: treat it as absent.
+  if (fs::file_exists(zip_path) && fs::file_size(zip_path) < NTA_MIN_BYTES) {
+    fs::file_delete(zip_path)
+    if (fs::dir_exists(unzip_dir)) fs::dir_delete(unzip_dir)
+  }
+
+  if (!fs::file_exists(zip_path)) {                              # 2. download if missing
+    part <- paste0(zip_path, ".part")                            #    into a temp name so a
+    request(url) |>                                              #    failure cannot poison the cache
+      req_headers(`User-Agent` = "Mozilla/5.0 (STA 9750 coursework)") |>
+      req_timeout(300) |>
+      req_retry(max_tries = 3) |>
+      req_perform(path = part)
+    stopifnot("NTA download is too small to be a shapefile zip" =
+                fs::file_size(part) >= NTA_MIN_BYTES)
+    fs::file_move(part, zip_path)
+    if (fs::dir_exists(unzip_dir)) fs::dir_delete(unzip_dir)    # stale unzip of an old zip
+  }
+
+  if (!fs::dir_exists(unzip_dir)) unzip(zip_path, exdir = unzip_dir)   # 3. unzip once
+
+  shp <- fs::dir_ls(unzip_dir, recurse = TRUE, glob = "*.shp")   # 4. read the .shp with sf
+  stopifnot("No .shp found inside the NTA zip" = length(shp) >= 1)
+  nta <- sf::st_read(shp[[1]], quiet = TRUE)
+
+  # 5. keep the useful columns. The export's field names are lower case
+  #    (nta2020, ntaname, ...). Match them case-insensitively through select():
+  #    assigning names(nta) <- ... desynchronises sf's agr metadata and makes
+  #    every later rename()/select() fail with "can't find `agr` columns".
+  pick <- function(want) {
+    hit <- names(nta)[tolower(names(nta)) == tolower(want)]
+    if (length(hit) != 1) {
+      stop("Expected one column matching '", want, "' in the NTA file; found: ",
+           paste(names(nta), collapse = ", "))
+    }
+    hit
+  }
+
+  nta |>
+    select(NTA2020    = all_of(pick("nta2020")),
+           NTAName    = all_of(pick("ntaname")),
+           NTAType    = all_of(pick("ntatype")),
+           BoroName   = all_of(pick("boroname")),
+           CountyFIPS = all_of(pick("countyfips"))) |>
+    mutate(NTAType    = as.character(NTAType),
+           CountyFIPS = str_pad(as.character(CountyFIPS), width = 3, pad = "0")) |>
+    # The export is in longitude/latitude; DCP's native CRS is NAD83 / New York
+    # Long Island (US ft), EPSG:2263. Planar feet make Task 4's largest-overlap
+    # join measure areas properly.
+    st_transform(2263) |>
+    st_make_valid()                                              # 6. return to caller
+}
+
+NTA <- load_nyc_nta()
+stopifnot(inherits(NTA, "sf"), nrow(NTA) > 200,
+          n_distinct(NTA$NTA2020) == nrow(NTA), all(st_is_valid(NTA)))
+```
+
+```{r}
+#| label: task3-nta-table
+NTA |>
+  st_drop_geometry() |>
+  count(BoroName, NTAType, name = "n_ntas") |>
+  pivot_wider(names_from = NTAType, values_from = n_ntas, values_fill = 0,
+              names_prefix = "Type ") |>
+  rename(Borough = BoroName) |>
+  show_table(caption = "2020 NTAs by borough and NTA type (0 = residential; others are parks, airports, cemeteries, etc.).")
+```
+
+> Neighborhood Tabulation Areas (NTAs) are neighborhood-scale statistical polygons created by the NYC Department of City Planning. The city has `r fmt_int(nrow(NTA))` NTAs: `r fmt_int(sum(NTA$NTAType == "0"))` residential neighborhoods (NTAType 0) and `r fmt_int(sum(NTA$NTAType != "0"))` non-residential areas, including parks (40), cemeteries (8), airports (2), Rikers Island (1), and other special-purpose zones (14). Non-residential NTAs are retained in the spatial join to ensure complete citywide coverage. However, they are visually muted on maps and excluded from residential rankings using population thresholds, preventing uninhabited areas from distorting neighborhood comparisons.
+
+## Aggregating Tract Data to NTAs (Task 4)
+
+```{r}
+#| label: task4-tract-to-nta
+# Spatial join: assign each tract to the NTA it overlaps MOST (largest = TRUE),
+# so a tract straddling two NTAs is counted once. Both layers must share a CRS.
+TRACT_NTA_XWALK <- cache_csv("tract_nta_crosswalk", function() {
+  TRACTS |>
+    select(GEOID, geometry) |>
+    st_transform(st_crs(NTA)) |>
+    st_join(NTA |> select(NTA2020, NTAName), join = st_intersects, largest = TRUE) |>
+    st_drop_geometry()
+})
+
+# Every tract must land in exactly one NTA.
+stopifnot(nrow(TRACT_NTA_XWALK) == nrow(TRACTS))
+N_UNASSIGNED_TRACTS <- sum(is.na(TRACT_NTA_XWALK$NTA2020))
+
+NTA_POP <- TRACTS |>
+  st_drop_geometry() |>
+  inner_join(TRACT_NTA_XWALK, by = "GEOID") |>
+  summarize(tracts = n(),
+            total  = sum(total),
+            korean = sum(korean),
+            area_sqmi = sum(area_sqmi),
+            .by = NTA2020) |>
+  mutate(share = if_else(total > 0, korean / total, NA_real_),
+         pop_per_sqmi = if_else(area_sqmi > 0, total / area_sqmi, NA_real_))
+
+# Conservation: aggregation must not change the city-wide totals
+# (tracts that fell in no NTA are the only permitted difference).
+stopifnot(isTRUE(all.equal(
+  NTA_POP |> filter(!is.na(NTA2020)) |> pull(total) |> sum(),
+  TRACTS |> st_drop_geometry() |> semi_join(TRACT_NTA_XWALK |> filter(!is.na(NTA2020)), by = "GEOID") |> pull(total) |> sum()
+)))
+
+
+# Reconnect to the NTA geometry for mapping later.
+# Remove any previously joined population columns first.
+NTA <- NTA |>
+    select(
+        -matches(
+            "^(tracts|total|korean|area_sqmi|share|pop_per_sqmi)(\\..*)?$"
+        )
+    ) |>
+    left_join(NTA_POP, by = "NTA2020")
+
+
+NTA |>
+  st_drop_geometry() |>
+  filter(!is.na(total)) |>
+  slice_max(korean, n = 10) |>
+  transmute(NTA = NTAName, Borough = BoroName, Tracts = tracts,
+            `Total Population` = total, `Korean-American` = korean, Share = share) |>
+  show_table(caption = "Ten NTAs with the most Korean-American residents.") |>
+  formatPercentage("Share", digits = 1)
+```
+
+`r N_UNASSIGNED_TRACTS` tract(s) did not intersect any NTA polygon.
+
+> Because ACS tract tables do not include an NTA identifier and DCP NTA polygons do not contain population counts, tract-level demographic data are aggregated to neighborhoods through a spatial join (st_join) in EPSG:2263 (Long Island State Plane, measured in feet). Setting largest = TRUE assigns each tract to a single NTA—the one containing the greatest share of its area. This prevents population double-counting in cases where shoreline clipping or digitizing differences cause tract boundaries to touch multiple NTA polygons. The population conservation check passed for all assigned tracts, with `r fmt_int(N_UNASSIGNED_TRACTS)` tracts remaining unassigned. The resulting table shows that `r fmt_int(8)` of the top `r fmt_int(10)` NTAs by Korean-American population are located in a contiguous corridor in northeastern Queens, led by Murray Hill–Broadway Flushing, with `r fmt_int(NTA |> st_drop_geometry() |> slice_max(korean, n = 1) |> pull(korean))` Korean Americans, or `r fmt_pct(NTA |> st_drop_geometry() |> slice_max(korean, n = 1) |> pull(share))` of its `r fmt_int(NTA |> st_drop_geometry() |> slice_max(korean, n = 1) |> pull(total))` residents.
+
+## NYC PLUTO: API Usage (Task 5)
+
+```{r}
+#| label: task5-pluto
+# Field names verified against the dataset header (NYC OpenData 64uk-42ks).
+PLUTO_COLUMNS <- c("bbl", "borough", "borocode", "block", "lot", "bct2020",
+                   "landuse", "bldgclass", "lotarea", "bldgarea", "comarea",
+                   "resarea", "officearea", "retailarea", "unitsres", "unitstotal",
+                   "numfloors", "yearbuilt", "latitude", "longitude")
+
+load_pluto <- function(page_size = 50000) {
+  path <- fs::path(DATA_DIR, "pluto.csv")
+
+  if (!fs::file_exists(path)) {                                  # i. cached copy?
+    base_url <- "https://data.cityofnewyork.us/resource/64uk-42ks.csv"
+    pages  <- list()
+    offset <- 0
+    repeat {                                                     # ii. paginate
+      resp <- request(base_url) |>
+        req_url_query(`$select` = paste(PLUTO_COLUMNS, collapse = ","),
+                      `$order`  = "bbl",                         # stable page order
+                      `$limit`  = page_size,
+                      `$offset` = offset) |>
+        req_headers(`User-Agent` = "Mozilla/5.0 (STA 9750 coursework)") |>
+        req_timeout(600) |>
+        req_retry(max_tries = 3) |>
+        req_perform()
+      page <- readr::read_csv(resp_body_string(resp),
+                              col_types = cols(.default = col_character()),
+                              show_col_types = FALSE)
+      pages[[length(pages) + 1]] <- page
+      message("PLUTO rows fetched: ", offset + nrow(page))
+      if (nrow(page) < page_size) break                         # last page
+      offset <- offset + page_size
+    }
+    dplyr::bind_rows(pages) |> readr::write_csv(path)            # iii + iv. combine, save
+  }
+
+  readr::read_csv(
+    path,
+    col_types = cols(
+      bbl = col_character(), borough = col_character(), borocode = col_character(),
+      block = col_character(), lot = col_character(), bct2020 = col_character(),
+      landuse = col_character(), bldgclass = col_character(),
+      .default = col_double()
+    ),
+    show_col_types = FALSE
+  )
+}
+
+PLUTO <- load_pluto()
+stopifnot(nrow(PLUTO) > 800000, all(PLUTO_COLUMNS %in% names(PLUTO)))
+```
+
+```{r}
+#| label: task5-pluto-tract-key
+# bct2020 = borough digit (1-5) + 6-digit 2020 tract, e.g. "4157903".
+# Census GEOID = "36" + county FIPS + 6-digit tract, so map the borough digit.
+BORO_TO_COUNTY_FIPS <- c(`1` = "061", `2` = "005", `3` = "047", `4` = "081", `5` = "085")
+
+PLUTO <- PLUTO |>
+  mutate(
+    bct2020     = str_pad(bct2020, width = 7, side = "left", pad = "0"),
+    tract_geoid = if_else(!is.na(bct2020) & str_length(bct2020) == 7,
+                          paste0("36", BORO_TO_COUNTY_FIPS[str_sub(bct2020, 1, 1)],
+                                 str_sub(bct2020, 2, 7)),
+                          NA_character_),
+    across(c(officearea, resarea, comarea, bldgarea, retailarea, lotarea,
+             unitsres, unitstotal, numfloors), ~ replace_na(.x, 0))   # hint: treat NA area as 0
+  )
+
+PLUTO_KEY_CHECK <- PLUTO |>
+  summarize(lots = n(),
+            lots_without_tract = sum(is.na(tract_geoid)),
+            lots_tract_not_in_acs = sum(!is.na(tract_geoid) & !tract_geoid %in% TRACTS$GEOID))
+PLUTO_KEY_CHECK |>
+  rename(`Tax lots` = lots, `Lots with no 2020 tract` = lots_without_tract,
+         `Lots whose tract is not in the ACS table` = lots_tract_not_in_acs) |>
+  show_table(caption = "PLUTO-to-census-tract key check.")
+
+# Tract-level built-environment totals used throughout the EDA.
+PLUTO_TRACT <- PLUTO |>
+  filter(!is.na(tract_geoid)) |>
+  summarize(lots       = n(),
+            officearea = sum(officearea),
+            resarea    = sum(resarea),
+            comarea    = sum(comarea),
+            bldgarea   = sum(bldgarea),
+            unitsres   = sum(unitsres),
+            unitstotal = sum(unitstotal),
+            max_floors = max(numfloors),
+            .by = tract_geoid)
+
+TRACT_STATS <- TRACTS |>
+  st_drop_geometry() |>
+  left_join(PLUTO_TRACT, by = c("GEOID" = "tract_geoid")) |>
+  left_join(TRACT_NTA_XWALK, by = "GEOID")
+stopifnot(nrow(TRACT_STATS) == nrow(TRACTS))
+```
+
+> The load_pluto() function retrieves tax-lot records from the NYC Open Data Socrata API in paginated batches using $limit and $offset parameters. It continues requesting pages until a returned page contains fewer rows than the page limit, yielding `r fmt_int(nrow(PLUTO))` tax lots across `r fmt_int(ncol(PLUTO))` variables. To link these lots to census tracts, each lot’s 7-character bct2020 code (a leading borough digit followed by a 6-digit tract code) is converted into an 11-digit tract_geoid. This conversion maps borough digits 1–5 to their corresponding New York State county FIPS codes: 061, 005, 047, 081, and 085. A key-integrity check confirms that `r fmt_int(PLUTO_KEY_CHECK$lots_without_tract)` of the `r fmt_int(PLUTO_KEY_CHECK$lots)` lots (`r fmt_pct(PLUTO_KEY_CHECK$lots_without_tract / PLUTO_KEY_CHECK$lots, accuracy = 0.01)`) lack a 2020 tract key, while `r fmt_int(PLUTO_KEY_CHECK$lots_tract_not_in_acs)` lots have a tract key that is missing from the ACS tract table.
+
+# Data Integration and Initial Exploration (Task 6)
+
+> To examine the physical and demographic geography of New York City and major U.S. metropolitan areas, this analysis addresses ten questions using ACS population counts, DCP Neighborhood Tabulation Areas, and PLUTO tax-lot records from TRACT_STATS and related summary tables. The findings are presented through interactive summary tables, inline statistical values, a non-spatial log-log scatterplot and regression plot, and spatial choropleth maps.
+
+## Q1. Which NYC census tract has the most office floor area? (table)
+
+```{r}
+#| label: q1-office-area
+Q1_TOP <- TRACT_STATS |>
+  slice_max(officearea, n = 10) |>
+  transmute(`Census Tract` = NAME, NTA = NTAName,
+            `Office Floor Area (sq ft)` = officearea,
+            `Tax Lots` = lots, `Residents` = total)
+
+show_table(Q1_TOP, caption = "Ten NYC census tracts with the most office floor area (PLUTO).")
+```
+
+> Census Tract 9 in New York County, located within the Financial District–Battery Park City NTA, has the greatest office floor area in New York City, with `r fmt_int(Q1_TOP[["Office Floor Area (sq ft)"]][1])` square feet across `r fmt_int(Q1_TOP[["Tax Lots"]][1])` tax lots and a residential population of `r fmt_int(Q1_TOP[["Residents"]][1])`.
+
+> All `r fmt_int(nrow(Q1_TOP))` tracts with the largest office floor areas are located in Manhattan. Their office floor areas fall within a relatively narrow range, from `r fmt_int(min(Q1_TOP[["Office Floor Area (sq ft)"]]))` to `r fmt_int(max(Q1_TOP[["Office Floor Area (sq ft)"]]))` square feet. These tracts are concentrated in two primary commercial districts: Midtown, which includes five tracts in Midtown–Times Square and one in East Midtown–Turtle Bay, and Lower Manhattan, which includes three tracts in Financial District–Battery Park City and one in Chelsea–Hudson Yards. Residential populations vary substantially across these districts. Four of the five Midtown–Times Square tracts have between 70 and 267 residents, while Tract 131 has `r fmt_int(Q1_TOP |> filter(stringr::str_detect(.data[["Census Tract"]], stringr::fixed("Census Tract 131;"))) |> pull(Residents))`. By comparison, the three Financial District–Battery Park City tracts have between 1,966 and 9,134 residents, alongside comparable amounts of office floor area.
+
+## Q2. Which NTA has the most residential units? (table)
+
+```{r}
+#| label: q2-units-by-nta
+NTA_BUILT <- TRACT_STATS |>
+  filter(!is.na(NTA2020)) |>
+  summarize(unitsres = sum(unitsres, na.rm = TRUE),
+            resarea  = sum(resarea,  na.rm = TRUE),
+            comarea  = sum(comarea,  na.rm = TRUE),
+            total    = sum(total),
+            max_floors = max(max_floors, na.rm = TRUE),
+            .by = c(NTA2020, NTAName))
+
+Q2_TOP <- NTA_BUILT |>
+  slice_max(unitsres, n = 10) |>
+  transmute(NTA = NTAName, `Residential Units` = unitsres,
+            `Residents` = total, `Residents per Unit` = total / unitsres)
+
+show_table(Q2_TOP, caption = "Ten NTAs with the most residential units (PLUTO).", digits = 2) |>
+  formatRound(c("Residential Units", "Residents"), digits = 0)
+```
+
+> Upper East Side–Lenox Hill–Roosevelt Island has the largest number of residential units of any NTA in New York City, with `r fmt_int(Q2_TOP[["Residential Units"]][1])` units and `r fmt_int(Q2_TOP[["Residents"]][1])` residents, or `r fmt_dec(Q2_TOP[["Residents per Unit"]][1])` residents per unit.
+
+> Nine of the top ten NTAs by residential unit count are in Manhattan. Three are Upper East Side NTAs—Lenox Hill–Roosevelt Island, Yorkville, and Carnegie Hill—which together contain `r fmt_int(NTA_BUILT |> filter(stringr::str_detect(NTAName, "Lenox Hill|Yorkville|Carnegie Hill")) |> summarize(units = sum(unitsres)) |> pull(units))` units. Forest Hills in Queens is the only outer-borough NTA in the top ten, ranking sixth with `r fmt_int(Q2_TOP |> filter(NTA == "Forest Hills") |> pull("Residential Units"))` units. Comparing unit counts with ACS population estimates shows differences in residents per recorded residential unit: the nine Manhattan NTAs have an average of 1.25 to 1.77 residents per unit, while Forest Hills has the highest ratio in the top ten, at `r fmt_dec(Q2_TOP |> filter(NTA == "Forest Hills") |> pull("Residents per Unit"))` residents per unit (`r fmt_int(Q2_TOP |> filter(NTA == "Forest Hills") |> pull(Residents))` residents across `r fmt_int(Q2_TOP |> filter(NTA == "Forest Hills") |> pull("Residential Units"))` units).
+
+## Q3. Which tract is densest per square foot of residential space, and per residential unit? (inline + table)
+
+```{r}
+#| label: q3-density-residential
+# Tiny denominators make ratios explode; set a floor and say why.
+MIN_RES_UNITS <- 100   # [EDIT: minimum residential units for a tract to be ranked]
+
+Q3 <- TRACT_STATS |>
+  filter(unitsres >= MIN_RES_UNITS, resarea > 0, total > 0) |>
+  mutate(pop_per_1000sqft = total / (resarea / 1000),
+         pop_per_unit     = total / unitsres)
+
+Q3_BY_AREA <- Q3 |> slice_max(pop_per_1000sqft, n = 1)
+Q3_BY_UNIT <- Q3 |> slice_max(pop_per_unit, n = 1)
+
+Q3 |>
+  slice_max(pop_per_1000sqft, n = 10) |>
+  transmute(`Census Tract` = NAME, NTA = NTAName, Residents = total,
+            `Residential sq ft` = resarea, `Units` = unitsres,
+            `Residents per 1,000 sq ft` = pop_per_1000sqft,
+            `Residents per Unit` = pop_per_unit) |>
+  show_table(caption = paste0("Densest tracts by residents per 1,000 sq ft of residential floor area (tracts with at least ",
+                              label_comma()(MIN_RES_UNITS), " units)."), digits = 2) |>
+  formatRound(c("Residents", "Residential sq ft", "Units"), digits = 0)
+```
+
+By residential floor area the densest tract is
+**`r Q3_BY_AREA$NAME`** (`r Q3_BY_AREA$NTAName`) at
+`r round(Q3_BY_AREA$pop_per_1000sqft, 2)` residents per 1,000 sq ft; by
+residential unit it is **`r Q3_BY_UNIT$NAME`** (`r Q3_BY_UNIT$NTAName`) at
+`r round(Q3_BY_UNIT$pop_per_unit, 2)` residents per unit.
+
+> Using a minimum threshold of MIN_RES_UNITS = `r fmt_int(MIN_RES_UNITS)` residential units, which retains `r fmt_int(nrow(Q3))` of NYC’s `r fmt_int(nrow(TRACTS))` tracts and prevents small denominators from inflating ratios, the top-ranked tract is the same under both denominators. Census Tract 462.03 in Bronx County (Co-op City) ranks first on both measures, with `r fmt_dec(Q3_BY_AREA$pop_per_1000sqft)` residents per 1,000 square feet of residential floor area and `r fmt_dec(Q3_BY_UNIT$pop_per_unit)` residents per unit (`r fmt_int(Q3_BY_AREA$total)` residents across `r fmt_int(Q3_BY_AREA$resarea)` square feet and `r fmt_int(Q3_BY_AREA$unitsres)` units). Below the first rank, however, the rankings diverge because residential floor area reflects unit size, whereas unit counts measure residents per housing unit. For example, Census Tract 29.01 in Tribeca–Civic Center ranks fourth by floor area, with `r fmt_dec(Q3 |> filter(NAME == "Census Tract 29.01; New York County; New York") |> pull(pop_per_1000sqft))` residents per 1,000 square feet across `r fmt_int(Q3 |> filter(NAME == "Census Tract 29.01; New York County; New York") |> pull(resarea))` square feet. This result is associated with smaller units; by the unit-count measure, the tract has `r fmt_dec(Q3 |> filter(NAME == "Census Tract 29.01; New York County; New York") |> pull(pop_per_unit))` residents per unit across its `r fmt_int(Q3 |> filter(NAME == "Census Tract 29.01; New York County; New York") |> pull(unitsres))` units.
+
+## Q4. Which 5 metro areas other than NYC have the largest Korean-American share? (table)
+
+```{r}
+#| label: q4-top-metros
+CBSA_MIN_POP <- 0   # [EDIT: 0 keeps every CBSA; e.g. 250000 restricts to larger metros]
+
+Q4_TOP <- CBSA |>
+  filter(GEOID != NYC_CBSA_GEOID, total >= CBSA_MIN_POP) |>
+  slice_max(share, n = 5) |>
+  transmute(`Metro Area` = NAME, `Total Population` = total,
+            `Korean-American` = korean, Share = share)
+
+show_table(Q4_TOP, caption = paste0("Five metro areas (excluding NYC) with the highest Korean-American share",
+                                   if (CBSA_MIN_POP > 0) paste0(", population at least ", label_comma()(CBSA_MIN_POP)) else "", ".")) |>
+  formatPercentage("Share", digits = 2)
+```
+
+> Excluding the New York–Newark–Jersey City metro area, the `r fmt_int(nrow(Q4_TOP))` Core Based Statistical Areas (CBSAs) with the largest Korean-American population shares are Urban Honolulu, HI Metro Area (`r fmt_pct(Q4_TOP$Share[1], accuracy = 0.01)`, or `r fmt_int(Q4_TOP[["Korean-American"]][1])` of `r fmt_int(Q4_TOP[["Total Population"]][1])` residents); Los Angeles–Long Beach–Anaheim, CA Metro Area (`r fmt_pct(Q4_TOP$Share[2], accuracy = 0.01)`, or `r fmt_int(Q4_TOP[["Korean-American"]][2])` of `r fmt_int(Q4_TOP[["Total Population"]][2])`); San Jose–Sunnyvale–Santa Clara, CA Metro Area (`r fmt_pct(Q4_TOP$Share[3], accuracy = 0.01)`, or `r fmt_int(Q4_TOP[["Korean-American"]][3])` of `r fmt_int(Q4_TOP[["Total Population"]][3])`); Seattle–Tacoma–Bellevue, WA Metro Area (`r fmt_pct(Q4_TOP$Share[4], accuracy = 0.01)`, or `r fmt_int(Q4_TOP[["Korean-American"]][4])` of `r fmt_int(Q4_TOP[["Total Population"]][4])`); and Hilo–Kailua, HI Micro Area (`r fmt_pct(Q4_TOP$Share[5], accuracy = 0.01)`, or `r fmt_int(Q4_TOP[["Korean-American"]][5])` of `r fmt_int(Q4_TOP[["Total Population"]][5])`).
+
+> No minimum population threshold was applied (CBSA_MIN_POP = `r fmt_int(CBSA_MIN_POP)`), so all `r fmt_int(nrow(CBSA))` Census CBSAs—including metropolitan and micropolitan statistical areas—were retained. This approach avoids excluding smaller regional concentrations. Because micropolitan areas are included under CBSA_MIN_POP = `r fmt_int(CBSA_MIN_POP)`, Hilo–Kailua, HI Micro Area ranks fifth alongside four large metropolitan statistical areas. This is consistent with Hawaii having the highest state-level Korean-American population share nationwide.
+
+## Q5. Distribution within a large non-NYC metro (map + table)
+
+```{r}
+#| label: q5-focus-metro
+# Pick one large metro from Q4. PUMAs (~100k people each) are "not too granular".
+FOCUS_STATE   <- "CA"                                   # [EDIT after seeing Q4]
+FOCUS_PATTERN <- "Los Angeles County|Orange County"     # [EDIT: PUMA NAME pattern for that metro]
+FOCUS_LABEL   <- "Los Angeles metro"                    # [EDIT]
+
+FOCUS_PUMAS <- cache_sf(paste0("acs_puma_", FOCUS_STATE), function() {
+  get_acs(geography = "public use microdata area", state = FOCUS_STATE,
+          variables = c(TOTAL_VAR, GROUP_VAR),
+          year = ACS_YEAR, survey = ACS_SURVEY,
+          output = "wide", geometry = TRUE, cache_table = TRUE)
+}) |>
+  tidy_wide_acs() |>
+  filter(str_detect(NAME, FOCUS_PATTERN))
+
+stopifnot(nrow(FOCUS_PUMAS) > 0)
+
+# Lookups for inline references in the Q5 commentary
+Q5_LOOKUP <- function(fragment, column) {
+  rows <- FOCUS_PUMAS |> st_drop_geometry() |>
+    filter(stringr::str_detect(NAME, stringr::fixed(fragment, ignore_case = TRUE)))
+  if (nrow(rows) < 1) return(NA_real_)
+  rows <- rows |> arrange(desc(share))
+  rows[[column]][1]
+}
+Q5_TOP10 <- FOCUS_PUMAS |> st_drop_geometry() |> slice_max(share, n = 10)
+Q5_METRO_KOREAN <- CBSA |> filter(stringr::str_detect(NAME, "^Los Angeles")) |> pull(korean)
+
+FOCUS_PUMAS |>
+  st_drop_geometry() |>
+  slice_max(share, n = 10) |>
+  transmute(PUMA = NAME, `Total Population` = total, `Korean-American` = korean, Share = share) |>
+  show_table(caption = paste0("PUMAs in the ", FOCUS_LABEL, " with the highest Korean-American share.")) |>
+  formatPercentage("Share", digits = 1)
+```
+
+```{r}
+#| label: q5-focus-map
+#| fig-width: 9
+#| fig-height: 7
+#| fig-align: center
+
+plot_choropleth(
+  FOCUS_PUMAS, share,
+  title = "Korean-American Share by PUMA",
+  subtitle = paste0(
+    FOCUS_LABEL,
+    " | ACS 5-year ",
+    ACS_YEAR - 4, "–", ACS_YEAR
+  ),
+  legend_title = "Share",
+  caption = SOURCE_ACS,
+  outline = "white"
+)
+```
+
+> Within the Los Angeles–Long Beach–Anaheim, CA Metro Area, defined here by Public Use Microdata Areas (PUMAs) across Los Angeles County and Orange County to match the CBSA’s county composition, the Korean-American population is concentrated in two distinct clusters rather than a single neighborhood. The first cluster is in central Los Angeles and is led by the LA City (Central)–Koreatown PUMA, where Korean Americans make up `r fmt_pct(Q5_LOOKUP("Koreatown", "share"))` of the population (`r fmt_int(Q5_LOOKUP("Koreatown", "korean"))` of `r fmt_int(Q5_LOOKUP("Koreatown", "total"))` residents). The adjacent LA City (West Central)–Hancock Park & Mid-Wilshire PUMA has a Korean-American share of `r fmt_pct(Q5_LOOKUP("Hancock Park", "share"))` (`r fmt_int(Q5_LOOKUP("Hancock Park", "korean"))` residents). The second major cluster spans northern and central Orange County. It includes Orange County (Northwest)–Buena Park, Cypress & Seal Beach (`r fmt_pct(Q5_LOOKUP("Buena Park", "share"))`, `r fmt_int(Q5_LOOKUP("Buena Park", "korean"))` residents), Orange County (North Central)–Fullerton & Placentia (`r fmt_pct(Q5_LOOKUP("Fullerton", "share"))`, `r fmt_int(Q5_LOOKUP("Fullerton", "korean"))` residents), Orange County (Central)–Irvine (`r fmt_pct(Q5_LOOKUP("Irvine", "share"))`, `r fmt_int(Q5_LOOKUP("Irvine", "korean"))` residents), and Orange County (North)–Yorba Linda, La Habra & Brea (`r fmt_pct(Q5_LOOKUP("Yorba Linda", "share"))`, `r fmt_int(Q5_LOOKUP("Yorba Linda", "korean"))` residents). Additional concentrations are found in Torrance (`r fmt_pct(Q5_LOOKUP("Torrance", "share"))`) and the eastern San Gabriel Valley (`r fmt_pct(Q5_LOOKUP("San Gabriel Valley Region (North)", "share"))` in North San Gabriel Valley and `r fmt_pct(Q5_LOOKUP("Diamond Bar", "share"))` in Diamond Bar/Rowland Heights).
+
+> Overall, the Korean-American population is substantially concentrated but geographically dispersed across suburban nodes. The top `r fmt_int(nrow(Q5_TOP10))` PUMAs contain `r fmt_int(sum(Q5_TOP10$korean))` Korean Americans, or `r fmt_pct(sum(Q5_TOP10$korean) / Q5_METRO_KOREAN)` of the metro area’s `r fmt_int(Q5_METRO_KOREAN)` Korean-American residents. The Koreatown PUMA has the highest percentage share among the geographies in this analysis (`r fmt_pct(Q5_LOOKUP("Koreatown", "share"))`), measured at the scale of a PUMA with approximately `r fmt_int(round(Q5_LOOKUP("Koreatown", "total") / 10000) * 10000)` residents. However, raw population counts show that suburban Orange County PUMAs—such as Fullerton–Placentia (`r fmt_int(Q5_LOOKUP("Fullerton", "korean"))`) and Buena Park–Cypress–Seal Beach (`r fmt_int(Q5_LOOKUP("Buena Park", "korean"))`)—have nearly as many Korean-American residents as central Koreatown (`r fmt_int(Q5_LOOKUP("Koreatown", "korean"))`), distributed across larger total populations.
+
+## Q6. What share of all US Korean-Americans live in NY and other major metros? (table + inline)
+
+```{r}
+#| label: q6-us-share
+US_TOTALS <- cache_csv("acs_us", function() {
+  get_acs(geography = "us", variables = c(TOTAL_VAR, GROUP_VAR),
+          year = ACS_YEAR, survey = ACS_SURVEY, output = "wide", cache_table = TRUE)
+}) |> tidy_wide_acs()
+
+STATES <- cache_sf("acs_states", function() {
+  get_acs(geography = "state", variables = c(TOTAL_VAR, GROUP_VAR),
+          year = ACS_YEAR, survey = ACS_SURVEY,
+          output = "wide", geometry = TRUE, cache_table = TRUE)
+}) |> tidy_wide_acs()
+
+US_KOREAN <- US_TOTALS$korean
+NY_STATE_SHARE_OF_US <- STATES |> st_drop_geometry() |> filter(GEOID == "36") |> pull(korean) / US_KOREAN
+NYC_METRO_SHARE_OF_US <- CBSA |> filter(GEOID == NYC_CBSA_GEOID) |> pull(korean) / US_KOREAN
+
+Q6_METROS <- CBSA |>
+  mutate(share_of_us = korean / US_KOREAN) |>
+  slice_max(korean, n = 10) |>
+  transmute(`Metro Area` = NAME, `Korean-American` = korean,
+            `Share of all US Korean-Americans` = share_of_us,
+            `Share of Metro Population` = share)
+
+show_table(Q6_METROS, caption = "Metro areas with the most Korean-American residents and their share of the national total.") |>
+  formatPercentage(c("Share of all US Korean-Americans", "Share of Metro Population"), digits = 1)
+```
+
+Of the `r label_comma()(US_KOREAN)` Korean-Americans counted nationally,
+**`r label_percent(accuracy = 0.1)(NY_STATE_SHARE_OF_US)`** live in New York
+State and **`r label_percent(accuracy = 0.1)(NYC_METRO_SHARE_OF_US)`** in the
+New York metro area.
+
+
+> Of the `r fmt_int(US_KOREAN)` Korean Americans counted nationwide, `r fmt_pct(NYC_METRO_SHARE_OF_US)` (`r fmt_int(CBSA |> filter(GEOID == NYC_CBSA_GEOID) |> pull(korean))` residents) live in the New York–Newark–Jersey City, NY-NJ Metro Area, which ranks second to Los Angeles–Long Beach–Anaheim, CA, where `r fmt_pct(Q6_METROS[["Share of all US Korean-Americans"]][1])` (`r fmt_int(Q6_METROS[["Korean-American"]][1])` residents) reside. Together, these two metropolitan areas are home to `r fmt_pct(sum(Q6_METROS[["Korean-American"]][1:2]) / US_KOREAN)` of all Korean Americans in the United States. The ten largest metro areas combined account for `r fmt_pct(sum(Q6_METROS[["Korean-American"]]) / US_KOREAN)` of the national Korean-American population, indicating substantial concentration in metropolitan areas without dominance by a single city.
+
+> Comparisons across state, metropolitan, and municipal boundaries show that New York’s regional community extends across state lines. While `r fmt_pct(NY_STATE_SHARE_OF_US)` of all U.S. Korean Americans (approximately `r fmt_int(STATES |> st_drop_geometry() |> filter(GEOID == "36") |> pull(korean))` residents) live in New York State and `r fmt_int(NYC_TRACT_SUMMARY$korean)` live within New York City proper, the broader NYC metro area contains `r fmt_int(CBSA |> filter(GEOID == NYC_CBSA_GEOID) |> pull(korean))` Korean Americans. New York City’s population represents `r fmt_pct(NYC_TRACT_SUMMARY$korean / (CBSA |> filter(GEOID == NYC_CBSA_GEOID) |> pull(korean)))` of the metro total and `r fmt_pct(NYC_TRACT_SUMMARY$korean / (STATES |> st_drop_geometry() |> filter(GEOID == "36") |> pull(korean)))` of the state total. Other major hubs among the top ten include Washington–Arlington–Alexandria (`r fmt_pct(Q6_METROS[["Share of all US Korean-Americans"]][3])`, `r fmt_int(Q6_METROS[["Korean-American"]][3])`), Seattle–Tacoma–Bellevue (`r fmt_pct(Q6_METROS[["Share of all US Korean-Americans"]][4])`, `r fmt_int(Q6_METROS[["Korean-American"]][4])`), San Francisco–Oakland–Fremont (`r fmt_pct(Q6_METROS[["Share of all US Korean-Americans"]][5])`, `r fmt_int(Q6_METROS[["Korean-American"]][5])`), Chicago–Naperville–Elgin (`r fmt_pct(Q6_METROS[["Share of all US Korean-Americans"]][6])`, `r fmt_int(Q6_METROS[["Korean-American"]][6])`), Atlanta–Sandy Springs–Roswell (`r fmt_pct(Q6_METROS[["Share of all US Korean-Americans"]][7])`, `r fmt_int(Q6_METROS[["Korean-American"]][7])`), Dallas–Fort Worth–Arlington (`r fmt_pct(Q6_METROS[["Share of all US Korean-Americans"]][8])`, `r fmt_int(Q6_METROS[["Korean-American"]][8])`), San Jose–Sunnyvale–Santa Clara (`r fmt_pct(Q6_METROS[["Share of all US Korean-Americans"]][9])`, `r fmt_int(Q6_METROS[["Korean-American"]][9])`), and Urban Honolulu (`r fmt_pct(Q6_METROS[["Share of all US Korean-Americans"]][10])`, `r fmt_int(Q6_METROS[["Korean-American"]][10])`).
+
+## Q7. Is population vs. housing roughly linear across NYC tracts? (non-spatial plot)
+
+```{r}
+#| label: q7-pop-vs-housing
+#| fig-cap: "Tract population against residential units and residential floor area."
+Q7 <- TRACT_STATS |>
+  filter(total > 0, unitsres > 0, resarea > 0) |>
+  select(GEOID, total, unitsres, resarea) |>
+  pivot_longer(c(unitsres, resarea), names_to = "measure", values_to = "housing") |>
+  mutate(measure = recode_values(measure,
+                                 "unitsres" ~ "Residential units",
+                                 "resarea"  ~ "Residential floor area (sq ft)"))
+
+Q7_FITS <- Q7 |>
+  summarize(slope_loglog = coef(lm(log10(total) ~ log10(housing)))[2],
+            r2_linear    = summary(lm(total ~ housing))$r.squared,
+            .by = measure)
+
+# Look up Q7 fit statistics by measurement name
+Q7_STAT <- function(measure_name, stat_name) {
+  Q7_FITS |> filter(measure == measure_name) |> pull(all_of(stat_name))
+}
+
+ggplot(Q7, aes(x = housing, y = total)) +
+  geom_point(alpha = 0.25, size = 0.8, colour = ATLAS_BLUE) +
+  geom_smooth(method = "lm", formula = y ~ x, colour = ATLAS_ACCENT, se = FALSE, linewidth = 0.8) +
+  geom_smooth(method = "loess", formula = y ~ x, colour = "black", se = FALSE,
+              linewidth = 0.8, linetype = "dashed") +
+  scale_x_log10(labels = label_comma()) +
+  scale_y_log10(labels = label_comma()) +
+  facet_wrap(~ measure, scales = "free_x") +
+  labs(title    = "Housing vs. Residential - NYC Linearity Measurement",
+       subtitle = "Each point is a census tract (log-log axes); solid = linear fit, dashed = loess",
+       x = "Housing measure (log scale)", y = "Residents (log scale)",
+       caption = SOURCE_ALL) +
+  theme(plot.title.position = "plot",
+        plot.caption = element_text(hjust = 0, colour = "grey40"),
+        strip.text = element_text(face = "bold", hjust = 0))
+```
+
+```{r}
+#| label: q7-fit-table
+Q7_FITS |>
+  rename(Measure = measure, `Log-log slope` = slope_loglog, `R² (linear fit)` = r2_linear) |>
+  show_table(caption = "Fit summaries: a log-log slope of 1 means proportional; below 1 means density falls as housing grows.",
+             digits = 3)
+```
+
+> Across New York City’s `r fmt_int(dplyr::n_distinct(Q7$GEOID))` populated tracts with positive residential-unit and floor-area values, population increases sub-linearly with housing stock rather than in a strictly one-to-one relationship. On log-log axes, the data follow an approximately linear pattern across the central range of tracts. The log-log slopes are `r fmt_dec(Q7_STAT("Residential units", "slope_loglog"), 3)` for residential units (raw-scale linear R² = `r fmt_dec(Q7_STAT("Residential units", "r2_linear"), 3)`) and `r fmt_dec(Q7_STAT("Residential floor area (sq ft)", "slope_loglog"), 3)` for residential floor area (raw-scale linear R² = `r fmt_dec(Q7_STAT("Residential floor area (sq ft)", "r2_linear"), 3)`). However, the dashed loess curve departs from the linear fit at both ends. At the low end, the curve flattens: tracts with very few recorded residential units or little residential floor area still have around 100 or more residents. This pattern may reflect group quarters, such as dormitories, shelters, or nursing homes, as well as multi-tract complexes whose units are recorded on an adjacent tax lot. The curve also bends slightly downward at the extreme upper right.
+
+> Because both log-log slopes are well below 1 (approximately `r fmt_dec(mean(Q7_FITS$slope_loglog))`), proportional increases in housing stock correspond to smaller proportional increases in resident population. For example, a tract with 10 times as many residential units has roughly (`r fmt_dec(10 ^ Q7_STAT("Residential units", "slope_loglog"), 1)`) times as many residents. Substantively, a slope below 1 indicates that the number of residents per unit declines as total housing stock increases.
+
+## Q8. Which NTAs have the highest buildings? (table)
+
+```{r}
+#| label: q8-tallest
+MIN_TALL_FLOORS <- 20   # [EDIT: what counts as a "tall" building]
+
+Q8 <- PLUTO |>
+  filter(!is.na(tract_geoid), numfloors <= 120) |>
+  left_join(TRACT_NTA_XWALK, by = c("tract_geoid" = "GEOID")) |>
+  filter(!is.na(NTA2020)) |>
+  summarize(tallest_floors = max(numfloors),
+            lots_over_threshold = sum(numfloors >= MIN_TALL_FLOORS),
+            median_floors_built = median(numfloors[numfloors > 0]),
+            .by = c(NTA2020, NTAName)) |>
+  slice_max(tallest_floors, n = 10)
+
+# Look up Q8 values by normalized NTA name
+Q8_STAT <- function(nta_name, field) {
+  row <- Q8 |> filter(stringr::str_replace_all(NTAName, "[–—]", "-") ==
+                       stringr::str_replace_all(nta_name, "[–—]", "-"))
+  row[[field]][1]
+}
+
+Q8 |>
+  transmute(NTA = NTAName, `Tallest Building (floors)` = tallest_floors,
+            `Lots with ≥ threshold floors` = lots_over_threshold,
+            `Median Floors (built lots)` = median_floors_built) |>
+  show_table(caption = paste0("NTAs with the tallest buildings (PLUTO numfloors); threshold = ",
+                              MIN_TALL_FLOORS, " floors."), digits = 1) |>
+  formatRound(c("Tallest Building (floors)", "Lots with ≥ threshold floors"), digits = 0)
+```
+
+> After records above `r fmt_int(120)` stories were excluded using the numfloors <= 120 filter, Financial District–Battery Park City had the tallest single building in New York City, at `r fmt_int(Q8$tallest_floors[1])` floors. It was followed by Midtown South–Flatiron–Union Square (`r fmt_int(Q8$tallest_floors[2])` floors), Midtown–Times Square (`r fmt_int(Q8$tallest_floors[3])` floors), East Midtown–Turtle Bay (`r fmt_int(Q8$tallest_floors[4])` floors), and Downtown Brooklyn–DUMBO–Boerum Hill (`r fmt_int(Q8$tallest_floors[5])` floors). Seven of the top `r fmt_int(nrow(Q8))` NTAs are in Manhattan. The remaining three are outer-borough waterfront neighborhoods: Downtown Brooklyn–DUMBO–Boerum Hill (`r fmt_int(Q8$tallest_floors[5])` floors), Long Island City–Hunters Point (`r fmt_int(Q8_STAT("Long Island City-Hunters Point", "tallest_floors"))` floors), and Queensbridge–Ravenswood–Dutch Kills (`r fmt_int(Q8_STAT("Queensbridge-Ravenswood-Dutch Kills", "tallest_floors"))` floors).
+
+> Two methodological caveats apply to PLUTO’s numfloors variable. First, numfloors records the number of stories rather than a building’s physical height in feet. Ranking NTAs by their maximum story count can therefore allow a single isolated tower to elevate an otherwise low-rise area. For example, Chinatown–Two Bridges has a maximum of `r fmt_int(Q8_STAT("Chinatown-Two Bridges", "tallest_floors"))` floors, but only `r fmt_int(Q8_STAT("Chinatown-Two Bridges", "lots_over_threshold"))` lots at or above `r fmt_int(MIN_TALL_FLOORS)` floors. Queensbridge–Ravenswood–Dutch Kills has a maximum of `r fmt_int(Q8_STAT("Queensbridge-Ravenswood-Dutch Kills", "tallest_floors"))` floors, but only `r fmt_int(Q8_STAT("Queensbridge-Ravenswood-Dutch Kills", "lots_over_threshold"))` high-rise lots and a median of `r fmt_int(Q8_STAT("Queensbridge-Ravenswood-Dutch Kills", "median_floors_built"))` floors. By comparison, Midtown–Times Square has the largest concentration of high-rises, with `r fmt_int(Q8_STAT("Midtown-Times Square", "lots_over_threshold"))` lots of at least `r fmt_int(MIN_TALL_FLOORS)` floors and a median of `r fmt_int(Q8_STAT("Midtown-Times Square", "median_floors_built"))` floors across built lots. Second, the raw PLUTO records include an apparent data-entry error for Borough Park: a building is recorded as having 342.87 floors, despite the NTA’s median of 2.5 floors and only 2 lots with 20 or more stories. This record was removed using the numfloors <= 120 plausibility filter.
+
+## Q9. How does population density vary across NYC? (spatial plot)
+
+```{r}
+#| label: q9-density-map
+#| fig-cap: "Population density by census tract across New York City."
+#| fig-height: 8
+TRACTS |>
+  mutate(pop_per_sqmi = if_else(total == 0, NA_real_, pop_per_sqmi)) |>
+  plot_choropleth(
+    pop_per_sqmi,
+    title    = "Population density by census tract: New York City",
+    subtitle = "Residents per square mile by census tract (log colour scale); grey = missing or excluded values",
+    legend_title = "Residents / sq mi",
+    caption  = SOURCE_ACS,
+    labels   = label_comma(),
+    trans    = "log10"
+  )
+```
+
+> Across New York City’s `r fmt_int(nrow(TRACTS))` census tracts, population density varies by several orders of magnitude, from roughly 10 to more than 100,000 residents per square mile on a log10 scale. The map shows a pronounced core-to-periphery gradient. Density is highest in the Manhattan core, particularly north of 14th Street, as well as in the western Bronx (west of the Bronx River), northern Brooklyn, and western Queens. In these areas, most tracts fall within the range of 10,000 to 100,000+ residents per square mile.
+
+> Moving outward across Brooklyn and Queens, population density generally declines toward eastern and southeastern Queens and the Rockaways. Staten Island has the lowest overall residential density among the five boroughs. Light-colored and grey patches on the map correspond to major parks, cemeteries, airports, and non-residential or water-adjacent tracts—such as Central Park, Flushing Meadows, JFK Airport, and Floyd Bennett Field—where residential populations are minimal or absent.
+
+## Q10. How many New Yorkers live in "primarily commercial" areas? (inline)
+
+```{r}
+#| label: q10-commercial
+# One defensible definition: a tract is primarily commercial when commercial
+# floor area exceeds a chosen share of all commercial + residential floor area.
+COMMERCIAL_SHARE_THRESHOLD <- 0.5   # [EDIT and justify]
+
+Q10 <- TRACT_STATS |>
+  mutate(built_area = comarea + resarea,
+         commercial_share = if_else(built_area > 0, comarea / built_area, NA_real_))
+
+Q10_SENSITIVITY <- tibble(threshold = c(0.5, 0.75, 0.9)) |>
+  mutate(residents = map_dbl(threshold, \(t) Q10 |> filter(commercial_share > t) |> pull(total) |> sum()),
+         tracts    = map_int(threshold, \(t) Q10 |> filter(commercial_share > t) |> nrow()),
+         share_of_nyc = residents / sum(Q10$total))
+
+Q10_RESIDENTS <- Q10_SENSITIVITY |> filter(threshold == COMMERCIAL_SHARE_THRESHOLD) |> pull(residents)
+Q10_SHARE     <- Q10_SENSITIVITY |> filter(threshold == COMMERCIAL_SHARE_THRESHOLD) |> pull(share_of_nyc)
+
+Q10_SENSITIVITY |>
+  rename(`Commercial share threshold` = threshold, Residents = residents,
+         Tracts = tracts, `Share of NYC population` = share_of_nyc) |>
+  show_table(caption = "Residents of tracts whose commercial floor area exceeds the threshold share of built floor area.") |>
+  formatPercentage(c("Commercial share threshold", "Share of NYC population"), digits = 1)
+```
+
+Under the `r label_percent(accuracy = 1)(COMMERCIAL_SHARE_THRESHOLD)` definition,
+**`r label_comma()(Q10_RESIDENTS)`** New Yorkers
+(`r label_percent(accuracy = 0.1)(Q10_SHARE)` of the city) live in primarily
+commercial tracts.
+
+
+> A tract’s commercial share is defined as commercial floor area divided by the combined commercial and residential floor area (comarea / (comarea + resarea)). Using COMMERCIAL_SHARE_THRESHOLD = `r fmt_dec(COMMERCIAL_SHARE_THRESHOLD, 1)` as the primary threshold—meaning that commercial floor space accounts for more than `r fmt_pct(COMMERCIAL_SHARE_THRESHOLD, accuracy = 1)` of the combined built commercial and residential floor area—`r fmt_int(Q10_SENSITIVITY$residents[1])` New Yorkers, or `r fmt_pct(Q10_SENSITIVITY$share_of_nyc[1])` of the city’s population, live in `r fmt_int(Q10_SENSITIVITY$tracts[1])` primarily commercial census tracts. The 50% cutoff provides a transparent majority-share baseline: tracts above 0.5 have more floor area devoted to commercial uses than to housing.
+
+> The sensitivity table shows that this total varies substantially depending on how strictly “primarily commercial” is defined. Raising the cutoff from `r fmt_pct(Q10_SENSITIVITY$threshold[1])` to `r fmt_pct(Q10_SENSITIVITY$threshold[2])` reduces the population to `r fmt_int(Q10_SENSITIVITY$residents[2])` residents (`r fmt_pct(Q10_SENSITIVITY$share_of_nyc[2])` of NYC) across `r fmt_int(Q10_SENSITIVITY$tracts[2])` tracts. Increasing the cutoff to `r fmt_pct(Q10_SENSITIVITY$threshold[3])` further reduces the population to `r fmt_int(Q10_SENSITIVITY$residents[3])` residents (`r fmt_pct(Q10_SENSITIVITY$share_of_nyc[3])` of NYC) across `r fmt_int(Q10_SENSITIVITY$tracts[3])` tracts. These results show that core commercial districts such as Lower Manhattan still contain tens of thousands of residents. However, the `r fmt_pct(COMMERCIAL_SHARE_THRESHOLD, accuracy = 1)` threshold also includes mixed-use neighborhood corridors, which have higher average residential populations per tract: `r fmt_int(Q10_SENSITIVITY$residents[1] / Q10_SENSITIVITY$tracts[1])` residents per tract at `r fmt_dec(Q10_SENSITIVITY$threshold[1], 2)`, compared with `r fmt_int(Q10_SENSITIVITY$residents[2] / Q10_SENSITIVITY$tracts[2])` at `r fmt_dec(Q10_SENSITIVITY$threshold[2], 2)` and `r fmt_int(Q10_SENSITIVITY$residents[3] / Q10_SENSITIVITY$tracts[3])` at `r fmt_dec(Q10_SENSITIVITY$threshold[3], 2)`.
+
+# Atlas of Communities Entry (Task 7)
+
+```{r}
+#| label: task7-facts
+# Numbers for the entry; cite them inline rather than typing them.
+ATLAS <- list(
+  us_korean       = US_KOREAN,
+  nyc_metro_korean = CBSA |> filter(GEOID == NYC_CBSA_GEOID) |> pull(korean),
+  nyc_metro_share_of_us = NYC_METRO_SHARE_OF_US,
+  nyc_city_korean = NYC_TRACT_SUMMARY$korean,
+  nyc_city_share  = NYC_TRACT_SUMMARY$share,
+  top_nta         = NTA |> st_drop_geometry() |> filter(!is.na(share), total >= 1000) |> slice_max(share, n = 1),
+  top_nta_by_count = NTA |> st_drop_geometry() |> filter(!is.na(korean)) |> slice_max(korean, n = 1),
+  top_metro_share = Q4_TOP |> slice(1),
+  top_state       = STATES |> st_drop_geometry() |> slice_max(korean, n = 1)
+)
+```
+
+> For travelers exploring New York City’s cultural geography, the Korean-American community is represented across two distinct urban landscapes: Midtown Manhattan’s commercial blocks along West 32nd Street and the residential and commercial avenues of northeastern Queens. Korean migration to the United States began in the early twentieth century, when agricultural laborers arrived in Hawaii. Migration continued with students, professionals, and military spouses following the Korean War in the 1950s, and expanded significantly after the Immigration and Nationality Act of 1965 eliminated national-origins quotas and prioritized family reunification and skilled workers. In New York, early newcomers initially settled in Manhattan and western Queens during the late 1960s and 1970s. As small businesses grew around 32nd Street, establishing Manhattan’s Koreatown, families increasingly moved east along the Long Island Rail Road corridor to Flushing, Murray Hill, and Bayside.
+
+
+```{r}
+#| label: atlas-map-nyc
+#| fig-cap: "Korean-American share of residents by NYC neighborhood (NTA)."
+#| fig-height: 8
+NTA_LABELS <- NTA |>
+  filter(!is.na(share), total >= 1000) |>
+  slice_max(share, n = 5) |>
+  mutate(label = paste0(NTAName, "\n", label_percent(accuracy = 1)(share)))
+
+NTA |>
+  mutate(share = if_else(NTAType == "0", share, NA_real_)) |>   # grey out parks/airports
+  plot_choropleth(
+    share,
+    title    = "Share of residents in NYC - Korean-American",
+    subtitle = paste0("Korean-American share of residents by 2020 NTA, ACS 5-year ", ACS_YEAR - 4, "-", ACS_YEAR),
+    legend_title = "Share",
+    outline  = "white"
+  ) +
+  geom_sf_text(data = NTA_LABELS, aes(label = label), size = 3, colour = "black",
+               fontface = "bold", check_overlap = TRUE)
+```
+
+> Today, the broader New York–Newark–Jersey City metropolitan area is home to `r fmt_int(ATLAS$nyc_metro_korean)` Korean Americans, representing `r fmt_pct(ATLAS$nyc_metro_share_of_us)` of the `r fmt_int(ATLAS$us_korean)` Korean Americans nationwide. Within New York City’s five boroughs, `r fmt_int(ATLAS$nyc_city_korean)` residents identify as Korean American, accounting for `r fmt_pct(ATLAS$nyc_city_share, accuracy = 0.01)` of the city’s total population. As shown in the New York City neighborhood map above, Korean-American settlement within the city is concentrated in a contiguous corridor in northeastern Queens rather than in Manhattan’s high-density core. Murray Hill–Broadway Flushing ranks first in both population and concentration: its `r fmt_int(ATLAS$top_nta$korean)` Korean-American residents make up `r fmt_pct(ATLAS$top_nta$share)` of the neighborhood’s `r fmt_int(ATLAS$top_nta$total)` residents, a share more than `r fmt_int(ATLAS$top_nta$share / ATLAS$nyc_city_share)` times the citywide proportion. Neighboring areas also have substantial concentrations, including Douglaston–Little Neck (`r fmt_pct(NTA |> st_drop_geometry() |> filter(stringr::str_detect(NTAName, "Douglaston")) |> pull(share))`), Fresh Meadows–Utopia (`r fmt_pct(NTA |> st_drop_geometry() |> filter(stringr::str_detect(NTAName, "Fresh Meadows")) |> pull(share))`), and Bayside (`r fmt_pct(NTA |> st_drop_geometry() |> filter(NTAName == "Bayside") |> pull(share))`).
+
+
+```{r}
+#| label: atlas-map-us
+#| fig-cap: "Korean-American share of residents by state."
+STATES_SHIFTED <- STATES |>
+  filter(!GEOID %in% c("72")) |>                        # drop Puerto Rico for the inset layout
+  tigris::shift_geometry()
+
+plot_choropleth(
+  STATES_SHIFTED, share,
+  title    = "Korean-American share of residents by state of United States",
+  subtitle = paste0("Korean-American share of residents by state, ACS 5-year ", ACS_YEAR - 4, "-", ACS_YEAR),
+  legend_title = "Share",
+  caption  = SOURCE_ACS,
+  labels   = label_percent(accuracy = 0.1),
+  outline  = "white"
+)
+```
+
+
+> At the national scale, the U.S. state map above shows that Korean-American communities are concentrated along coastal gateways while also forming regional hubs across the country. California has the largest state population, with `r fmt_int(ATLAS$top_state$korean)` Korean Americans, representing `r fmt_pct(ATLAS$top_state$share, accuracy = 0.01)` of the state’s population. The Los Angeles–Long Beach–Anaheim metropolitan area accounts for `r fmt_int(CBSA |> filter(stringr::str_detect(NAME, "^Los Angeles")) |> pull(korean))` of these residents. Urban Honolulu, HI Metro Area has the nation’s highest metropolitan share, at `r fmt_pct(ATLAS$top_metro_share$Share, accuracy = 0.01)`, reflecting Hawaii’s century-long role as an early center of Korean settlement in the United States. Together with New York, New Jersey, Washington, Virginia, and Maryland, these patterns illustrate how post-1965 migration contributed to the growth of a bi-coastal, increasingly suburban Korean-American diaspora. In the New York region, this population remains concentrated in northeastern Queens.
+
+# Conclusion
+
+> By integrating 2020–2024 ACS demographic estimates with NYC DCP neighborhood boundaries and MapPLUTO tax-lot records, this analysis examines the relationship between New York City’s built environment and the regional distribution of its Korean-American community. Across the five boroughs, population density and commercial floor area are highest in Manhattan’s core. In contrast, the city’s `r fmt_int(ATLAS$nyc_city_korean)` Korean Americans are concentrated primarily in medium-density neighborhoods in northeastern Queens, led by Murray Hill–Broadway Flushing, where they account for `r fmt_pct(ATLAS$top_nta$share)` of residents. These communities are part of a wider, `r fmt_int(ATLAS$nyc_metro_korean)`-person bi-state metropolitan hub, which ranks second nationally only to Los Angeles.
+
+
+> Several data limitations should be considered when interpreting these findings. Five-year ACS estimates at the census-tract level have substantial margins of error. The Census category “Korean alone” (B02018_005) excludes multiracial Korean Americans. In addition, MapPLUTO building attributes are based on administrative tax-lot records that may contain reporting anomalies, such as implausible floor counts or multi-tract housing complexes whose units are assigned to a single lot.
+
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+Claude was used for initial QMD structure and code/framework assistance; ChatGPT was used for debugging, edited code's error check, and in-line r-code rendering aid. I was responsible for organizing all written analysis and explanations of the research output.
+
+:::
