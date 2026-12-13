@@ -1,0 +1,852 @@
+---
+title: "Exploring 2025 Motor Vehicle Theft in New York City After Dark: Does Weather Matter Differently by Day and Night?"
+subtitle: "STA 9750 Final Project — Individual Technical Report"
+author: "Sanghyun (Sam) Seong"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    code-summary: "Show code"
+    code-tools: true
+    theme: cosmo
+    fig-width: 8.5
+    fig-height: 4.6
+    df-print: paged
+execute:
+  warning: false
+  message: false
+  cache: false
+editor: source
+---
+
+<!--
+  A REPRODUCIBLE RESEARCH DOCUMENT, in the mini-project style.
+  Every number, table and figure below is computed in this document, in order,
+  from raw downloads. Nothing is read from results/ or extensions/results/ and
+  nothing is written there, so the report cannot mix an old snapshot with a new
+  run. The only external code is sam-mvt-crime-track/R/00_functions.R (the
+  cache-first loaders and check_that()), sourced in @sec-acquire (Section 2).
+
+  ORIGIN OF EACH CHUNK (the development scripts stay in the repo as the record):
+    01_prepare.R           -> prep-parse, prep-windows, prep-benchmark
+    02_panel.R             -> panel-weather, panel-rules, panel-spanning
+    03_results.R           -> eda-* chunks
+    05_validation_update.R -> robust-boundary, robust-matched
+    06_weather_extension.R -> eda-precipitation, model-fit, model-contrasts
+    08A_timestamp_pattern_audit.R -> qc-heaping
+    09_inference_checks.R  -> qc-clock, qc-specc, robust-precision, model-contrasts
+    09b_followups.R        -> model-cluster, robust-dst, qc-placeholders
+  Scripts 04, 07, 08B, 08C are presentation/extension utilities and are not
+  needed by the report.
+
+  CLEAN-CLONE RUN: the loaders download four small files on first render
+  (NYPD MVT subset ~13k rows, four-offence benchmark ~100k rows, 8,760 weather
+  hours, 365 sun days) into sam-mvt-crime-track/data/ and read the cache after
+  that. No raw data needs to be committed.
+
+  DST POLICY: as-run numbers are reported; the clock-alignment correction is
+  quantified as a sensitivity (@sec-robust-precision, Section 7.2) and NOT applied.
+
+  SECTION NUMBERS (number-sections: true; the introduction is unnumbered):
+    1 Research Question · 2 Acquisition · 3 Cleaning · 4 Integration · 5 EDA
+    6 Statistical Analysis · 7 Robustness · 8 Limitations · 9 Conclusion · 10 Appendix
+  Cross-references in the prose use @sec-… ids so they renumber automatically.
+-->
+
+Our team examines how daily and hourly weather conditions were associated with reported crime across New York City in 2025, comparing four offenses—felony assault, grand larceny, robbery, and motor vehicle theft—by time of day and police precinct. Within that study, this report asks one question: Do the associations between weather and reported motor vehicle theft differ between daytime and nighttime?
+
+Motor vehicle theft (MVT) is a useful case because it is often discovered well after it occurs. Of the 13,366 MVT complaints in the 2025 NYPD dataset, 96.1% record a window of possible occurrence rather than a single timestamp; the median window spans 6.17 hours, and 50.1% of valid windows include both daylight and darkness. Treating the start of each window as the time of theft could therefore misclassify an incident as daytime or nighttime and link it to weather that was not present when it occurred. The analysis combines the complaint records with 8,760 hourly Open-Meteo weather observations and local sunrise and sunset times, and tests whether the results hold under different rules for assigning incidents to daytime or nighttime.
+
+# Research Question and Background {#sec-question}
+
+Prior research links weather to crime but relies on precise incident timestamps or daily crime totals. Using county-level data from across the United States, Ranson (2014) found that higher temperatures were associated with more violent and property crime, interpreted through changes in routine activities and behavioral responses to heat; for New York City, Wesselbaum (2022) found that short-term changes in weather were associated with changes in violent crime rates. Both leave open a measurement question: How should researchers assign weather exposure when the hour of the offense is unknown?
+
+That question is especially important for motor vehicle theft, whose police records often give a window rather than an exact hour. If the window includes both daylight and darkness, or both dry and rainy hours, assigning the theft to its first hour may misclassify both its time of day and its exposure to rain. This report compares three specifications—the recorded start time (Specification A), distributing each incident evenly across its valid occurrence window when that window is no longer than 48 hours (Specification B), and analyzing records without a usable window separately (Specification C)—and checks whether recorded times cluster at particular clock marks (timestamp heaping), so that the observed day–night differences can be assessed for robustness to how incident times are recorded and assigned.
+
+```{r}
+#| label: setup
+#| include: false
+# ---- packages: install anything missing, then load ---------------------------
+needed <- c("tidyverse", "httr2", "here", "gt", "scales", "sandwich")
+missing <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
+if (length(missing)) install.packages(missing, repos = "https://cloud.r-project.org")
+library(tidyverse)
+library(gt)
+library(scales)
+
+# ---- constants --------------------------------------------------------------
+TRACK_DIR        <- "sam-mvt-crime-track"   # used by 00_functions.R for data/ cache
+MVT              <- "GRAND LARCENY OF MOTOR VEHICLE"
+YEAR             <- 2025
+WINDOW_CAP_HOURS <- 48          # rule B: windows longer than this are not spread
+STEP_MIN         <- 10          # grid for the day/night spanning test
+TEMP_BREAKS      <- c(-Inf, 32, 50, 68, 86, Inf)
+TEMP_LABELS      <- c("<32", "32-50", "50-68", "68-86", "86+")
+SNAPSHOT_DATE    <- "2026-11-28"   # development snapshot used for the appendix reconciliation
+
+# ---- house style ------------------------------------------------------------
+theme_set(theme_minimal(base_size = 12) +
+            theme(plot.title.position = "plot",
+                  plot.caption = element_text(hjust = 0, colour = "grey40"),
+                  panel.grid.minor = element_blank(),
+                  legend.position = "top"))
+BLUE <- "#2F6FD1"; TEAL <- "#1A9A8A"; ORANGE <- "#D2663F"; GREY <- "#B8C0C8"; SAND <- "#E8C56B"
+PERIOD_COLS <- c(Daytime = BLUE, Nighttime = TEAL)
+RULE_COLS   <- c("A — start time" = BLUE, "B — window spread" = TEAL, "C — no usable window" = ORANGE)
+SRC <- "Sources: NYPD Complaint Data Historic (NYC Open Data qgea-i56i); Open-Meteo historical archive. 2025."
+
+fmt_table <- function(df, title = NULL, subtitle = NULL, note = NULL, digits = 2) {
+  g <- gt(df) |>
+    tab_options(table.font.size = px(13), data_row.padding = px(4), heading.align = "left")
+  if (!is.null(title)) g <- tab_header(g, title = title, subtitle = subtitle)
+  if (!is.null(note))  g <- tab_source_note(g, note)
+  num <- names(df)[vapply(df, is.numeric, logical(1))]
+  if (length(num)) g <- fmt_number(g, columns = all_of(num), decimals = digits, use_seps = TRUE)
+  g
+}
+
+# ---- quality-control log: every check is recorded and shown as a table ------
+CHECKS <- tibble(section = character(), check = character(), passed = logical(), detail = character())
+log_check <- function(section, check, condition, detail = "") {
+  CHECKS <<- add_row(CHECKS, section = section, check = check, passed = isTRUE(condition), detail = detail)
+  invisible(isTRUE(condition))
+}
+```
+
+# Data Acquisition {#sec-acquire}
+
+The analysis draws on three public data sources for New York City in 2025: NYPD Complaint Data Historic (qgea-i56i) from NYC Open Data, hourly temperature and precipitation observations from the Open-Meteo Historical Weather API, and daily sunrise and sunset times from Open-Meteo. The resulting dataset brings together 13,366 reported motor vehicle theft (MVT) complaints and a panel of 8,760 hourly weather observations. Local sunrise and sunset times provide the basis for distinguishing daylight from darkness.
+
+NYPD complaint records are retrieved in R using httr2 and the NYC Open Data Socrata CSV endpoint. The query uses SoQL parameters to filter records to 2025 ($where), set a fixed sort order ($order), and retrieve the results in batches ($limit and $offset). A deterministic sort order matters because, without it, successive requests may return records in a different order, causing some records to be skipped or duplicated at page boundaries. Weather and solar data are retrieved for a single New York City reference coordinate using the America/New_York time zone. Temperature is requested in degrees Fahrenheit and precipitation in millimeters, while observation times and daily sunrise and sunset times are returned as local clock times.
+
+A single R script (R/00_functions.R) handles data ingestion for this analysis. Instead of querying the external APIs on every run, the script saves each dataset—the MVT complaints, the multi-offense benchmark table, the hourly weather panel, and the solar table—as a CSV file in the data/ directory and checks for an existing copy before making a new request. This approach makes the analysis easier to reproduce, reduces the risk of hitting API rate limits, and ensures that every table in this report comes from a single data pull rather than from separate downloads made at different times.
+
+```{r}
+#| label: acquire
+#| file: sam-mvt-crime-track/R/00_functions.R
+#| eval: false
+#| code-summary: "Show the shared loader functions (R/00_functions.R)"
+```
+
+```{r}
+#| label: acquire-run
+# The loaders above are sourced here; each is cache-first, so a clean clone
+# downloads once and every later render reads data/.
+source(here::here(TRACK_DIR, "R", "00_functions.R"))
+
+mvt_raw         <- get_nypd_offense(MVT, year = YEAR)
+offense_raw     <- get_nypd_offenses(c(MVT, "GRAND LARCENY", "ROBBERY", "FELONY ASSAULT"), year = YEAR)
+weather_hourly  <- get_weather_hourly(year = YEAR)
+sun             <- get_sun_times(year = YEAR)
+
+log_check("Acquisition", "MVT complaints downloaded", nrow(mvt_raw) > 10000, comma(nrow(mvt_raw)))
+log_check("Acquisition", "8,760 weather hours", nrow(weather_hourly) == 8760, comma(nrow(weather_hourly)))
+log_check("Acquisition", "365 sun days", nrow(sun) == 365)
+log_check("Acquisition", "no missing temperature", !anyNA(weather_hourly$temp_f))
+log_check("Acquisition", "no missing precipitation", !anyNA(weather_hourly$precip_mm))
+log_check("Acquisition", "no duplicate weather hours", !anyDuplicated(weather_hourly$hour_local))
+
+tibble(
+  Source = c("NYPD Complaint Data Historic — motor vehicle theft", "NYPD Complaint Data Historic — four-offence benchmark",
+             "Open-Meteo archive — hourly weather", "Open-Meteo archive — daily sunrise / sunset"),
+  Access = c("Socrata API, paged with $order/$limit/$offset", "Socrata API, one filtered request",
+             "REST API, JSON", "REST API, JSON"),
+  Rows   = c(nrow(mvt_raw), nrow(offense_raw), nrow(weather_hourly), nrow(sun)),
+  Grain  = c("one complaint", "one complaint", "one hour of 2025", "one day of 2025")
+) |>
+  fmt_table("Data acquired for this report", "Cached under sam-mvt-crime-track/data/ after the first download", digits = 0)
+```
+
+# Data Cleaning, Preparation and Quality Control {#sec-clean}
+
+The NYPD complaint dataset records the possible time of an offense across four fields: a start date and time (cmplnt_fr_dt, cmplnt_fr_tm) and an end date and time (cmplnt_to_dt, cmplnt_to_tm). For motor vehicle theft (MVT), these fields typically define a window rather than pinpoint the moment of theft: an owner may know when they parked the vehicle and when they discovered it missing, but not when it was taken.
+
+All 13,366 MVT complaints from 2025 had a start timestamp that could be parsed, and none had an end timestamp earlier than its start. Most complaints (12,847, or 96.1%) had a valid occurrence window of positive duration. The remaining 519 (3.9%) form Specification C: 191 with identical start and end timestamps, 325 with an end time but no end date, and three with end values that could not be parsed. Specification C therefore represents complaints without a usable window, not thefts known to have occurred at an exact time.
+
+Window lengths were strongly right-skewed, with a median of 6.17 hours and 7.46% exceeding 48 hours; the 958 windows above that cap are excluded from the uniform allocation in Specification B so that a single complaint does not contribute small weights across several days of weather. The team’s four-offense benchmark puts these durations in context: the median window was one hour for grand larceny and 10 minutes for both felony assault and robbery, consistent with the distinction between offenses discovered after the fact and those victims experience as they occur.
+
+
+## Occurrence windows
+
+```{r}
+#| label: prep-parse
+# From 01_prepare.R. Naive local wall-clock throughout: no timezone is attached,
+# so ymd() + hms() cannot return NA at a DST transition.
+mvt <- mvt_raw |>
+  mutate(
+    fr_date = as_date(str_sub(cmplnt_fr_dt, 1, 10)),
+    to_date = as_date(str_sub(cmplnt_to_dt, 1, 10)),
+    fr_time = cmplnt_fr_tm,
+    to_time = cmplnt_to_tm,
+    start   = ymd(fr_date) + hms(fr_time),
+    # Every 2025 MVT complaint carries an end TIME; 325 have no end DATE, so a
+    # window length exists only when both are present.
+    complete_window = !is.na(to_date) & !is.na(to_time),
+    end   = if_else(complete_window, ymd(to_date) + hms(to_time), as_datetime(NA)),
+    window_hours = as.numeric(difftime(end, start, units = "hours")),
+    # A zero-length window is an exact time recorded twice, not a window.
+    has_window  = complete_window & !is.na(window_hours) & window_hours > 0,
+    hour_local  = floor_date(start, "hour"),
+    hour_of_day = hour(start),
+    month_num   = month(start)
+  )
+
+log_check("Parsing", "no unparseable start times", sum(is.na(mvt$start)) == 0)
+log_check("Parsing", "no missing occurrence dates", sum(is.na(mvt$fr_date)) == 0)
+log_check("Parsing", "all rows inside the study year", all(year(mvt$fr_date) == YEAR, na.rm = TRUE))
+log_check("Parsing", "no end-before-start records", sum(mvt$window_hours < 0, na.rm = TRUE) == 0)
+```
+
+```{r}
+#| label: prep-windows
+window_diagnostic <- mvt |> summarize(
+  n                 = n(),
+  n_complete_window = sum(complete_window),
+  n_has_window      = sum(has_window),
+  to_time_only      = sum(!is.na(to_time) & is.na(to_date)),
+  zero_length       = sum(window_hours == 0, na.rm = TRUE),
+  window_unparsed   = sum(complete_window & is.na(window_hours))
+)
+
+window_length <- mvt |> filter(has_window) |> summarize(
+  n = n(), median_hrs = median(window_hours),
+  p75 = quantile(window_hours, .75), p90 = quantile(window_hours, .90), p99 = quantile(window_hours, .99),
+  max_hrs = max(window_hours),
+  over_12h = mean(window_hours > 12), over_24h = mean(window_hours > 24),
+  over_48h = mean(window_hours > 48), over_7d = mean(window_hours > 168)
+)
+
+# The 519 complaints with no usable window: what they are (from 09 §2).
+spec_c_pieces <- tibble(
+  Component = c("Zero-length window (exact time recorded twice)",
+                "End time present, end date missing", "Window failed to parse"),
+  Count = c(window_diagnostic$zero_length, window_diagnostic$to_time_only, window_diagnostic$window_unparsed)
+)
+log_check("Windows", "no-window pieces add up to the no-window total",
+          sum(spec_c_pieces$Count) == window_diagnostic$n - window_diagnostic$n_has_window)
+
+with(window_diagnostic, tibble(
+  Measure = c("Complaints", "Complete window (end date and time present)", "Valid positive-length window",
+              "End time present, end date missing", "Zero-length window", "Window failed to parse"),
+  Count = c(n, n_complete_window, n_has_window, to_time_only, zero_length, window_unparsed),
+  Share = percent(Count / n, accuracy = 0.1)
+)) |>
+  fmt_table("Occurrence-window diagnostic", "One row per complaint; the last three rows are the 'no usable window' records", digits = 0)
+
+window_length |>
+  transmute(`Median (h)` = median_hrs, `75th pct` = p75, `90th pct` = p90, `99th pct` = p99, `Maximum (h)` = max_hrs,
+            `> 12 h` = percent(over_12h, 0.1), `> 24 h` = percent(over_24h, 0.1),
+            `> 48 h` = percent(over_48h, 0.1), `> 7 days` = percent(over_7d, 0.1)) |>
+  fmt_table(paste0("Length of the occurrence window (n = ", comma(window_length$n), " valid windows)"), digits = 1)
+```
+
+```{r}
+#| label: fig-window-length
+#| fig-cap: "Distribution of valid MVT occurrence-window lengths up to 72 hours, showing that many intervals extend past 12 hours and beyond 2025's longest daylight span of 15.1 hours, meaning they necessarily contain nighttime hours."
+#| fig-height: 3.6
+mvt |>
+  filter(has_window, window_hours <= 72) |>
+  ggplot(aes(window_hours)) +
+  geom_histogram(binwidth = 1, fill = BLUE) +
+  geom_vline(xintercept = 12,   linetype = "dashed", colour = ORANGE) +
+  geom_vline(xintercept = 15.1, linetype = "dotted", colour = ORANGE) +
+  annotate("text", x = 16.5, y = Inf, vjust = 1.6, hjust = 0, colour = ORANGE, size = 3,
+           label = "15.1 h = longest day of 2025") +
+  scale_x_continuous(breaks = seq(0, 72, 12)) + scale_y_continuous(labels = comma) +
+  labs(title = "Most vehicle theft occurrence windows span several hours, with a median of 6.17 hours", x = "Occurrence-window length (hours)", y = "Complaints",
+       caption = paste0(SRC, " ", percent(mean(mvt$window_hours[mvt$has_window] > 72), 0.1), " of windows exceed 72 h and are not shown."))
+```
+
+## Cross-check against other offences
+
+```{r}
+#| label: prep-benchmark
+# From 01_prepare.R: window PRESENCE is near-universal across offences; window
+# LENGTH separates contact crimes (a victim knows when) from discovery crimes.
+window_by_offense <- offense_raw |>
+  mutate(start = ymd(as_date(str_sub(cmplnt_fr_dt, 1, 10))) + hms(cmplnt_fr_tm),
+         end   = ymd(as_date(str_sub(cmplnt_to_dt, 1, 10))) + hms(cmplnt_to_tm),
+         window_hours = as.numeric(difftime(end, start, units = "hours")),
+         has_window   = !is.na(window_hours) & window_hours > 0) |>
+  summarize(n = n(), pct_with_window = mean(has_window),
+            median_hrs = median(window_hours[has_window], na.rm = TRUE),
+            pct_over_12h = mean(window_hours[has_window] > 12, na.rm = TRUE),
+            .by = ofns_desc) |>
+  arrange(desc(pct_over_12h))
+
+log_check("Benchmark", "MVT present in the four-offence pull", MVT %in% window_by_offense$ofns_desc)
+
+window_by_offense |>
+  transmute(Offence = str_to_title(ofns_desc) |> str_replace("Of Motor", "of Motor"), Complaints = n,
+            `With window` = percent(pct_with_window, 0.1), `Median window (h)` = median_hrs,
+            `Window > 12 h` = percent(pct_over_12h, 0.1)) |>
+  fmt_table("Occurrence windows across four offence types", "Contact crimes carry ten-minute windows; discovery crimes carry hours", digits = 2)
+```
+
+## Recording quality: timestamp heaping and clock consistency
+
+```{r}
+#| label: qc-heaping
+# From 08A and 03: are recorded minutes rounded? (regex vs arithmetic cross-check)
+stamps <- mvt |>
+  filter(!is.na(start)) |>
+  mutate(clock = format(start, "%H:%M"),
+         five  = str_detect(clock, ":[0-5][05]$"),
+         sharp = str_detect(clock, ":(00|30)$"))
+log_check("Recording", "regex five-minute flag equals integer-minute arithmetic",
+          identical(stamps$five, as.integer(substr(stamps$clock, 4, 5)) %% 5L == 0L))
+
+heaping <- stamps |> summarize(n = n(), pct_five = mean(five), pct_sharp = mean(sharp),
+                               at_00 = sum(clock == "00:00"), at_12 = sum(clock == "12:00"))
+```
+
+Of the `r comma(heaping$n)` recorded start times, `r percent(heaping$pct_five, 0.1)` fall on a multiple of five minutes and `r percent(heaping$pct_sharp, 0.1)` on the hour or half-hour (uniform-minute benchmarks: 20% and 3.3%). Exactly 00:00 carries `r heaping$at_00` complaints and 12:00 carries `r heaping$at_12`, against an average of `r round(sum(stamps$clock |> str_ends(":00")) / 24)` for an on-the-hour stamp, so there is no midnight or noon "time unknown" placeholder.
+
+```{r}
+#| label: qc-clock
+# Clock consistency (09 §1, 09b B2). The weather and sun series were requested
+# in America/New_York, but Open-Meteo labels a year-long response with ONE UTC
+# offset (that of 1 January), so they come back in fixed EST. NYC's earliest
+# wall-clock sunrise is 5:24 EDT; a minimum below 5:00 identifies fixed EST.
+daylen <- as.numeric(difftime(sun$sunset, sun$sunrise, units = "hours"))
+sun_clock <- sun |> summarize(sunrise_min = min(hour(sunrise) + minute(sunrise) / 60),
+                              sunrise_max = max(hour(sunrise) + minute(sunrise) / 60),
+                              sunset_min  = min(hour(sunset) + minute(sunset) / 60),
+                              sunset_max  = max(hour(sunset) + minute(sunset) / 60))
+rows_per_day <- weather_hourly |> count(d = as_date(hour_local)) |> filter(n != 24) |> nrow()
+
+log_check("Clock", "day length between 9.2 and 15.2 h (NYC latitude)", min(daylen) > 9.0 && max(daylen) < 15.3,
+          sprintf("min %.2f, max %.2f", min(daylen), max(daylen)))
+log_check("Clock", "weather series is a fixed-offset series (24 rows every day)", rows_per_day == 0)
+log_check("Clock", "sun table is fixed EST (earliest sunrise before 5:00)", sun_clock$sunrise_min < 5,
+          sprintf("earliest sunrise %.2f, latest sunset %.2f", sun_clock$sunrise_min, sun_clock$sunset_max))
+```
+
+The clock-consistency check indicates that all three series share the same 24-hour cycle: every panel hour from 10:00 through 14:00 is labeled Daytime on all 365 days, and every hour from 22:00 through 03:00 is labeled Nighttime. However, it also reveals a one-hour summer offset between the police records and the meteorological tables. NYPD complaint timestamps are naive local wall-clock times, which reflect Eastern Daylight Time (EDT, UTC−4) from March 9 through November 2, 2025, whereas the full-year Open-Meteo request for America/New_York uses the fixed offset of January 1 and returns both the hourly weather panel—24 rows per day, with no 23- or 25-hour transition days—and the daily solar table in Eastern Standard Time (EST, UTC−5). This is reflected in an earliest sunrise of 04:24 EST rather than 05:24 EDT. To stay reproducible from the raw ingested files, the as-run pipeline retains both series as acquired; @sec-robust-precision quantifies the sensitivity of this choice, under which the Specification A night-to-day rate ratio decreases from 1.73 to 1.61.
+
+# Data Integration: the Hourly Panel and Three Allocation Rules {#sec-integrate}
+
+To evaluate hourly crime rates without denominator bias, the analytical panel is constructed weather-first and includes all 8,760 hours of 2025, ensuring that hours with no complaints remain part of the exposure base. Each hour is classified as daytime or nighttime based on its floored start time relative to that date’s floored sunrise and sunset. An hour is labeled Daytime if it begins at or after sunrise and strictly before sunset; otherwise, it is labeled Nighttime. This classification yields 4,448 daytime hours and 4,312 nighttime hours.
+
+Because the occurrence windows for motor vehicle theft (MVT) complaints are uncertain, complaints are mapped to the hourly grid under three specifications:
+
+- Specification A (Start Time): Assigns all 13,366 complaints to their recorded start hour ($n_{\text{start}}$).
+- Specification B (Window Spread): Combines the 519 records without usable windows with the 11,889 valid windows capped at 48 hours, excluding 958 multi-day outliers. Each complaint with a valid window is distributed equally across the $k$ hours it spans, using weights of $1/k$. A mass-conservation check confirms that the distributed weights sum to the exact input count: 11,889.000 before and after distribution, with 12,408 records in total.
+- Specification C (No Usable Window): Analyzes the 519 complaints that lack a usable occurrence window.
+
+
+```{r}
+#| label: panel-rules
+# From 02_panel.R. Rule C: the 519 complaints with no usable window.
+mvt_exact <- mvt |> filter(!has_window, !is.na(hour_local)) |> summarize(n_exact = n(), .by = hour_local)
+# Rule A: every complaint at its recorded start hour.
+mvt_start <- mvt |> filter(!is.na(hour_local)) |> summarize(n_start = n(), .by = hour_local)
+# Rule B: each windowed complaint (<= WINDOW_CAP_HOURS) spread 1/k over the k hours it covers.
+spread_in <- mvt |> filter(has_window, window_hours <= WINDOW_CAP_HOURS)
+spread_windows <- spread_in |>
+  mutate(row = row_number()) |>
+  reframe(hour_local = seq(floor_date(start, "hour"), floor_date(end, "hour"), by = "hour"), .by = row) |>
+  mutate(weight = 1 / n(), .by = row) |>          # .by = row ONLY: grouping by hour too would make every weight 1
+  summarize(n_spread = sum(weight), .by = hour_local)
+
+log_check("Panel", "rule B spread conserves mass",
+          isTRUE(all.equal(sum(spread_windows$n_spread), nrow(spread_in))),
+          sprintf("%s in, %.3f out", comma(nrow(spread_in)), sum(spread_windows$n_spread)))
+n_capped <- sum(mvt$has_window) - nrow(spread_in)
+
+# Weather drives the rows: every hour of the year survives, with zeros.
+panel <- weather_hourly |>
+  left_join(mvt_exact,      join_by(hour_local)) |>
+  left_join(mvt_start,      join_by(hour_local)) |>
+  left_join(spread_windows, join_by(hour_local)) |>
+  mutate(n_exact = coalesce(n_exact, 0L), n_start = coalesce(n_start, 0L), n_spread = coalesce(n_spread, 0),
+         n_B = n_exact + n_spread,
+         date = as_date(hour_local)) |>
+  left_join(sun, join_by(date)) |>
+  mutate(is_daylight = hour_local >= floor_date(sunrise, "hour") & hour_local < floor_date(sunset, "hour"),
+         day_night   = if_else(is_daylight, "Daytime", "Nighttime"),
+         precip_any  = precip_mm > 0,
+         temp_band   = cut(temp_f, breaks = TEMP_BREAKS, labels = TEMP_LABELS),
+         month_num   = month(hour_local))
+
+log_check("Panel", "panel rows equal weather rows", nrow(panel) == nrow(weather_hourly))
+log_check("Panel", "every complaint hour found a weather hour",
+          nrow(anti_join(mvt_start, weather_hourly, join_by(hour_local))) == 0)
+log_check("Panel", "rule A total reconciles to the complaints", sum(panel$n_start) == sum(!is.na(mvt$hour_local)))
+log_check("Panel", "rule C total reconciles to the complaints", sum(panel$n_exact) == sum(!mvt$has_window & !is.na(mvt$hour_local)))
+log_check("Panel", "no missing day/night label", !anyNA(panel$is_daylight))
+log_check("Panel", "daylight share near 0.50", abs(mean(panel$is_daylight) - 0.5) < 0.03, sprintf("%.3f", mean(panel$is_daylight)))
+
+NIGHT_H <- sum(panel$day_night == "Nighttime"); DAY_H <- sum(panel$day_night == "Daytime")
+```
+
+```{r}
+#| label: panel-spanning
+# From 02_panel.R (summary corrected as in 05): does a window provably contain
+# both daylight and darkness? Tested on a 10-minute grid against the complaint's
+# own date's sunrise and sunset, via a prefix sum over the grid.
+t0 <- ymd_hm(paste0(YEAR, "-01-01 00:00"))
+grid <- tibble(t = seq(t0, ymd_hm(paste0(YEAR, "-12-31 23:50")), by = paste(STEP_MIN, "min"))) |>
+  mutate(date = as_date(t)) |>
+  left_join(sun, join_by(date)) |>
+  mutate(is_day = t >= sunrise & t < sunset)
+cs0 <- c(0, cumsum(grid$is_day))
+slot_of <- function(x) as.integer(as.numeric(difftime(x, t0, units = "mins")) / STEP_MIN) + 1L
+
+spans <- mvt |>
+  filter(has_window, start >= t0, end <= max(grid$t)) |>
+  mutate(i = slot_of(start), j = slot_of(end), n_slots = j - i + 1L,
+         n_day = cs0[j + 1L] - cs0[i],
+         all_day = n_day == n_slots, all_night = n_day == 0, spans_both = !(all_day | all_night))
+
+# Output names deliberately differ from the input columns: inside summarize(),
+# `spans_both = sum(spans_both)` would be visible to the next expression, so a
+# later mean(spans_both) would read the count (the 02_panel.R defect fixed in 05).
+spanning <- spans |>
+  summarize(evaluated = n(), n_both = sum(spans_both), n_day = sum(all_day), n_night = sum(all_night)) |>
+  mutate(pct_spans = n_both / evaluated, pct_of_all_mvt = n_both / nrow(mvt))
+log_check("Spanning", "pieces add to the evaluated windows", spanning$n_both + spanning$n_day + spanning$n_night == spanning$evaluated)
+log_check("Spanning", "spanning share is a proportion, not a count", spanning$pct_spans > 0 && spanning$pct_spans < 1)
+log_check("Spanning", "windows longer than the longest day all span both",
+          spans |> filter(window_hours > 15.1) |> pull(spans_both) |> all())
+
+with(spanning, tibble(
+  Class = c("Spans both daylight and darkness", "Entirely daylight", "Entirely darkness"),
+  Windows = c(n_both, n_day, n_night),
+  `Share of valid windows` = percent(Windows / evaluated, 0.1),
+  `Share of all complaints` = percent(Windows / nrow(mvt), 0.1)
+)) |> fmt_table("Day/night ambiguity of the occurrence windows", digits = 0)
+```
+
+`r percent(spanning$pct_spans, 0.1)` of valid windows — `r percent(spanning$pct_of_all_mvt, 0.1)` of all complaints — cannot be placed on one side of sunrise or sunset; `r comma(n_capped)` windows longer than `r WINDOW_CAP_HOURS` hours are excluded from rule B.
+
+```{r}
+#| label: qc-log
+CHECKS |>
+  mutate(Result = if_else(passed, "PASS", "FAIL")) |>
+  select(Section = section, Check = check, Result, Detail = detail) |>
+  gt(groupname_col = "Section") |>
+  tab_header(title = "Quality-control log", subtitle = "Every check that ran while building this report") |>
+  tab_style(style = cell_text(color = "#1A9A8A", weight = "bold"), locations = cells_body(columns = Result, rows = Result == "PASS")) |>
+  tab_style(style = cell_text(color = "#C8553D", weight = "bold"), locations = cells_body(columns = Result, rows = Result == "FAIL")) |>
+  tab_options(table.font.size = px(12), data_row.padding = px(3), heading.align = "left")
+```
+
+# Exploratory Data Analysis {#sec-eda}
+
+Across the 24-hour cycle, recorded MVT starts reach an early-morning trough at approximately 06:00, with 237 complaints, then rise through the afternoon to an evening peak between 18:00 and 23:00. The highest hourly count occurs at 20:00, with 893 complaints, placing the peak in the nighttime period. After normalizing for exposure hours, nighttime complaint rates exceed daytime rates under all three specifications: 1.94 versus 1.12 complaints per hour under Specification A (ratio = 1.73); 1.76 versus 1.09 under Specification B (ratio = 1.61); and 0.0747 versus 0.0443 under Specification C (ratio = 1.69). Nighttime rates are also higher in each of the 12 months, with monthly ratios ranging from 1.58 to 2.12 under Specification A and from 1.53 to 1.98 under Specification B.
+
+Stratification by temperature shows higher complaint rates in warmer bands during both daytime and nighttime hours. Under Specification A, daytime rates increase from 0.80 to 1.59 complaints per hour across the temperature bands, while nighttime rates rise from 1.34 to 2.95. Nighttime rates exceed daytime rates in every band. By contrast, the raw rain-to-dry rate ratios are modest and vary across specifications. At night, the ratios are slightly below 1 under both Specification A (0.968) and Specification B (0.948). During daytime, the ratio is slightly above 1 under Specification A (1.02) but below 1 under Specification B (0.914). This difference is consistent with the effect of spreading multi-hour complaint windows, which can distribute weight from a rainy start hour across adjacent dry hours.
+
+```{r}
+#| label: fig-hour-of-day
+#| fig-cap: "Hourly counts of 2025 MVT complaints under Specification A across the 24-hour clock, illustrating how complaint volume climbs through the afternoon to reach its highest levels during nighttime and twilight hours."
+hours_tbl <- panel |>
+  mutate(clock_hour = hour(hour_local)) |>
+  summarize(complaints_A = sum(n_start), day_share = mean(is_daylight), .by = clock_hour) |>
+  mutate(band = case_when(day_share == 1 ~ "Always daytime", day_share == 0 ~ "Always nighttime", TRUE ~ "Mixed daylight"))
+log_check("EDA", "noon hours are always Daytime and midnight hours always Nighttime",
+          all(hours_tbl$day_share[hours_tbl$clock_hour %in% 10:14] == 1) && all(hours_tbl$day_share[hours_tbl$clock_hour %in% c(22, 23, 0:3)] == 0))
+
+ggplot(hours_tbl, aes(clock_hour, complaints_A, fill = band)) +
+  geom_col(width = 0.75) +
+  scale_fill_manual(values = c(`Always daytime` = SAND, `Mixed daylight` = GREY, `Always nighttime` = BLUE), name = NULL) +
+  scale_x_continuous(breaks = seq(0, 23, 3), labels = \(h) sprintf("%02d:00", h)) +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Recorded motor vehicle theft starts trough around 06:00 and peak during evening hours", x = "Hour of recorded start time (panel clock)", y = "Complaints (rule A)", caption = SRC)
+```
+
+```{r}
+#| label: eda-rules
+# From 03_results.R: night vs day under the three rules. Rates are per observed hour.
+rate_by_period <- function(df, col, label) {
+  df |> summarize(complaints = sum(.data[[col]]), hours = n(), rate = complaints / hours, .by = day_night) |>
+    pivot_wider(names_from = day_night, values_from = c(complaints, hours, rate)) |>
+    mutate(rule = label, night_day_ratio = rate_Nighttime / rate_Daytime, .before = 1)
+}
+spec_comparison <- bind_rows(rate_by_period(panel, "n_start", "A — start time"),
+                             rate_by_period(panel, "n_B",     "B — window spread"),
+                             rate_by_period(panel, "n_exact", "C — no usable window"))
+
+spec_comparison |>
+  transmute(Rule = rule, `Night complaints` = complaints_Nighttime, `Night hours` = hours_Nighttime, `Night / h` = rate_Nighttime,
+            `Day complaints` = complaints_Daytime, `Day hours` = hours_Daytime, `Day / h` = rate_Daytime, `Night ÷ Day` = night_day_ratio) |>
+  fmt_table("Hourly complaint rates under the three allocation rules", "Complaints per observed hour; the ratio compares rates, not counts", digits = 3)
+
+ratio_A <- spec_comparison$night_day_ratio[spec_comparison$rule == "A — start time"]
+ratio_B <- spec_comparison$night_day_ratio[spec_comparison$rule == "B — window spread"]
+ratio_C <- spec_comparison$night_day_ratio[spec_comparison$rule == "C — no usable window"]
+```
+
+Nighttime hours carry **`r sprintf("%.2f", ratio_A)`** times the daytime complaint rate under rule A, `r sprintf("%.2f", ratio_B)` under B and `r sprintf("%.2f", ratio_C)` under C.
+
+```{r}
+#| label: fig-monthly
+#| fig-cap: "Monthly night-to-day hourly complaint rate ratios under start-time (Rule A) and window-spread (Rule B) allocations, demonstrating that nighttime rates remain consistently between 1.53 and 2.12 times daytime rates year-round."
+monthly_ratio <- panel |>
+  summarize(rate_A = mean(n_start), rate_B = mean(n_B), .by = c(month_num, day_night)) |>
+  pivot_wider(names_from = day_night, values_from = c(rate_A, rate_B)) |>
+  mutate(`A — start time` = rate_A_Nighttime / rate_A_Daytime, `B — window spread` = rate_B_Nighttime / rate_B_Daytime) |>
+  select(month_num, `A — start time`, `B — window spread`) |>
+  pivot_longer(-month_num, names_to = "rule", values_to = "ratio")
+months_above_1 <- monthly_ratio |> summarize(n = sum(ratio > 1), .by = rule)
+
+ggplot(monthly_ratio, aes(month_num, ratio, colour = rule)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = ORANGE) +
+  geom_line(linewidth = 0.9) + geom_point(size = 2.4) +
+  scale_colour_manual(values = RULE_COLS, name = NULL) +
+  scale_x_continuous(breaks = 1:12, labels = month.abb) + expand_limits(y = c(0.9, 2.3)) +
+  labs(title = "The nighttime excess in vehicle theft persists across all twelve months of 2025", x = NULL, y = "Night ÷ day hourly rate ratio", caption = SRC)
+```
+
+```{r}
+#| label: fig-temperature
+#| fig-cap: "Hourly MVT complaint rates under Rule A stratified by temperature band and daylight period, showing that while warmer temperatures coincide with higher rates in both periods, the nighttime excess holds across all temperature conditions."
+temp_table <- panel |>
+  filter(!is.na(temp_band)) |>
+  summarize(hours = n(), thefts_A = sum(n_start), rate_A = mean(n_start), rate_B = mean(n_B), .by = c(day_night, temp_band)) |>
+  arrange(day_night, temp_band)
+
+ggplot(temp_table, aes(temp_band, rate_A, fill = day_night)) +
+  geom_col(position = position_dodge(0.8), width = 0.72) +
+  geom_text(aes(label = paste0(comma(thefts_A), " / ", comma(hours), " h")),
+            position = position_dodge(0.8), vjust = -0.4, size = 2.6, colour = "grey30") +
+  scale_fill_manual(values = PERIOD_COLS, name = NULL) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(title = "Complaint rates rise in warmer weather, with nighttime exceeding daytime in every temperature band", x = "Temperature band (°F)", y = "Complaints per hour (rule A)", caption = SRC)
+```
+
+```{r}
+#| label: eda-precipitation
+# From 06_weather_extension.R: exposure-preserving rain/dry rates for rules A and B.
+precip_rates <- panel |>
+  select(day_night, precip_any, n_start, n_B) |>
+  pivot_longer(c(n_start, n_B), names_to = "spec", values_to = "reports") |>
+  summarize(hours = n(), reports = sum(reports), rate = reports / hours, .by = c(spec, day_night, precip_any)) |>
+  mutate(rule = recode(spec, n_start = "A — start time", n_B = "B — window spread"))
+
+rain_dry <- precip_rates |>
+  select(rule, day_night, precip_any, rate) |>
+  pivot_wider(names_from = precip_any, values_from = rate, names_prefix = "rain_") |>
+  mutate(rain_dry_ratio = rain_TRUE / rain_FALSE) |>
+  arrange(rule, day_night)
+
+rain_dry |>
+  transmute(Rule = rule, Period = day_night, `Dry / h` = rain_FALSE, `Rain / h` = rain_TRUE, `Rain ÷ Dry` = rain_dry_ratio) |>
+  fmt_table("Raw rain ÷ dry hourly complaint rates",
+            sprintf("Rainy hours: %s daytime, %s nighttime of 8,760",
+                    comma(precip_rates$hours[precip_rates$spec == "n_start" & precip_rates$day_night == "Daytime" & precip_rates$precip_any]),
+                    comma(precip_rates$hours[precip_rates$spec == "n_start" & precip_rates$day_night == "Nighttime" & precip_rates$precip_any])), digits = 3)
+```
+
+# Statistical Analysis {#sec-model}
+
+To test whether precipitation is associated with motor vehicle theft (MVT) at different rates during the day and night, while accounting for seasonal variation, we estimate a log-linear quasi-Poisson generalized linear model using the 8,760-hour Specification A count series: $n_{\text{start}} \sim \text{period} \times \text{wet} + \text{month}$. We use Specification A as the outcome because it retains integer complaint counts by hour, whereas Specification B distributes fractional weights across the hours covered by each occurrence window. Month fixed effects account for seasonal confounding: summer months combine longer daylight hours, warmer temperatures, and higher overall theft volumes. We use a quasi-Poisson rather than a standard Poisson specification to accommodate modest overdispersion in hourly counts ($\hat{\phi} = 1.128$).
+
+The reported contrasts are exponentiated linear combinations of coefficients with delta-method standard errors: the overall night-to-day ratio from a companion model without weather terms ($n_{\text{start}} \sim \text{period} + \text{month}$); the night-to-day ratio at dry hours ($\text{periodNighttime}$) and at rainy hours ($\text{periodNighttime} + \text{periodNighttime:wetRain}$); the daytime ($\text{wetRain}$) and nighttime ($\text{wetRain} + \text{periodNighttime:wetRain}$) rain-to-dry ratios; and their ratio, the rain-by-night interaction ($\text{periodNighttime:wetRain}$).
+
+After adjusting for calendar month, the estimated night-to-day rate ratio is 1.85 (95% model-based CI: 1.78–1.92), higher than the unadjusted pooled ratio of 1.73. The difference is consistent with seasonal composition: winter months have longer nights and lower baseline theft rates, which pull the annual nighttime average downward relative to daytime hours, and conditioning on month removes that mix.
+
+The model does not indicate a statistically clear association between precipitation and MVT rates in either period. The month-adjusted rain-to-dry rate ratio is 0.982 during daytime (95% CI: 0.905–1.066) and 0.953 at night (95% CI: 0.888–1.022), and the rain-by-night interaction ratio is 0.970 (95% CI: 0.871–1.080), an interval that spans 1.00. Thus, the model does not provide clear evidence that the precipitation association differs between daytime and nighttime.
+
+Hourly observations within a calendar day may share unobserved influences, such as multi-hour storms, holiday weekends, or precinct-level reporting surges, which the standard quasi-Poisson intervals ignore. We therefore also report intervals from date-clustered sandwich standard errors (vcovCL clustered on calendar date). The point estimates are unchanged and the intervals shift only slightly—the interaction CI becomes 0.876–1.07—with no change in inference.
+
+Taken together, the results indicate a substantial and statistically robust nighttime excess in hourly MVT complaint rates, but no statistically detectable difference between daytime and nighttime precipitation associations.
+
+```{r}
+#| label: model-fit
+# From 06_weather_extension.R / 09: quasi-Poisson on rule A integer hourly counts.
+model_df <- panel |>
+  mutate(period = factor(day_night, levels = c("Daytime", "Nighttime")),
+         wet    = factor(if_else(precip_any, "Rain", "Dry"), levels = c("Dry", "Rain")),
+         month  = factor(month_num))
+weather_fit <- glm(n_start ~ period * wet + month, data = model_df, family = quasipoisson(link = "log"))
+dispersion  <- summary(weather_fit)$dispersion
+# Companion model without weather terms (06 §3): the headline month-adjusted night ÷ day ratio.
+night_fit   <- glm(n_start ~ period + month, data = model_df, family = quasipoisson(link = "log"))
+
+# Exponentiated linear combinations of coefficients with delta-method SEs.
+contrast_rr <- function(fit, label, terms, V = vcov(fit)) {
+  b <- coef(fit); w <- setNames(rep(0, length(b)), names(b)); w[terms] <- 1
+  est <- sum(w * b); se <- sqrt(as.numeric(t(w) %*% V %*% w))
+  tibble(comparison = label, rate_ratio = exp(est), lower_95 = exp(est - 1.96 * se), upper_95 = exp(est + 1.96 * se))
+}
+CONTRASTS <- list(
+  list("Night ÷ day at dry hours",                "periodNighttime"),
+  list("Night ÷ day at rain hours",               c("periodNighttime", "periodNighttime:wetRain")),
+  list("Daytime rain ÷ dry",                      "wetRain"),
+  list("Nighttime rain ÷ dry",                    c("wetRain", "periodNighttime:wetRain")),
+  list("Interaction: night rain effect ÷ day rain effect", "periodNighttime:wetRain")
+)
+run_contrasts <- function(V_weather, V_night, tag) bind_rows(
+  contrast_rr(night_fit, "Night ÷ day, month-adjusted (no weather terms)", "periodNighttime", V_night),
+  map(CONTRASTS, \(k) contrast_rr(weather_fit, k[[1]], k[[2]], V_weather)) |> list_rbind()
+) |> mutate(variance = tag, .before = 1)
+
+# From 09b: the same contrasts with a variance clustered by calendar date,
+# because adjacent hours are not independent.
+cl <- as_date(model_df$hour_local)
+ratios <- bind_rows(
+  run_contrasts(vcov(weather_fit), vcov(night_fit), "Model SE"),
+  run_contrasts(sandwich::vcovCL(weather_fit, cluster = cl), sandwich::vcovCL(night_fit, cluster = cl), "Clustered by date")
+) |> mutate(ci_includes_1 = lower_95 <= 1 & upper_95 >= 1)
+```
+
+```{r}
+#| label: model-table
+ratios |>
+  mutate(ci = sprintf("%.3f – %.3f", lower_95, upper_95)) |>
+  select(comparison, variance, rate_ratio, ci) |>
+  pivot_wider(names_from = variance, values_from = ci) |>
+  transmute(Contrast = comparison, `Rate ratio` = rate_ratio, `95% CI (model SE)` = `Model SE`, `95% CI (clustered by date)` = `Clustered by date`) |>
+  fmt_table("Month-adjusted quasi-Poisson rate ratios (rule A, hourly counts)",
+            sprintf("First row: glm(n_start ~ period + month); other rows: glm(n_start ~ period × wet + month); quasipoisson, dispersion = %.2f", dispersion), digits = 3)
+
+rr <- function(label, tag = "Model SE") ratios |> filter(comparison == label, variance == tag)
+RR_NIGHT <- rr("Night ÷ day, month-adjusted (no weather terms)"); RR_INT <- rr("Interaction: night rain effect ÷ day rain effect")
+```
+
+The month-adjusted night ÷ day ratio is **`r sprintf("%.2f", RR_NIGHT$rate_ratio)`** (95% CI `r sprintf("%.2f–%.2f", RR_NIGHT$lower_95, RR_NIGHT$upper_95)`); the rain × night interaction is `r sprintf("%.3f", RR_INT$rate_ratio)` (`r sprintf("%.3f–%.3f", RR_INT$lower_95, RR_INT$upper_95)`), an interval that includes 1.
+
+```{r}
+#| label: fig-forest
+#| fig-cap: "Month-adjusted quasi-Poisson rate ratios with 95% confidence intervals comparing model-based and date-clustered standard errors, confirming that night-versus-day contrasts exclude 1.0 while all rain-versus-dry and interaction intervals straddle 1.0."
+ratios |>
+  mutate(comparison = fct_rev(fct_inorder(comparison))) |>
+  ggplot(aes(rate_ratio, comparison, colour = variance)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = ORANGE) +
+  geom_pointrange(aes(xmin = lower_95, xmax = upper_95), position = position_dodge(width = 0.5), size = 0.45) +
+  scale_colour_manual(values = c(`Model SE` = BLUE, `Clustered by date` = TEAL), name = NULL) +
+  scale_x_log10(breaks = c(0.8, 0.9, 1, 1.2, 1.5, 2)) +
+  labs(title = "Nighttime rates are significantly higher than daytime, while precipitation shows no clear association in either period", x = "Adjusted rate ratio (log scale), 95% CI", y = NULL, caption = SRC)
+```
+
+# Robustness Checks {#sec-robust}
+
+To assess whether the observed nighttime excess could reflect data-construction choices or timestamp conventions, we conducted four targeted sensitivity checks:
+
+1. Daylight boundary convention: We reclassified hours using the midpoint of each hour ($\text{hour}_{\text{local}} + 30$ minutes) rather than the floored hour start. The night-to-day ratios remained similar across specifications: 1.68 versus 1.73 for Specification A, 1.71 versus 1.61 for Specification B, and 1.65 versus 1.69 for Specification C. This suggests that the results are not materially driven by the choice of hour-boundary convention.
+2. Sample-versus-rule confounding: We compared Specifications A and B using the same set of 12,408 eligible complaints, excluding the 958 occurrence windows longer than 48 hours from both analyses. The resulting ratios were 1.86 for Specification A and 1.61 for Specification B, indicating that the nighttime excess persists when the specifications are applied to a common sample, whether complaints are assigned to their start times or distributed across their occurrence windows.
+3. Recording precision: We stratified complaints by start-time granularity. The nighttime excess persisted among the 1,786 complaints with timestamps not recorded on a five-minute mark, with the ratio increasing to 2.16. This pattern suggests that coarse clock rounding alone does not account for the observed nighttime difference.
+4. Clock alignment (EDT versus EST): We shifted summer EDT complaint timestamps back by one hour to align them with Open-Meteo’s fixed EST solar table. This adjustment reduced the Specification A ratio from 1.73 to 1.61, but the nighttime excess remained substantial under the aligned convention.
+
+
+## Daylight boundary and identical-sample comparison {#sec-robust-boundary}
+
+```{r}
+#| label: robust-boundary
+# From 05_validation_update.R: hour-floor (as run) vs hour-midpoint labels.
+classified <- bind_rows(
+  panel |> transmute(method = "Hour-floor (as run)", day_night, n_start, n_B, n_exact),
+  panel |> transmute(method = "Hour midpoint",
+                     day_night = if_else(hour_local + minutes(30) >= sunrise & hour_local + minutes(30) < sunset, "Daytime", "Nighttime"),
+                     n_start, n_B, n_exact))
+boundary <- classified |>
+  pivot_longer(c(n_start, n_B, n_exact), names_to = "spec", values_to = "events") |>
+  summarize(hours = n(), events = sum(events), .by = c(method, spec, day_night)) |>
+  mutate(rate = events / hours) |>
+  select(method, spec, day_night, rate) |>
+  pivot_wider(names_from = day_night, values_from = rate) |>
+  mutate(rule = recode(spec, n_start = "A — start time", n_B = "B — window spread", n_exact = "C — no usable window"),
+         night_day_ratio = Nighttime / Daytime)
+hours_moved <- sum(classified$day_night[classified$method == "Hour-floor (as run)"] != classified$day_night[classified$method == "Hour midpoint"])
+
+# Identical-sample comparison: rule A recomputed on exactly the 12,408 complaints rule B uses.
+common_mvt <- mvt |> filter(!is.na(hour_local), !has_window | window_hours <= WINDOW_CAP_HOURS)
+common <- panel |>
+  select(hour_local, day_night, n_B) |>
+  left_join(common_mvt |> count(hour_local, name = "n_A_common"), join_by(hour_local)) |>
+  mutate(n_A_common = coalesce(n_A_common, 0L))
+log_check("Robustness", "identical sample reconciles three ways",
+          sum(common$n_A_common) == nrow(common_mvt) && isTRUE(all.equal(sum(common$n_B), nrow(common_mvt))))
+matched <- common |>
+  pivot_longer(c(n_A_common, n_B), names_to = "spec", values_to = "events") |>
+  summarize(rate = sum(events) / n(), .by = c(spec, day_night)) |>
+  pivot_wider(names_from = day_night, values_from = rate) |>
+  mutate(rule = recode(spec, n_A_common = "A — start time", n_B = "B — window spread"), night_day_ratio = Nighttime / Daytime)
+```
+
+```{r}
+#| label: fig-boundary
+#| fig-cap: "Night-to-day hourly complaint rate ratios across three timing allocation rules (A, B, and C) under both hour-floor and hour-midpoint daylight definitions, demonstrating that every combination remains well above parity (1.0)."
+#| fig-height: 4
+ggplot(boundary, aes(rule, night_day_ratio, fill = method)) +
+  geom_col(position = position_dodge(0.75), width = 0.65) +
+  geom_text(aes(label = sprintf("%.3f", night_day_ratio)), position = position_dodge(0.75), vjust = -0.4, size = 3) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = ORANGE) +
+  scale_fill_manual(values = c(`Hour-floor (as run)` = BLUE, `Hour midpoint` = TEAL), name = NULL) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "The nighttime excess holds steady between 1.61 and 1.74 across all timing and daylight rules", x = NULL, y = "Night ÷ day hourly rate ratio",
+       caption = paste0(SRC, " Relabelling moves ", comma(hours_moved), " of 8,760 hours."))
+```
+
+## Recording precision, clock alignment and placeholder times {#sec-robust-precision}
+
+```{r}
+#| label: robust-precision
+# From 09 §5: the night/day ratio by how precisely the start minute was recorded.
+precision <- stamps |>
+  left_join(panel |> select(hour_local, day_night), join_by(hour_local)) |>
+  mutate(precision = case_when(sharp ~ "on :00 or :30", five ~ "other 5-minute mark", TRUE ~ "not a 5-minute mark (most precise)")) |>
+  summarize(complaints = n(), night = sum(day_night == "Nighttime"), day = sum(day_night == "Daytime"), .by = precision) |>
+  mutate(night_day_ratio = (night / NIGHT_H) / (day / DAY_H), share = complaints / sum(complaints)) |>
+  arrange(desc(complaints))
+
+# From 09b: if complaint wall-clock times were placed on the weather/sun clock
+# (fixed EST), the DST hours would shift back by one hour. Sensitivity only;
+# the as-run numbers above are NOT changed by this chunk.
+dst_start <- ymd_hms(paste0(YEAR, "-03-09 02:00:00"), tz = tz(mvt$start))
+dst_end   <- ymd_hms(paste0(YEAR, "-11-02 02:00:00"), tz = tz(mvt$start))
+A_aligned <- mvt |>
+  filter(!is.na(start)) |>
+  mutate(start_est = if_else(start >= dst_start & start < dst_end, start - hours(1), start),
+         hour_est = floor_date(start_est, "hour")) |>
+  count(hour_est, name = "n") |>
+  right_join(panel |> select(hour_local, day_night), join_by(hour_est == hour_local)) |>
+  mutate(n = coalesce(n, 0L)) |>
+  summarize(rate = sum(n) / n(), complaints = sum(n), .by = day_night)
+log_check("Robustness", "clock shift loses no complaint", sum(A_aligned$complaints) == sum(!is.na(mvt$start)))
+ratio_A_aligned <- A_aligned$rate[A_aligned$day_night == "Nighttime"] / A_aligned$rate[A_aligned$day_night == "Daytime"]
+
+bind_rows(
+  boundary |> transmute(Check = paste0(method, " — rule ", str_sub(rule, 1, 1)), `Night ÷ Day` = night_day_ratio),
+  matched  |> transmute(Check = paste0("Identical ", comma(nrow(common_mvt)), " complaints — rule ", str_sub(rule, 1, 1)), `Night ÷ Day` = night_day_ratio),
+  precision |> transmute(Check = paste0("Rule A, starts ", precision, " (n = ", comma(complaints), ")"), `Night ÷ Day` = night_day_ratio),
+  tibble(Check = c("Rule A, as run (wall-clock complaints vs EST weather and sun)", "Rule A, complaints shifted to EST during DST"),
+         `Night ÷ Day` = c(ratio_A, ratio_A_aligned))
+) |>
+  fmt_table("The nighttime excess under every check applied", "All values are night ÷ day hourly complaint-rate ratios; 1 = no difference", digits = 3)
+```
+
+Aligning the complaint clock to the weather clock would move the rule A ratio from `r sprintf("%.3f", ratio_A)` to `r sprintf("%.3f", ratio_A_aligned)`; the direction and every check above are unchanged. The correction is **not** applied in this report.
+
+```{r}
+#| label: robust-dst-patch
+#| eval: false
+#| code-summary: "Show the alignment patch (not run)"
+DST_START <- ymd_hms("2025-03-09 02:00:00", tz = "UTC")
+DST_END   <- ymd_hms("2025-11-02 02:00:00", tz = "UTC")
+to_est <- function(x) if_else(!is.na(x) & x >= DST_START & x < DST_END, x - hours(1), x)
+mvt <- mvt |> mutate(start = to_est(start), end = to_est(end))
+```
+
+## Place: the day/night split by borough {#sec-robust-borough}
+
+```{r}
+#| label: robust-borough
+boro_of <- function(p) case_when(p <= 34 ~ "Manhattan", p <= 52 ~ "Bronx", p <= 94 ~ "Brooklyn", p <= 116 ~ "Queens", TRUE ~ "Staten Island")
+by_boro <- mvt |>
+  transmute(hour_local, precinct = suppressWarnings(as.integer(addr_pct_cd))) |>
+  left_join(panel |> select(hour_local, day_night), join_by(hour_local)) |>
+  filter(!is.na(precinct)) |>
+  mutate(borough = boro_of(precinct)) |>
+  summarize(precincts = n_distinct(precinct), complaints = n(), night = sum(day_night == "Nighttime"), day = sum(day_night == "Daytime"), .by = borough) |>
+  mutate(night_share = night / complaints, night_day_rate_ratio = (night / NIGHT_H) / (day / DAY_H)) |>
+  arrange(desc(complaints))
+
+by_boro |>
+  transmute(Borough = borough, Precincts = precincts, Complaints = complaints,
+            `Night share` = percent(night_share, 0.1), `Night ÷ Day` = night_day_rate_ratio) |>
+  fmt_table("Day/night split by borough (rule A)", "Borough from precinct-number ranges; counts of complaints, not rates per resident", digits = 2)
+```
+
+# Limitations {#sec-limits}
+
+Several methodological and data limitations should be considered when interpreting these findings:
+
+- Interval timing uncertainty: Although 96.1% of MVT complaints include an occurrence window, with a median duration of 6.17 hours, these records do not identify the exact time of theft. Neither assigning each complaint to its recorded start time (Specification A) nor distributing it uniformly across the window (Specification B) recovers the true minute of occurrence. Uniform spreading may also smooth sharp temporal peaks and distribute complaint weight from brief rain events across adjacent dry hours.
+- Clock-offset magnitude: NYPD summer timestamps are retained in EDT and are not shifted to align with Open-Meteo’s fixed EST solar schedule. This choice modestly increases the headline Specification A night-to-day rate ratio (1.73, compared with 1.61 after shifting to EST). The unshifted estimate should therefore be interpreted alongside the aligned estimate.
+- Single citywide weather series: Hourly temperature and precipitation are drawn from a single NYC reference coordinate. These data may not capture localized microclimates or neighborhood-level storm cells across the city’s 77 precincts.
+- Model controls and serial dependence: The primary regression adjusts for calendar month and binary precipitation but does not include day-of-week effects, nonlinear temperature terms, or multi-day autocorrelation. Date-clustered standard errors account for within-day correlation, but residual dependence across consecutive days may remain.
+- Complaint rates and exposure denominators: Normalizing complaint counts by clock hours yields citywide rates per hour, not rates per capita or per registered vehicle. In addition, the 1,786 incidents with non-rounded timestamps constitute a selected subset—potentially including incidents reported by witnesses or identified through GPS alerts—rather than a random sample.
+- Single-year scope: The analysis covers only calendar year 2025. This limits the number of heavy-rain hours available within each month and prevents assessment of whether the observed diurnal patterns persist across multiple years.
+
+
+# Conclusion and Contribution to the Overall Question {#sec-conclusion}
+
+Across New York City in 2025, motor vehicle theft (MVT) complaint rates were substantially higher at night than during the day. The nighttime rate was 1.61 to 1.74 times the daytime rate, a pattern that persisted across all months, timing specifications, and precision tiers. In contrast, month-adjusted quasi-Poisson models did not identify a statistically clear association between precipitation and MVT rates in either period, nor did they indicate a detectable difference in rain sensitivity between daytime and nighttime.
+
+Within our team’s broader investigation of weather and crime in New York City in 2025, the MVT results suggest that diurnal exposure is more strongly associated with complaint timing than short-term precipitation. This pattern contrasts with the analyses of violent contact crimes conducted by Maria (felony assault) and Yuqin (robbery), which found pronounced temperature-related increases in evening and precinct-level offense rates. It is more consistent with Ennea’s grand larceny analysis, which likewise found small and statistically uncertain differences between rainy and dry days.
+
+Explicitly modeling occurrence windows and testing sensitivity across start-time, window-spread, and clock-alignment specifications strengthens confidence in the robustness of the nighttime pattern. These analyses make it less likely that the observed difference is an artifact of delayed discovery, although they do not establish that behavioral timing is its cause.
+
+# Appendix: Reproducibility {#sec-appendix}
+
+## Reconciliation with the development snapshot
+
+```{r}
+#| label: appendix-reconcile
+# The development scripts (01–09b) were last run on SNAPSHOT_DATE and their
+# outputs are committed under sam-mvt-crime-track/results and
+# extensions/results. This report never reads them for its results; the table
+# below only CHECKS that the in-document computation reproduces that snapshot.
+snap_file <- function(...) here::here(TRACK_DIR, ...)
+snap <- function(path, expr) if (file.exists(path)) expr else NA_real_
+
+snapshot <- tibble(
+  Quantity = c("Rule A night ÷ day", "Rule B night ÷ day", "Windows spanning day and night",
+               "Daytime rain ÷ dry (model RR)", "Interaction RR", "Rule A, DST-aligned"),
+  `This render` = c(ratio_A, ratio_B, spanning$n_both, rr("Daytime rain ÷ dry")$rate_ratio, RR_INT$rate_ratio, ratio_A_aligned),
+  Snapshot = c(
+    snap(snap_file("extensions", "results", "05_daylight_sensitivity.csv"),
+         read_csv(snap_file("extensions", "results", "05_daylight_sensitivity.csv"), show_col_types = FALSE) |>
+           filter(method == "Existing hour-floor", spec == "n_start") |> pull(night_day_ratio)),
+    snap(snap_file("extensions", "results", "05_daylight_sensitivity.csv"),
+         read_csv(snap_file("extensions", "results", "05_daylight_sensitivity.csv"), show_col_types = FALSE) |>
+           filter(method == "Existing hour-floor", spec == "n_B") |> pull(night_day_ratio)),
+    snap(snap_file("extensions", "results", "05_spanning_corrected.csv"),
+         read_csv(snap_file("extensions", "results", "05_spanning_corrected.csv"), show_col_types = FALSE)$spans_both),
+    snap(snap_file("extensions", "results", "06_month_adjusted_precipitation.csv"),
+         read_csv(snap_file("extensions", "results", "06_month_adjusted_precipitation.csv"), show_col_types = FALSE) |>
+           filter(comparison == "Daytime rain/dry") |> pull(rate_ratio)),
+    snap(snap_file("extensions", "results", "06_month_adjusted_precipitation.csv"),
+         read_csv(snap_file("extensions", "results", "06_month_adjusted_precipitation.csv"), show_col_types = FALSE) |>
+           filter(str_starts(comparison, "Interaction")) |> pull(rate_ratio)),
+    snap(snap_file("extensions", "results", "09_1b_dst_shift_impact_specA.csv"),
+         read_csv(snap_file("extensions", "results", "09_1b_dst_shift_impact_specA.csv"), show_col_types = FALSE)$night_day_ratio[2])
+  )
+) |>
+  mutate(Match = case_when(is.na(Snapshot) ~ "snapshot file not present",
+                           abs(`This render` - Snapshot) < 1e-6 ~ "identical",
+                           TRUE ~ sprintf("differs by %.4f", `This render` - Snapshot)))
+fmt_table(snapshot, paste0("This render versus the ", SNAPSHOT_DATE, " development snapshot"),
+          "A difference means the source data changed since the snapshot; the report's own numbers are authoritative", digits = 4)
+```
+
+## Session information
+
+```{r}
+#| label: appendix-session
+#| code-summary: "Session information"
+pkg_ver <- function(p) if (requireNamespace(p, quietly = TRUE)) as.character(packageVersion(p)) else "not installed"
+sessioninfo_tbl <- tibble(
+  Item  = c("R", "tidyverse", "dplyr", "lubridate", "ggplot2", "gt", "sandwich", "Rendered"),
+  Value = c(R.version.string, pkg_ver("tidyverse"), pkg_ver("dplyr"), pkg_ver("lubridate"), pkg_ver("ggplot2"),
+            pkg_ver("gt"), pkg_ver("sandwich"), format(Sys.time(), "%Y-%m-%d %H:%M %Z"))
+)
+fmt_table(sessioninfo_tbl, "Software used for this render", digits = 0)
+```
+
+::: {.callout-note title="How to reproduce" collapse="true"}
+Clone the repository, open it as the project, and render `individual_report.qmd`. The first render downloads the four source files into `sam-mvt-crime-track/data/` (a few minutes); later renders read the cache. All analysis code is in this document; the shared loaders are in `sam-mvt-crime-track/R/00_functions.R`. The development scripts `01_prepare.R` … `09b_followups.R` in the same folder are the record of how the analysis was built and are not required to render the report.
+:::
+
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+Claude was used to initial QMD structure, code/framework assistance, debugging, and validations to check the report's completeness compared to the rubric.
+
+:::
+
+## References
+
+Ranson, M. (2014). Crime, weather, and climate change. Journal of Environmental Economics and Management, 67(3), 274–302. https://doi.org/10.1016/j.jeem.2013.11.008
+
+Wesselbaum, D. (2022). Violent crimes and homicide in New York City: The role of weather and pollution. Journal of Forensic and Legal Medicine, 91, 102430. https://doi.org/10.1016/j.jflm.2022.102430
+
+New York City Police Department. (2025). NYPD Complaint Data Historic (dataset qgea-i56i). NYC Open Data. https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Historic/qgea-i56i
+
+Open-Meteo. (2025). Historical Weather API. https://open-meteo.com/en/docs/historical-weather-api
