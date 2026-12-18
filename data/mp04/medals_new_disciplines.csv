@@ -1,0 +1,415 @@
+edition_id,sport_code,noc,country,gold,silver,bronze,total
+2,ARC,FRA,France,4,5,4,13
+2,ARC,BEL,Belgium,3,2,2,7
+2,EDV,BEL,Belgium,1,0,0,1
+2,EDV,FRA,France,0,1,1,2
+2,SAL,FRA,France,7,9,10,26
+2,SAL,GBR,Great Britain,4,1,1,6
+2,SAL,GER,Germany,1,1,0,2
+2,SAL,SUI,Switzerland,1,1,0,2
+2,SAL,NED,Netherlands,0,1,0,1
+2,SAL,USA,United States,0,0,2,2
+2,EJP,BEL,Belgium,2,1,1,4
+2,EJP,ITA,Italy,1,1,0,2
+2,EJP,FRA,France,1,0,2,3
+2,PEL,ESP,Spain,1,0,0,1
+2,FBL,GBR,Great Britain,1,0,0,1
+2,FBL,FRA,France,0,1,0,1
+2,FBL,BEL,Belgium,0,0,1,1
+2,CKT,GBR,Great Britain,1,0,0,1
+2,CKT,FRA,France,0,1,0,1
+2,GLF,USA,United States,2,0,0,2
+2,GLF,GBR,Great Britain,0,1,1,2
+2,GLF,SUI,Switzerland,0,1,0,1
+2,GLF,FRA,France,0,0,1,1
+2,TOW,MIX,Mixed team,1,0,0,1
+2,TOW,FRA,France,0,1,0,1
+2,CQT,FRA,France,3,2,2,7
+2,POL,GBR,Great Britain,1,1,0,2
+2,POL,FRA,France,0,0,1,1
+2,POL,MIX,Mixed team,0,0,1,1
+2,WPO,GBR,Great Britain,1,0,0,1
+2,WPO,BEL,Belgium,0,1,0,1
+2,WPO,FRA,France,0,0,2,2
+2,ROW,FRA,France,2,3,1,6
+2,ROW,NED,Netherlands,1,1,1,3
+2,ROW,GER,Germany,1,0,2,3
+2,ROW,USA,United States,1,0,0,1
+2,ROW,BEL,Belgium,0,1,0,1
+2,ROW,GBR,Great Britain,0,0,1,1
+2,EDR,FRA,France,1,1,1,3
+2,RGB,FRA,France,1,0,0,1
+2,RGB,GER,Germany,0,1,0,1
+2,RGB,GBR,Great Britain,0,1,0,1
+3,BOX,USA,United States,7,7,4,18
+3,LAX,CAN,Canada,1,0,1,2
+3,LAX,USA,United States,0,1,0,1
+3,ROQ,USA,United States,1,1,1,3
+3,WLF,USA,United States,1,2,2,5
+3,WLF,GRE,Greece,1,0,0,1
+3,DIV,USA,United States,1,0,1,2
+3,DIV,GER,Germany,0,1,0,1
+3,WRE,USA,United States,7,7,7,21
+5,RGB,ANZ,Australasia,1,0,0,1
+5,RGB,GBR,Great Britain,0,1,0,1
+5,HOC,GBR,Great Britain,1,1,2,4
+5,SAL,GBR,Great Britain,4,1,1,6
+5,SAL,BEL,Belgium,0,1,0,1
+5,SAL,SWE,Sweden,0,1,0,1
+5,SAL,FRA,France,0,0,1,1
+5,JDP,USA,United States,1,0,0,1
+5,JDP,GBR,Great Britain,0,1,1,2
+5,SHO,GBR,Great Britain,6,7,8,21
+5,SHO,USA,United States,3,2,1,6
+5,SHO,SWE,Sweden,2,2,1,5
+5,SHO,NOR,Norway,2,0,1,3
+5,SHO,CAN,Canada,1,2,1,4
+5,SHO,BEL,Belgium,1,2,0,3
+5,SHO,FRA,France,0,0,2,2
+5,SHO,GRE,Greece,0,0,1,1
+5,PBT,GBR,Great Britain,2,0,0,2
+5,PBT,FRA,France,1,0,0,1
+5,POL,GBR,Great Britain,1,2,0,3
+5,RQT,GBR,Great Britain,2,2,3,7
+5,FSK,GBR,Great Britain,1,2,3,6
+5,FSK,SWE,Sweden,1,1,1,3
+5,FSK,GER,Germany,1,1,0,2
+5,FSK,RUS,Russian Federation,1,0,0,1
+6,ATT,SUI,Switzerland,1,0,0,1
+6,SKL,USA,United States,1,0,0,1
+6,SKL,FRA,France,0,1,0,1
+6,LIT,GER,Germany,1,0,0,1
+6,CRD,RSA,South Africa,1,0,0,1
+6,CRD,SWE,Sweden,1,0,0,1
+6,CRD,GBR,Great Britain,0,2,0,2
+6,CRD,USA,United States,0,0,2,2
+6,MPN,SWE,Sweden,1,1,1,3
+6,MUS,ITA,Italy,1,0,0,1
+6,EDR,SWE,Sweden,1,1,1,3
+6,PNT,ITA,Italy,1,0,0,1
+6,EVE,SWE,Sweden,2,0,0,2
+6,EVE,GER,Germany,0,2,0,2
+6,EVE,FRA,France,0,0,1,1
+6,EVE,USA,United States,0,0,1,1
+6,EJP,FRA,France,1,1,0,2
+6,EJP,SWE,Sweden,1,0,0,1
+6,EJP,GER,Germany,0,1,1,2
+6,EJP,BEL,Belgium,0,0,1,1
+7,ARC,BEL,Belgium,8,4,2,14
+7,ARC,FRA,France,1,4,1,6
+7,ARC,NED,Netherlands,1,0,0,1
+7,EVL,BEL,Belgium,2,0,1,3
+7,EVL,FRA,France,0,2,0,2
+7,EVL,SWE,Sweden,0,0,1,1
+7,RGB,USA,United States,1,0,0,1
+7,RGB,FRA,France,0,1,0,1
+7,FSK,SWE,Sweden,2,1,0,3
+7,FSK,FIN,Finland,1,0,0,1
+7,FSK,NOR,Norway,0,2,1,3
+7,FSK,GBR,Great Britain,0,0,1,1
+7,FSK,USA,United States,0,0,1,1
+7,BOX,USA,United States,3,0,1,4
+7,BOX,GBR,Great Britain,2,1,3,6
+7,BOX,CAN,Canada,1,2,2,5
+7,BOX,FRA,France,1,1,1,3
+7,BOX,RSA,South Africa,1,0,0,1
+7,BOX,DEN,Denmark,0,3,0,3
+7,BOX,NOR,Norway,0,1,0,1
+7,BOX,ITA,Italy,0,0,1,1
+7,HOC,GBR,Great Britain,1,0,0,1
+7,HOC,DEN,Denmark,0,1,0,1
+7,HOC,BEL,Belgium,0,0,1,1
+7,IHO,CAN,Canada,1,0,0,1
+7,IHO,USA,United States,0,1,0,1
+7,IHO,TCH,Czechoslovakia,0,0,1,1
+7,CTR,GBR,Great Britain,1,3,1,5
+7,CTR,NED,Netherlands,1,0,2,3
+7,CTR,BEL,Belgium,1,0,0,1
+7,CTR,ITA,Italy,1,0,0,1
+7,CTR,RSA,South Africa,0,1,1,2
+7,WLF,FRA,France,2,0,1,3
+7,WLF,BEL,Belgium,1,1,1,3
+7,WLF,EST,Estonia,1,1,0,2
+7,WLF,ITA,Italy,1,1,0,2
+7,WLF,SUI,Switzerland,0,1,1,2
+7,WLF,LUX,Luxembourg,0,1,0,1
+7,WLF,SWE,Sweden,0,0,2,2
+7,POL,GBR,Great Britain,1,0,0,1
+7,POL,ESP,Spain,0,1,0,1
+7,POL,USA,United States,0,0,1,1
+9,HOC,IND,India,1,0,0,1
+9,HOC,NED,Netherlands,0,1,0,1
+9,HOC,GER,Germany,0,0,1,1
+10,APN,GER,Germany,1,0,0,1
+10,SHO,ITA,Italy,1,0,1,2
+10,SHO,SWE,Sweden,1,0,0,1
+10,SHO,GER,Germany,0,1,0,1
+10,SHO,MEX,Mexico,0,1,0,1
+10,SHO,HUN,Hungary,0,0,1,1
+11,AER,SUI,Switzerland,1,0,0,1
+11,POL,ARG,Argentina,1,0,0,1
+11,POL,GBR,Great Britain,0,1,0,1
+11,POL,MEX,Mexico,0,0,1,1
+11,FHB,GER,Germany,1,0,0,1
+11,FHB,AUT,Austria,0,1,0,1
+11,FHB,SUI,Switzerland,0,0,1,1
+11,BKB,USA,United States,1,0,0,1
+11,BKB,CAN,Canada,0,1,0,1
+11,BKB,MEX,Mexico,0,0,1,1
+11,FBL,ITA,Italy,1,0,0,1
+11,FBL,AUT,Austria,0,1,0,1
+11,FBL,NOR,Norway,0,0,1,1
+11,CSP,AUT,Austria,3,3,1,7
+11,CSP,GER,Germany,2,3,2,7
+11,CSP,TCH,Czechoslovakia,2,1,0,3
+11,CSP,CAN,Canada,1,1,1,3
+11,CSP,SWE,Sweden,1,0,1,2
+11,CSP,FRA,France,0,1,0,1
+11,CSP,NED,Netherlands,0,0,3,3
+11,CSP,USA,United States,0,0,1,1
+15,EDR,URS,Soviet Union,1,0,0,1
+15,EDR,SUI,Switzerland,0,1,0,1
+15,EDR,GER,Germany,0,0,1,1
+15,EVE,AUS,Australia,2,1,0,3
+15,EVE,SUI,Switzerland,0,1,1,2
+15,EVE,FRA,France,0,0,1,1
+15,EJP,ITA,Italy,1,1,1,3
+15,EJP,GER,Germany,1,0,0,1
+15,EJP,USA,United States,0,1,0,1
+15,EJP,GBR,Great Britain,0,0,1,1
+16,VVO,URS,Soviet Union,1,1,0,2
+16,VVO,JPN,Japan,1,0,1,2
+16,VVO,TCH,Czechoslovakia,0,1,0,1
+16,VVO,POL,Poland,0,0,1,1
+16,JUD,JPN,Japan,3,1,0,4
+16,JUD,NED,Netherlands,1,0,0,1
+16,JUD,GER,Germany,0,1,1,2
+16,JUD,CAN,Canada,0,1,0,1
+16,JUD,SUI,Switzerland,0,1,0,1
+16,JUD,URS,Soviet Union,0,0,4,4
+16,JUD,AUS,Australia,0,0,1,1
+16,JUD,KOR,Republic of Korea,0,0,1,1
+16,JUD,USA,United States,0,0,1,1
+18,ARC,USA,United States,2,0,0,2
+18,ARC,POL,Poland,0,1,0,1
+18,ARC,SWE,Sweden,0,1,0,1
+18,ARC,FIN,Finland,0,0,1,1
+18,ARC,URS,Soviet Union,0,0,1,1
+18,CSL,GDR,East Germany,4,0,1,5
+18,CSL,FRG,West Germany,0,3,1,4
+18,CSL,AUT,Austria,0,1,0,1
+18,CSL,FRA,France,0,0,1,1
+18,CSL,USA,United States,0,0,1,1
+18,HBL,YUG,Yugoslavia,1,0,0,1
+18,HBL,TCH,Czechoslovakia,0,1,0,1
+18,HBL,ROU,Romania,0,0,1,1
+18,JUD,JPN,Japan,3,0,1,4
+18,JUD,NED,Netherlands,2,0,0,2
+18,JUD,URS,Soviet Union,1,1,2,4
+18,JUD,GBR,Great Britain,0,1,2,3
+18,JUD,FRG,West Germany,0,1,1,2
+18,JUD,POL,Poland,0,1,0,1
+18,JUD,KOR,Republic of Korea,0,1,0,1
+18,JUD,FRA,France,0,0,3,3
+18,JUD,BRA,Brazil,0,0,1,1
+18,JUD,PRK,Democratic People's Republic of Korea,0,0,1,1
+18,JUD,GDR,East Germany,0,0,1,1
+21,SWA,USA,United States,2,0,0,2
+21,SWA,CAN,Canada,0,2,0,2
+21,SWA,JPN,Japan,0,0,2,2
+21,GRY,CAN,Canada,1,0,0,1
+21,GRY,ROU,Romania,0,1,0,1
+21,GRY,FRG,West Germany,0,0,1,1
+22,TTE,CHN,People's Republic of China,2,2,1,5
+22,TTE,KOR,Republic of Korea,2,1,1,4
+22,TTE,YUG,Yugoslavia,0,1,1,2
+22,TTE,SWE,Sweden,0,0,1,1
+22,TEN,USA,United States,2,1,2,5
+22,TEN,TCH,Czechoslovakia,1,1,1,3
+22,TEN,FRG,West Germany,1,0,1,2
+22,TEN,ARG,Argentina,0,1,0,1
+22,TEN,ESP,Spain,0,1,0,1
+22,TEN,SWE,Sweden,0,0,2,2
+22,TEN,AUS,Australia,0,0,1,1
+22,TEN,BUL,Bulgaria,0,0,1,1
+23,BDM,INA,Indonesia,2,2,1,5
+23,BDM,KOR,Republic of Korea,2,1,1,4
+23,BDM,CHN,People's Republic of China,0,1,4,5
+23,BDM,DEN,Denmark,0,0,1,1
+23,BDM,MAS,Malaysia,0,0,1,1
+23,BBL,CUB,Cuba,1,0,0,1
+23,BBL,TPE,Chinese Taipei,0,1,0,1
+23,BBL,JPN,Japan,0,0,1,1
+23,CSL,TCH,Czechoslovakia,1,1,0,2
+23,CSL,GER,Germany,1,0,1,2
+23,CSL,USA,United States,1,0,1,2
+23,CSL,ITA,Italy,1,0,0,1
+23,CSL,FRA,France,0,1,2,3
+23,CSL,AUS,Australia,0,1,0,1
+23,CSL,GBR,Great Britain,0,1,0,1
+24,SBL,USA,United States,1,0,0,1
+24,SBL,CHN,People's Republic of China,0,1,0,1
+24,SBL,AUS,Australia,0,0,1,1
+24,VBV,BRA,Brazil,1,1,0,2
+24,VBV,USA,United States,1,1,0,2
+24,VBV,AUS,Australia,0,0,1,1
+24,VBV,CAN,Canada,0,0,1,1
+24,MTB,ITA,Italy,1,0,0,1
+24,MTB,NED,Netherlands,1,0,0,1
+24,MTB,CAN,Canada,0,1,0,1
+24,MTB,SUI,Switzerland,0,1,0,1
+24,MTB,FRA,France,0,0,1,1
+24,MTB,USA,United States,0,0,1,1
+25,TKW,KOR,Republic of Korea,3,1,0,4
+25,TKW,AUS,Australia,1,1,0,2
+25,TKW,CUB,Cuba,1,1,0,2
+25,TKW,GRE,Greece,1,0,0,1
+25,TKW,CHN,People's Republic of China,1,0,0,1
+25,TKW,USA,United States,1,0,0,1
+25,TKW,GER,Germany,0,1,0,1
+25,TKW,NOR,Norway,0,1,0,1
+25,TKW,RUS,Russian Federation,0,1,0,1
+25,TKW,ESP,Spain,0,1,0,1
+25,TKW,VIE,Vietnam,0,1,0,1
+25,TKW,TPE,Chinese Taipei,0,0,2,2
+25,TKW,CAN,Canada,0,0,1,1
+25,TKW,FRA,France,0,0,1,1
+25,TKW,IRI,Islamic Republic of Iran,0,0,1,1
+25,TKW,JPN,Japan,0,0,1,1
+25,TKW,MEX,Mexico,0,0,1,1
+25,TKW,TUR,Türkiye,0,0,1,1
+25,GTR,RUS,Russian Federation,2,0,0,2
+25,GTR,AUS,Australia,0,1,0,1
+25,GTR,UKR,Ukraine,0,1,0,1
+25,GTR,CAN,Canada,0,0,2,2
+25,TRI,SUI,Switzerland,1,0,1,2
+25,TRI,CAN,Canada,1,0,0,1
+25,TRI,AUS,Australia,0,1,0,1
+25,TRI,GER,Germany,0,1,0,1
+25,TRI,CZE,Czechia,0,0,1,1
+53,OWS,NED,Netherlands,1,0,0,1
+53,OWS,RUS,Russian Federation,1,0,0,1
+53,OWS,GBR,Great Britain,0,2,1,3
+53,OWS,GER,Germany,0,0,1,1
+53,BMX,FRA,France,1,1,0,2
+53,BMX,LAT,Latvia,1,0,0,1
+53,BMX,USA,United States,0,1,2,3
+59,RU7,AUS,Australia,1,0,0,1
+59,RU7,FIJ,Fiji,1,0,0,1
+59,RU7,GBR,Great Britain,0,1,0,1
+59,RU7,NZL,New Zealand,0,1,0,1
+59,RU7,CAN,Canada,0,0,1,1
+59,RU7,RSA,South Africa,0,0,1,1
+59,GLF,GBR,Great Britain,1,0,0,1
+59,GLF,KOR,Republic of Korea,1,0,0,1
+59,GLF,NZL,New Zealand,0,1,0,1
+59,GLF,SWE,Sweden,0,1,0,1
+59,GLF,CHN,People's Republic of China,0,0,1,1
+59,GLF,USA,United States,0,0,1,1
+61,BK3,LAT,Latvia,1,0,0,1
+61,BK3,USA,United States,1,0,0,1
+61,BK3,ROC,ROC,0,2,0,2
+61,BK3,CHN,People's Republic of China,0,0,1,1
+61,BK3,SRB,Serbia,0,0,1,1
+61,SKB,JPN,Japan,3,1,1,5
+61,SKB,AUS,Australia,1,0,0,1
+61,SKB,BRA,Brazil,0,3,0,3
+61,SKB,USA,United States,0,0,2,2
+61,SKB,GBR,Great Britain,0,0,1,1
+61,SBL,JPN,Japan,1,0,0,1
+61,SBL,USA,United States,0,1,0,1
+61,SBL,CAN,Canada,0,0,1,1
+61,CLB,SLO,Slovenia,1,0,0,1
+61,CLB,ESP,Spain,1,0,0,1
+61,CLB,JPN,Japan,0,1,1,2
+61,CLB,USA,United States,0,1,0,1
+61,CLB,AUT,Austria,0,0,1,1
+61,SRF,BRA,Brazil,1,0,0,1
+61,SRF,USA,United States,1,0,0,1
+61,SRF,JPN,Japan,0,1,1,2
+61,SRF,RSA,South Africa,0,1,0,1
+61,SRF,AUS,Australia,0,0,1,1
+61,BBL,JPN,Japan,1,0,0,1
+61,BBL,USA,United States,0,1,0,1
+61,BBL,DOM,Dominican Republic,0,0,1,1
+61,KTE,JPN,Japan,1,1,1,3
+61,KTE,ESP,Spain,1,1,0,2
+61,KTE,EGY,Egypt,1,0,1,2
+61,KTE,ITA,Italy,1,0,1,2
+61,KTE,BUL,Bulgaria,1,0,0,1
+61,KTE,FRA,France,1,0,0,1
+61,KTE,IRI,Islamic Republic of Iran,1,0,0,1
+61,KTE,SRB,Serbia,1,0,0,1
+61,KTE,AZE,Azerbaijan,0,2,0,2
+61,KTE,TUR,Türkiye,0,1,3,4
+61,KTE,CHN,People's Republic of China,0,1,1,2
+61,KTE,UKR,Ukraine,0,1,1,2
+61,KTE,KSA,Kingdom of Saudi Arabia,0,1,0,1
+61,KTE,KAZ,Kazakhstan,0,0,2,2
+61,KTE,AUT,Austria,0,0,1,1
+61,KTE,TPE,Chinese Taipei,0,0,1,1
+61,KTE,HKG,"Hong Kong, China",0,0,1,1
+61,KTE,HUN,Hungary,0,0,1,1
+61,KTE,JOR,Jordan,0,0,1,1
+61,KTE,USA,United States,0,0,1,1
+61,BMF,GBR,Great Britain,1,0,1,2
+61,BMF,AUS,Australia,1,0,0,1
+61,BMF,USA,United States,0,1,0,1
+61,BMF,VEN,Venezuela,0,1,0,1
+61,BMF,SUI,Switzerland,0,0,1,1
+63,BKG,CAN,Canada,1,0,0,1
+63,BKG,JPN,Japan,1,0,0,1
+63,BKG,FRA,France,0,1,0,1
+63,BKG,LTU,Lithuania,0,1,0,1
+63,BKG,CHN,People's Republic of China,0,0,1,1
+63,BKG,USA,United States,0,0,1,1
+30,SKN,USA,United States,1,1,0,2
+30,SKN,GBR,Great Britain,0,0,1,1
+32,ALP,GER,Germany,2,2,0,4
+32,ALP,FRA,France,0,0,1,1
+32,ALP,NOR,Norway,0,0,1,1
+33,SKN,ITA,Italy,1,0,0,1
+33,SKN,USA,United States,0,1,0,1
+33,SKN,GBR,Great Britain,0,0,1,1
+36,BTH,SWE,Sweden,1,0,0,1
+36,BTH,FIN,Finland,0,1,0,1
+36,BTH,URS,Soviet Union,0,0,1,1
+37,BOB,CAN,Canada,1,0,0,1
+37,BOB,GBR,Great Britain,1,0,0,1
+37,BOB,ITA,Italy,0,1,2,3
+37,BOB,AUT,Austria,0,1,0,1
+37,LUG,GER,Germany,2,2,1,5
+37,LUG,AUT,Austria,1,1,1,3
+37,LUG,ITA,Italy,0,0,1,1
+44,FRS,FRA,France,1,1,0,2
+44,FRS,USA,United States,1,0,1,2
+44,FRS,EUN,Unified Team,0,1,0,1
+44,FRS,NOR,Norway,0,0,1,1
+44,STK,KOR,Republic of Korea,2,0,1,3
+44,STK,CAN,Canada,1,2,0,3
+44,STK,USA,United States,1,1,0,2
+44,STK,CHN,People's Republic of China,0,1,0,1
+44,STK,PRK,Democratic People's Republic of Korea,0,0,1,1
+44,STK,JPN,Japan,0,0,1,1
+44,STK,EUN,Unified Team,0,0,1,1
+46,SBD,GER,Germany,1,1,0,2
+46,SBD,SUI,Switzerland,1,0,1,2
+46,SBD,CAN,Canada,1,0,0,1
+46,SBD,FRA,France,1,0,0,1
+46,SBD,NOR,Norway,0,2,0,2
+46,SBD,ITA,Italy,0,1,0,1
+46,SBD,USA,United States,0,0,2,2
+46,SBD,AUT,Austria,0,0,1,1
+46,CUR,CAN,Canada,1,1,0,2
+46,CUR,SUI,Switzerland,1,0,0,1
+46,CUR,DEN,Denmark,0,1,0,1
+46,CUR,NOR,Norway,0,0,1,1
+46,CUR,SWE,Sweden,0,0,1,1
+47,SKN,USA,United States,2,1,0,3
+47,SKN,AUT,Austria,0,1,0,1
+47,SKN,GBR,Great Britain,0,0,1,1
+47,SKN,SUI,Switzerland,0,0,1,1
+72,SMT,FRA,France,1,1,1,3
+72,SMT,SUI,Switzerland,1,1,0,2
+72,SMT,ESP,Spain,1,0,2,3
+72,SMT,AIN,Individual Neutral Athletes,0,1,0,1

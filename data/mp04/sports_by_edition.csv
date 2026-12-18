@@ -1,0 +1,1157 @@
+edition_id,sport_code,sport
+1,GAR,Artistic Gymnastics
+1,FEN,Fencing
+1,WLF,Weightlifting
+1,ATH,Athletics
+1,SHO,Shooting
+1,WRE,Wrestling
+1,CRD,Cycling Road
+1,SWM,Swimming
+1,CTR,Cycling Track
+1,TEN,Tennis
+2,ARC,Archery
+2,EDV,Equestrian Driving
+2,SAL,Sailing
+2,GAR,Artistic Gymnastics
+2,EJP,Equestrian Jumping
+2,SHO,Shooting
+2,ATH,Athletics
+2,FEN,Fencing
+2,SWM,Swimming
+2,PEL,Basque pelota
+2,FBL,Football
+2,TEN,Tennis
+2,CKT,Cricket
+2,GLF,Golf
+2,TOW,Tug-Of-War
+2,CQT,Croquet
+2,POL,Polo
+2,WPO,Water Polo
+2,CTR,Cycling Track
+2,ROW,Rowing
+2,EDR,Equestrian Dressage
+2,RGB,Rugby
+3,ARC,Archery
+3,FEN,Fencing
+3,SWM,Swimming
+3,GAR,Artistic Gymnastics
+3,FBL,Football
+3,TEN,Tennis
+3,ATH,Athletics
+3,GLF,Golf
+3,TOW,Tug-Of-War
+3,BOX,Boxing
+3,LAX,Lacrosse
+3,WPO,Water Polo
+3,CTR,Cycling Track
+3,ROQ,Roque
+3,WLF,Weightlifting
+3,DIV,Diving
+3,ROW,Rowing
+3,WRE,Wrestling
+5,ARC,Archery
+5,FBL,Football
+5,RGB,Rugby
+5,GAR,Artistic Gymnastics
+5,HOC,Hockey
+5,SAL,Sailing
+5,ATH,Athletics
+5,JDP,Jeu de Paume
+5,SHO,Shooting
+5,BOX,Boxing
+5,LAX,Lacrosse
+5,SWM,Swimming
+5,CTR,Cycling Track
+5,PBT,Motorboating
+5,TEN,Tennis
+5,DIV,Diving
+5,POL,Polo
+5,TOW,Tug-Of-War
+5,FEN,Fencing
+5,RQT,Racquets
+5,WPO,Water Polo
+5,FSK,Figure Skating
+5,ROW,Rowing
+5,WRE,Wrestling
+6,ATT,Architecture
+6,FEN,Fencing
+6,SKL,Sculpture
+6,GAR,Artistic Gymnastics
+6,FBL,Football
+6,SHO,Shooting
+6,ATH,Athletics
+6,LIT,Literature
+6,SWM,Swimming
+6,CRD,Cycling Road
+6,MPN,Modern Pentathlon
+6,TEN,Tennis
+6,DIV,Diving
+6,MUS,Music
+6,TOW,Tug-Of-War
+6,EDR,Equestrian Dressage
+6,PNT,Painting
+6,WPO,Water Polo
+6,EVE,Equestrian Eventing
+6,ROW,Rowing
+6,WRE,Wrestling
+6,EJP,Equestrian Jumping
+6,SAL,Sailing
+7,ARC,Archery
+7,EVL,Equestrian Vaulting
+7,ROW,Rowing
+7,ATT,Architecture
+7,FEN,Fencing
+7,RGB,Rugby
+7,GAR,Artistic Gymnastics
+7,FSK,Figure Skating
+7,SAL,Sailing
+7,ATH,Athletics
+7,FBL,Football
+7,SKL,Sculpture
+7,BOX,Boxing
+7,HOC,Hockey
+7,SHO,Shooting
+7,CRD,Cycling Road
+7,IHO,Ice Hockey
+7,SWM,Swimming
+7,CTR,Cycling Track
+7,LIT,Literature
+7,TEN,Tennis
+7,DIV,Diving
+7,MPN,Modern Pentathlon
+7,TOW,Tug-Of-War
+7,EDR,Equestrian Dressage
+7,MUS,Music
+7,WPO,Water Polo
+7,EVE,Equestrian Eventing
+7,PNT,Painting
+7,WLF,Weightlifting
+7,EJP,Equestrian Jumping
+7,POL,Polo
+7,WRE,Wrestling
+8,ATT,Architecture
+8,EJP,Equestrian Jumping
+8,RGB,Rugby
+8,GAR,Artistic Gymnastics
+8,FEN,Fencing
+8,SAL,Sailing
+8,ATH,Athletics
+8,FBL,Football
+8,SKL,Sculpture
+8,BOX,Boxing
+8,LIT,Literature
+8,SHO,Shooting
+8,CRD,Cycling Road
+8,MPN,Modern Pentathlon
+8,SWM,Swimming
+8,CTR,Cycling Track
+8,MUS,Music
+8,TEN,Tennis
+8,DIV,Diving
+8,PNT,Painting
+8,WPO,Water Polo
+8,EDR,Equestrian Dressage
+8,POL,Polo
+8,WLF,Weightlifting
+8,EVE,Equestrian Eventing
+8,ROW,Rowing
+8,WRE,Wrestling
+9,ATT,Architecture
+9,EVE,Equestrian Eventing
+9,PNT,Painting
+9,GAR,Artistic Gymnastics
+9,EJP,Equestrian Jumping
+9,ROW,Rowing
+9,ATH,Athletics
+9,FEN,Fencing
+9,SAL,Sailing
+9,BOX,Boxing
+9,FBL,Football
+9,SKL,Sculpture
+9,CRD,Cycling Road
+9,HOC,Hockey
+9,SWM,Swimming
+9,CTR,Cycling Track
+9,LIT,Literature
+9,WPO,Water Polo
+9,DIV,Diving
+9,MPN,Modern Pentathlon
+9,WLF,Weightlifting
+9,EDR,Equestrian Dressage
+9,MUS,Music
+9,WRE,Wrestling
+10,APN,Alpinism
+10,EVE,Equestrian Eventing
+10,ROW,Rowing
+10,ATT,Architecture
+10,EJP,Equestrian Jumping
+10,SAL,Sailing
+10,GAR,Artistic Gymnastics
+10,FEN,Fencing
+10,SKL,Sculpture
+10,ATH,Athletics
+10,HOC,Hockey
+10,SHO,Shooting
+10,BOX,Boxing
+10,LIT,Literature
+10,SWM,Swimming
+10,CRD,Cycling Road
+10,MPN,Modern Pentathlon
+10,WPO,Water Polo
+10,CTR,Cycling Track
+10,MUS,Music
+10,WLF,Weightlifting
+10,DIV,Diving
+10,ARO,Other Arts
+10,WRE,Wrestling
+10,EDR,Equestrian Dressage
+10,PNT,Painting
+11,AER,Aeronautics
+11,EDR,Equestrian Dressage
+11,POL,Polo
+11,APN,Alpinism
+11,EVE,Equestrian Eventing
+11,ROW,Rowing
+11,ATT,Architecture
+11,EJP,Equestrian Jumping
+11,SAL,Sailing
+11,GAR,Artistic Gymnastics
+11,FEN,Fencing
+11,SKL,Sculpture
+11,ATH,Athletics
+11,FHB,Field Handball
+11,SHO,Shooting
+11,BKB,Basketball
+11,FBL,Football
+11,SWM,Swimming
+11,BOX,Boxing
+11,HOC,Hockey
+11,WPO,Water Polo
+11,CSP,Canoe Sprint
+11,LIT,Literature
+11,WLF,Weightlifting
+11,CRD,Cycling Road
+11,MPN,Modern Pentathlon
+11,WRE,Wrestling
+11,CTR,Cycling Track
+11,MUS,Music
+11,DIV,Diving
+11,PNT,Painting
+12,ATT,Architecture
+12,EDR,Equestrian Dressage
+12,PNT,Painting
+12,GAR,Artistic Gymnastics
+12,EVE,Equestrian Eventing
+12,ROW,Rowing
+12,ATH,Athletics
+12,EJP,Equestrian Jumping
+12,SAL,Sailing
+12,BKB,Basketball
+12,FEN,Fencing
+12,SKL,Sculpture
+12,BOX,Boxing
+12,FBL,Football
+12,SHO,Shooting
+12,CSP,Canoe Sprint
+12,HOC,Hockey
+12,SWM,Swimming
+12,CRD,Cycling Road
+12,LIT,Literature
+12,WPO,Water Polo
+12,CTR,Cycling Track
+12,MPN,Modern Pentathlon
+12,WLF,Weightlifting
+12,DIV,Diving
+12,MUS,Music
+12,WRE,Wrestling
+13,GAR,Artistic Gymnastics
+13,EDR,Equestrian Dressage
+13,SAL,Sailing
+13,ATH,Athletics
+13,EVE,Equestrian Eventing
+13,SHO,Shooting
+13,BKB,Basketball
+13,EJP,Equestrian Jumping
+13,SWM,Swimming
+13,BOX,Boxing
+13,FEN,Fencing
+13,WPO,Water Polo
+13,CSP,Canoe Sprint
+13,FBL,Football
+13,WLF,Weightlifting
+13,CRD,Cycling Road
+13,HOC,Hockey
+13,WRE,Wrestling
+13,CTR,Cycling Track
+13,MPN,Modern Pentathlon
+13,DIV,Diving
+13,ROW,Rowing
+14,GAR,Artistic Gymnastics
+14,DIV,Diving
+14,SHO,Shooting
+14,ATH,Athletics
+14,FEN,Fencing
+14,SWM,Swimming
+14,BKB,Basketball
+14,FBL,Football
+14,WPO,Water Polo
+14,BOX,Boxing
+14,HOC,Hockey
+14,WLF,Weightlifting
+14,CSP,Canoe Sprint
+14,MPN,Modern Pentathlon
+14,WRE,Wrestling
+14,CRD,Cycling Road
+14,ROW,Rowing
+14,CTR,Cycling Track
+14,SAL,Sailing
+15,GAR,Artistic Gymnastics
+15,EDR,Equestrian Dressage
+15,SAL,Sailing
+15,ATH,Athletics
+15,EVE,Equestrian Eventing
+15,SHO,Shooting
+15,BKB,Basketball
+15,EJP,Equestrian Jumping
+15,SWM,Swimming
+15,BOX,Boxing
+15,FEN,Fencing
+15,WPO,Water Polo
+15,CSP,Canoe Sprint
+15,FBL,Football
+15,WLF,Weightlifting
+15,CRD,Cycling Road
+15,HOC,Hockey
+15,WRE,Wrestling
+15,CTR,Cycling Track
+15,MPN,Modern Pentathlon
+15,DIV,Diving
+15,ROW,Rowing
+16,GAR,Artistic Gymnastics
+16,EDR,Equestrian Dressage
+16,ROW,Rowing
+16,ATH,Athletics
+16,EVE,Equestrian Eventing
+16,SAL,Sailing
+16,BKB,Basketball
+16,EJP,Equestrian Jumping
+16,SHO,Shooting
+16,BOX,Boxing
+16,FEN,Fencing
+16,SWM,Swimming
+16,CSP,Canoe Sprint
+16,FBL,Football
+16,VVO,Volleyball
+16,CRD,Cycling Road
+16,HOC,Hockey
+16,WPO,Water Polo
+16,CTR,Cycling Track
+16,JUD,Judo
+16,WLF,Weightlifting
+16,DIV,Diving
+16,MPN,Modern Pentathlon
+16,WRE,Wrestling
+17,GAR,Artistic Gymnastics
+17,EDR,Equestrian Dressage
+17,SAL,Sailing
+17,ATH,Athletics
+17,EVE,Equestrian Eventing
+17,SHO,Shooting
+17,BKB,Basketball
+17,EJP,Equestrian Jumping
+17,SWM,Swimming
+17,BOX,Boxing
+17,FEN,Fencing
+17,VVO,Volleyball
+17,CSP,Canoe Sprint
+17,FBL,Football
+17,WPO,Water Polo
+17,CRD,Cycling Road
+17,HOC,Hockey
+17,WLF,Weightlifting
+17,CTR,Cycling Track
+17,MPN,Modern Pentathlon
+17,WRE,Wrestling
+17,DIV,Diving
+17,ROW,Rowing
+18,ARC,Archery
+18,DIV,Diving
+18,MPN,Modern Pentathlon
+18,GAR,Artistic Gymnastics
+18,EDR,Equestrian Dressage
+18,ROW,Rowing
+18,ATH,Athletics
+18,EVE,Equestrian Eventing
+18,SAL,Sailing
+18,BKB,Basketball
+18,EJP,Equestrian Jumping
+18,SHO,Shooting
+18,BOX,Boxing
+18,FEN,Fencing
+18,SWM,Swimming
+18,CSL,Canoe Slalom
+18,FBL,Football
+18,VVO,Volleyball
+18,CSP,Canoe Sprint
+18,HBL,Handball
+18,WPO,Water Polo
+18,CRD,Cycling Road
+18,HOC,Hockey
+18,WLF,Weightlifting
+18,CTR,Cycling Track
+18,JUD,Judo
+18,WRE,Wrestling
+19,ARC,Archery
+19,EDR,Equestrian Dressage
+19,ROW,Rowing
+19,GAR,Artistic Gymnastics
+19,EVE,Equestrian Eventing
+19,SAL,Sailing
+19,ATH,Athletics
+19,EJP,Equestrian Jumping
+19,SHO,Shooting
+19,BKB,Basketball
+19,FEN,Fencing
+19,SWM,Swimming
+19,BOX,Boxing
+19,FBL,Football
+19,VVO,Volleyball
+19,CSP,Canoe Sprint
+19,HBL,Handball
+19,WPO,Water Polo
+19,CRD,Cycling Road
+19,HOC,Hockey
+19,WLF,Weightlifting
+19,CTR,Cycling Track
+19,JUD,Judo
+19,WRE,Wrestling
+19,DIV,Diving
+19,MPN,Modern Pentathlon
+20,ARC,Archery
+20,EDR,Equestrian Dressage
+20,ROW,Rowing
+20,GAR,Artistic Gymnastics
+20,EVE,Equestrian Eventing
+20,SAL,Sailing
+20,ATH,Athletics
+20,EJP,Equestrian Jumping
+20,SHO,Shooting
+20,BKB,Basketball
+20,FEN,Fencing
+20,SWM,Swimming
+20,BOX,Boxing
+20,FBL,Football
+20,VVO,Volleyball
+20,CSP,Canoe Sprint
+20,HBL,Handball
+20,WPO,Water Polo
+20,CRD,Cycling Road
+20,HOC,Hockey
+20,WLF,Weightlifting
+20,CTR,Cycling Track
+20,JUD,Judo
+20,WRE,Wrestling
+20,DIV,Diving
+20,MPN,Modern Pentathlon
+21,ARC,Archery
+21,EDR,Equestrian Dressage
+21,ROW,Rowing
+21,GAR,Artistic Gymnastics
+21,EVE,Equestrian Eventing
+21,SAL,Sailing
+21,SWA,Artistic Swimming
+21,EJP,Equestrian Jumping
+21,SHO,Shooting
+21,ATH,Athletics
+21,FEN,Fencing
+21,SWM,Swimming
+21,BKB,Basketball
+21,FBL,Football
+21,VVO,Volleyball
+21,BOX,Boxing
+21,HBL,Handball
+21,WPO,Water Polo
+21,CSP,Canoe Sprint
+21,HOC,Hockey
+21,WLF,Weightlifting
+21,CRD,Cycling Road
+21,JUD,Judo
+21,WRE,Wrestling
+21,CTR,Cycling Track
+21,MPN,Modern Pentathlon
+21,DIV,Diving
+21,GRY,Rhythmic Gymnastics
+22,ARC,Archery
+22,EDR,Equestrian Dressage
+22,ROW,Rowing
+22,GAR,Artistic Gymnastics
+22,EVE,Equestrian Eventing
+22,SAL,Sailing
+22,SWA,Artistic Swimming
+22,EJP,Equestrian Jumping
+22,SHO,Shooting
+22,ATH,Athletics
+22,FEN,Fencing
+22,SWM,Swimming
+22,BKB,Basketball
+22,FBL,Football
+22,TTE,Table Tennis
+22,BOX,Boxing
+22,HBL,Handball
+22,TEN,Tennis
+22,CSP,Canoe Sprint
+22,HOC,Hockey
+22,VVO,Volleyball
+22,CRD,Cycling Road
+22,JUD,Judo
+22,WPO,Water Polo
+22,CTR,Cycling Track
+22,MPN,Modern Pentathlon
+22,WLF,Weightlifting
+22,DIV,Diving
+22,GRY,Rhythmic Gymnastics
+22,WRE,Wrestling
+23,ARC,Archery
+23,CTR,Cycling Track
+23,GRY,Rhythmic Gymnastics
+23,GAR,Artistic Gymnastics
+23,DIV,Diving
+23,ROW,Rowing
+23,SWA,Artistic Swimming
+23,EDR,Equestrian Dressage
+23,SAL,Sailing
+23,ATH,Athletics
+23,EVE,Equestrian Eventing
+23,SHO,Shooting
+23,BDM,Badminton
+23,EJP,Equestrian Jumping
+23,SWM,Swimming
+23,BBL,Baseball
+23,FEN,Fencing
+23,TTE,Table Tennis
+23,BKB,Basketball
+23,FBL,Football
+23,TEN,Tennis
+23,BOX,Boxing
+23,HBL,Handball
+23,VVO,Volleyball
+23,CSL,Canoe Slalom
+23,HOC,Hockey
+23,WPO,Water Polo
+23,CSP,Canoe Sprint
+23,JUD,Judo
+23,WLF,Weightlifting
+23,CRD,Cycling Road
+23,MPN,Modern Pentathlon
+23,WRE,Wrestling
+24,ARC,Archery
+24,CRD,Cycling Road
+24,GRY,Rhythmic Gymnastics
+24,GAR,Artistic Gymnastics
+24,CTR,Cycling Track
+24,ROW,Rowing
+24,SWA,Artistic Swimming
+24,DIV,Diving
+24,SAL,Sailing
+24,ATH,Athletics
+24,EDR,Equestrian Dressage
+24,SHO,Shooting
+24,BDM,Badminton
+24,EVE,Equestrian Eventing
+24,SBL,Softball
+24,BBL,Baseball
+24,EJP,Equestrian Jumping
+24,SWM,Swimming
+24,BKB,Basketball
+24,FEN,Fencing
+24,TTE,Table Tennis
+24,VBV,Beach Volleyball
+24,FBL,Football
+24,TEN,Tennis
+24,BOX,Boxing
+24,HBL,Handball
+24,VVO,Volleyball
+24,CSL,Canoe Slalom
+24,HOC,Hockey
+24,WPO,Water Polo
+24,CSP,Canoe Sprint
+24,JUD,Judo
+24,WLF,Weightlifting
+24,MTB,Cycling Mountain Bike
+24,MPN,Modern Pentathlon
+24,WRE,Wrestling
+25,ARC,Archery
+25,CTR,Cycling Track
+25,SAL,Sailing
+25,GAR,Artistic Gymnastics
+25,DIV,Diving
+25,SHO,Shooting
+25,SWA,Artistic Swimming
+25,EDR,Equestrian Dressage
+25,SBL,Softball
+25,ATH,Athletics
+25,EVE,Equestrian Eventing
+25,SWM,Swimming
+25,BDM,Badminton
+25,EJP,Equestrian Jumping
+25,TTE,Table Tennis
+25,BBL,Baseball
+25,FEN,Fencing
+25,TKW,Taekwondo
+25,BKB,Basketball
+25,FBL,Football
+25,TEN,Tennis
+25,VBV,Beach Volleyball
+25,HBL,Handball
+25,GTR,Trampolining
+25,BOX,Boxing
+25,HOC,Hockey
+25,TRI,Triathlon
+25,CSL,Canoe Slalom
+25,JUD,Judo
+25,VVO,Volleyball
+25,CSP,Canoe Sprint
+25,MPN,Modern Pentathlon
+25,WPO,Water Polo
+25,MTB,Cycling Mountain Bike
+25,GRY,Rhythmic Gymnastics
+25,WLF,Weightlifting
+25,CRD,Cycling Road
+25,ROW,Rowing
+25,WRE,Wrestling
+26,ARC,Archery
+26,CTR,Cycling Track
+26,SAL,Sailing
+26,GAR,Artistic Gymnastics
+26,DIV,Diving
+26,SHO,Shooting
+26,SWA,Artistic Swimming
+26,EDR,Equestrian Dressage
+26,SBL,Softball
+26,ATH,Athletics
+26,EVE,Equestrian Eventing
+26,SWM,Swimming
+26,BDM,Badminton
+26,EJP,Equestrian Jumping
+26,TTE,Table Tennis
+26,BBL,Baseball
+26,FEN,Fencing
+26,TKW,Taekwondo
+26,BKB,Basketball
+26,FBL,Football
+26,TEN,Tennis
+26,VBV,Beach Volleyball
+26,HBL,Handball
+26,GTR,Trampolining
+26,BOX,Boxing
+26,HOC,Hockey
+26,TRI,Triathlon
+26,CSL,Canoe Slalom
+26,JUD,Judo
+26,VVO,Volleyball
+26,CSP,Canoe Sprint
+26,MPN,Modern Pentathlon
+26,WPO,Water Polo
+26,MTB,Cycling Mountain Bike
+26,GRY,Rhythmic Gymnastics
+26,WLF,Weightlifting
+26,CRD,Cycling Road
+26,ROW,Rowing
+26,WRE,Wrestling
+53,ARC,Archery
+53,CTR,Cycling Track
+53,SAL,Sailing
+53,GAR,Artistic Gymnastics
+53,DIV,Diving
+53,SHO,Shooting
+53,SWA,Artistic Swimming
+53,EDR,Equestrian Dressage
+53,SBL,Softball
+53,ATH,Athletics
+53,EVE,Equestrian Eventing
+53,SWM,Swimming
+53,BDM,Badminton
+53,EJP,Equestrian Jumping
+53,TTE,Table Tennis
+53,BBL,Baseball
+53,FEN,Fencing
+53,TKW,Taekwondo
+53,BKB,Basketball
+53,FBL,Football
+53,TEN,Tennis
+53,VBV,Beach Volleyball
+53,HBL,Handball
+53,GTR,Trampolining
+53,BOX,Boxing
+53,HOC,Hockey
+53,TRI,Triathlon
+53,CSL,Canoe Slalom
+53,JUD,Judo
+53,VVO,Volleyball
+53,CSP,Canoe Sprint
+53,OWS,Marathon Swimming
+53,WPO,Water Polo
+53,BMX,Cycling BMX Racing
+53,MPN,Modern Pentathlon
+53,WLF,Weightlifting
+53,MTB,Cycling Mountain Bike
+53,GRY,Rhythmic Gymnastics
+53,WRE,Wrestling
+53,CRD,Cycling Road
+53,ROW,Rowing
+54,ARC,Archery
+54,CTR,Cycling Track
+54,ROW,Rowing
+54,GAR,Artistic Gymnastics
+54,DIV,Diving
+54,SAL,Sailing
+54,SWA,Artistic Swimming
+54,EDR,Equestrian Dressage
+54,SHO,Shooting
+54,ATH,Athletics
+54,EVE,Equestrian Eventing
+54,SWM,Swimming
+54,BDM,Badminton
+54,EJP,Equestrian Jumping
+54,TTE,Table Tennis
+54,BKB,Basketball
+54,FEN,Fencing
+54,TKW,Taekwondo
+54,VBV,Beach Volleyball
+54,FBL,Football
+54,TEN,Tennis
+54,BOX,Boxing
+54,HBL,Handball
+54,GTR,Trampolining
+54,CSL,Canoe Slalom
+54,HOC,Hockey
+54,TRI,Triathlon
+54,CSP,Canoe Sprint
+54,JUD,Judo
+54,VVO,Volleyball
+54,BMX,Cycling BMX Racing
+54,OWS,Marathon Swimming
+54,WPO,Water Polo
+54,MTB,Cycling Mountain Bike
+54,MPN,Modern Pentathlon
+54,WLF,Weightlifting
+54,CRD,Cycling Road
+54,GRY,Rhythmic Gymnastics
+54,WRE,Wrestling
+59,ARC,Archery
+59,DIV,Diving
+59,RU7,Rugby Sevens
+59,GAR,Artistic Gymnastics
+59,EDR,Equestrian Dressage
+59,SAL,Sailing
+59,SWA,Artistic Swimming
+59,EVE,Equestrian Eventing
+59,SHO,Shooting
+59,ATH,Athletics
+59,EJP,Equestrian Jumping
+59,SWM,Swimming
+59,BDM,Badminton
+59,FEN,Fencing
+59,TTE,Table Tennis
+59,BKB,Basketball
+59,FBL,Football
+59,TKW,Taekwondo
+59,VBV,Beach Volleyball
+59,GLF,Golf
+59,TEN,Tennis
+59,BOX,Boxing
+59,HBL,Handball
+59,GTR,Trampolining
+59,CSL,Canoe Slalom
+59,HOC,Hockey
+59,TRI,Triathlon
+59,CSP,Canoe Sprint
+59,JUD,Judo
+59,VVO,Volleyball
+59,BMX,Cycling BMX Racing
+59,OWS,Marathon Swimming
+59,WPO,Water Polo
+59,MTB,Cycling Mountain Bike
+59,MPN,Modern Pentathlon
+59,WLF,Weightlifting
+59,CRD,Cycling Road
+59,GRY,Rhythmic Gymnastics
+59,WRE,Wrestling
+59,CTR,Cycling Track
+59,ROW,Rowing
+61,BK3,3x3 Basketball
+61,DIV,Diving
+61,SHO,Shooting
+61,ARC,Archery
+61,EDR,Equestrian Dressage
+61,SKB,Skateboarding
+61,GAR,Artistic Gymnastics
+61,EVE,Equestrian Eventing
+61,SBL,Softball
+61,SWA,Artistic Swimming
+61,EJP,Equestrian Jumping
+61,CLB,Sport Climbing
+61,ATH,Athletics
+61,FEN,Fencing
+61,SRF,Surfing
+61,BDM,Badminton
+61,FBL,Football
+61,SWM,Swimming
+61,BBL,Baseball
+61,GLF,Golf
+61,TTE,Table Tennis
+61,BKB,Basketball
+61,HBL,Handball
+61,TKW,Taekwondo
+61,VBV,Beach Volleyball
+61,HOC,Hockey
+61,TEN,Tennis
+61,BOX,Boxing
+61,JUD,Judo
+61,GTR,Trampolining
+61,CSL,Canoe Slalom
+61,KTE,Karate
+61,TRI,Triathlon
+61,CSP,Canoe Sprint
+61,OWS,Marathon Swimming
+61,VVO,Volleyball
+61,BMF,Cycling BMX Freestyle
+61,MPN,Modern Pentathlon
+61,WPO,Water Polo
+61,BMX,Cycling BMX Racing
+61,GRY,Rhythmic Gymnastics
+61,WLF,Weightlifting
+61,MTB,Cycling Mountain Bike
+61,ROW,Rowing
+61,WRE,Wrestling
+61,CRD,Cycling Road
+61,RU7,Rugby Sevens
+61,CTR,Cycling Track
+61,SAL,Sailing
+63,BK3,3x3 Basketball
+63,CTR,Cycling Track
+63,SAL,Sailing
+63,ARC,Archery
+63,DIV,Diving
+63,SHO,Shooting
+63,GAR,Artistic Gymnastics
+63,EDR,Equestrian Dressage
+63,SKB,Skateboarding
+63,SWA,Artistic Swimming
+63,EVE,Equestrian Eventing
+63,CLB,Sport Climbing
+63,ATH,Athletics
+63,EJP,Equestrian Jumping
+63,SRF,Surfing
+63,BDM,Badminton
+63,FEN,Fencing
+63,SWM,Swimming
+63,BKB,Basketball
+63,FBL,Football
+63,TTE,Table Tennis
+63,VBV,Beach Volleyball
+63,GLF,Golf
+63,TKW,Taekwondo
+63,BOX,Boxing
+63,HBL,Handball
+63,TEN,Tennis
+63,BKG,Breaking
+63,HOC,Hockey
+63,GTR,Trampolining
+63,CSL,Canoe Slalom
+63,JUD,Judo
+63,TRI,Triathlon
+63,CSP,Canoe Sprint
+63,OWS,Marathon Swimming
+63,VVO,Volleyball
+63,BMF,Cycling BMX Freestyle
+63,MPN,Modern Pentathlon
+63,WPO,Water Polo
+63,BMX,Cycling BMX Racing
+63,GRY,Rhythmic Gymnastics
+63,WLF,Weightlifting
+63,MTB,Cycling Mountain Bike
+63,ROW,Rowing
+63,WRE,Wrestling
+63,CRD,Cycling Road
+63,RU7,Rugby Sevens
+29,APN,Alpinism
+29,FSK,Figure Skating
+29,SJP,Ski Jumping
+29,BOB,Bobsleigh
+29,IHO,Ice Hockey
+29,SSK,Speed Skating
+29,CCS,Cross Country Skiing
+29,MSP,Military Ski Patrol
+29,CUR,Curling
+29,NCB,Nordic Combined
+30,BOB,Bobsleigh
+30,IHO,Ice Hockey
+30,SJP,Ski Jumping
+30,CCS,Cross Country Skiing
+30,NCB,Nordic Combined
+30,SSK,Speed Skating
+30,FSK,Figure Skating
+30,SKN,Skeleton
+31,BOB,Bobsleigh
+31,IHO,Ice Hockey
+31,SSK,Speed Skating
+31,CCS,Cross Country Skiing
+31,NCB,Nordic Combined
+31,FSK,Figure Skating
+31,SJP,Ski Jumping
+32,ALP,Alpine Skiing
+32,FSK,Figure Skating
+32,SJP,Ski Jumping
+32,BOB,Bobsleigh
+32,IHO,Ice Hockey
+32,SSK,Speed Skating
+32,CCS,Cross Country Skiing
+32,NCB,Nordic Combined
+33,ALP,Alpine Skiing
+33,FSK,Figure Skating
+33,SKN,Skeleton
+33,BOB,Bobsleigh
+33,IHO,Ice Hockey
+33,SJP,Ski Jumping
+33,CCS,Cross Country Skiing
+33,NCB,Nordic Combined
+33,SSK,Speed Skating
+34,ALP,Alpine Skiing
+34,FSK,Figure Skating
+34,SJP,Ski Jumping
+34,BOB,Bobsleigh
+34,IHO,Ice Hockey
+34,SSK,Speed Skating
+34,CCS,Cross Country Skiing
+34,NCB,Nordic Combined
+35,ALP,Alpine Skiing
+35,FSK,Figure Skating
+35,SJP,Ski Jumping
+35,BOB,Bobsleigh
+35,IHO,Ice Hockey
+35,SSK,Speed Skating
+35,CCS,Cross Country Skiing
+35,NCB,Nordic Combined
+36,ALP,Alpine Skiing
+36,FSK,Figure Skating
+36,SJP,Ski Jumping
+36,BTH,Biathlon
+36,IHO,Ice Hockey
+36,SSK,Speed Skating
+36,CCS,Cross Country Skiing
+36,NCB,Nordic Combined
+37,ALP,Alpine Skiing
+37,FSK,Figure Skating
+37,SJP,Ski Jumping
+37,BTH,Biathlon
+37,IHO,Ice Hockey
+37,SSK,Speed Skating
+37,BOB,Bobsleigh
+37,LUG,Luge
+37,CCS,Cross Country Skiing
+37,NCB,Nordic Combined
+38,ALP,Alpine Skiing
+38,FSK,Figure Skating
+38,SJP,Ski Jumping
+38,BTH,Biathlon
+38,IHO,Ice Hockey
+38,SSK,Speed Skating
+38,BOB,Bobsleigh
+38,LUG,Luge
+38,CCS,Cross Country Skiing
+38,NCB,Nordic Combined
+39,ALP,Alpine Skiing
+39,FSK,Figure Skating
+39,SJP,Ski Jumping
+39,BTH,Biathlon
+39,IHO,Ice Hockey
+39,SSK,Speed Skating
+39,BOB,Bobsleigh
+39,LUG,Luge
+39,CCS,Cross Country Skiing
+39,NCB,Nordic Combined
+40,ALP,Alpine Skiing
+40,FSK,Figure Skating
+40,SJP,Ski Jumping
+40,BTH,Biathlon
+40,IHO,Ice Hockey
+40,SSK,Speed Skating
+40,BOB,Bobsleigh
+40,LUG,Luge
+40,CCS,Cross Country Skiing
+40,NCB,Nordic Combined
+41,ALP,Alpine Skiing
+41,FSK,Figure Skating
+41,SJP,Ski Jumping
+41,BTH,Biathlon
+41,IHO,Ice Hockey
+41,SSK,Speed Skating
+41,BOB,Bobsleigh
+41,LUG,Luge
+41,CCS,Cross Country Skiing
+41,NCB,Nordic Combined
+42,ALP,Alpine Skiing
+42,FSK,Figure Skating
+42,SJP,Ski Jumping
+42,BTH,Biathlon
+42,IHO,Ice Hockey
+42,SSK,Speed Skating
+42,BOB,Bobsleigh
+42,LUG,Luge
+42,CCS,Cross Country Skiing
+42,NCB,Nordic Combined
+43,ALP,Alpine Skiing
+43,FSK,Figure Skating
+43,SJP,Ski Jumping
+43,BTH,Biathlon
+43,IHO,Ice Hockey
+43,SSK,Speed Skating
+43,BOB,Bobsleigh
+43,LUG,Luge
+43,CCS,Cross Country Skiing
+43,NCB,Nordic Combined
+44,ALP,Alpine Skiing
+44,FSK,Figure Skating
+44,NCB,Nordic Combined
+44,BTH,Biathlon
+44,FRS,Freestyle Skiing
+44,STK,Short Track Speed Skating
+44,BOB,Bobsleigh
+44,IHO,Ice Hockey
+44,SJP,Ski Jumping
+44,CCS,Cross Country Skiing
+44,LUG,Luge
+44,SSK,Speed Skating
+45,ALP,Alpine Skiing
+45,FSK,Figure Skating
+45,NCB,Nordic Combined
+45,BTH,Biathlon
+45,FRS,Freestyle Skiing
+45,STK,Short Track Speed Skating
+45,BOB,Bobsleigh
+45,IHO,Ice Hockey
+45,SJP,Ski Jumping
+45,CCS,Cross Country Skiing
+45,LUG,Luge
+45,SSK,Speed Skating
+46,ALP,Alpine Skiing
+46,FSK,Figure Skating
+46,STK,Short Track Speed Skating
+46,BTH,Biathlon
+46,FRS,Freestyle Skiing
+46,SJP,Ski Jumping
+46,BOB,Bobsleigh
+46,IHO,Ice Hockey
+46,SBD,Snowboarding
+46,CCS,Cross Country Skiing
+46,LUG,Luge
+46,SSK,Speed Skating
+46,CUR,Curling
+46,NCB,Nordic Combined
+47,ALP,Alpine Skiing
+47,FSK,Figure Skating
+47,STK,Short Track Speed Skating
+47,BTH,Biathlon
+47,FRS,Freestyle Skiing
+47,SKN,Skeleton
+47,BOB,Bobsleigh
+47,IHO,Ice Hockey
+47,SJP,Ski Jumping
+47,CCS,Cross Country Skiing
+47,LUG,Luge
+47,SBD,Snowboarding
+47,CUR,Curling
+47,NCB,Nordic Combined
+47,SSK,Speed Skating
+49,ALP,Alpine Skiing
+49,FSK,Figure Skating
+49,STK,Short Track Speed Skating
+49,BTH,Biathlon
+49,FRS,Freestyle Skiing
+49,SKN,Skeleton
+49,BOB,Bobsleigh
+49,IHO,Ice Hockey
+49,SJP,Ski Jumping
+49,CCS,Cross Country Skiing
+49,LUG,Luge
+49,SBD,Snowboarding
+49,CUR,Curling
+49,NCB,Nordic Combined
+49,SSK,Speed Skating
+57,ALP,Alpine Skiing
+57,FSK,Figure Skating
+57,STK,Short Track Speed Skating
+57,BTH,Biathlon
+57,FRS,Freestyle Skiing
+57,SKN,Skeleton
+57,BOB,Bobsleigh
+57,IHO,Ice Hockey
+57,SJP,Ski Jumping
+57,CCS,Cross Country Skiing
+57,LUG,Luge
+57,SBD,Snowboarding
+57,CUR,Curling
+57,NCB,Nordic Combined
+57,SSK,Speed Skating
+58,ALP,Alpine Skiing
+58,FSK,Figure Skating
+58,STK,Short Track Speed Skating
+58,BTH,Biathlon
+58,FRS,Freestyle Skiing
+58,SKN,Skeleton
+58,BOB,Bobsleigh
+58,IHO,Ice Hockey
+58,SJP,Ski Jumping
+58,CCS,Cross Country Skiing
+58,LUG,Luge
+58,SBD,Snowboarding
+58,CUR,Curling
+58,NCB,Nordic Combined
+58,SSK,Speed Skating
+60,ALP,Alpine Skiing
+60,FSK,Figure Skating
+60,STK,Short Track Speed Skating
+60,BTH,Biathlon
+60,FRS,Freestyle Skiing
+60,SKN,Skeleton
+60,BOB,Bobsleigh
+60,IHO,Ice Hockey
+60,SJP,Ski Jumping
+60,CCS,Cross Country Skiing
+60,LUG,Luge
+60,SBD,Snowboarding
+60,CUR,Curling
+60,NCB,Nordic Combined
+60,SSK,Speed Skating
+62,ALP,Alpine Skiing
+62,FSK,Figure Skating
+62,STK,Short Track Speed Skating
+62,BTH,Biathlon
+62,FRS,Freestyle Skiing
+62,SKN,Skeleton
+62,BOB,Bobsleigh
+62,IHO,Ice Hockey
+62,SJP,Ski Jumping
+62,CCS,Cross Country Skiing
+62,LUG,Luge
+62,SBD,Snowboarding
+62,CUR,Curling
+62,NCB,Nordic Combined
+62,SSK,Speed Skating
+72,ALP,Alpine Skiing
+72,FRS,Freestyle Skiing
+72,SJP,Ski Jumping
+72,BTH,Biathlon
+72,IHO,Ice Hockey
+72,SMT,Ski Mountaineering
+72,BOB,Bobsleigh
+72,LUG,Luge
+72,SBD,Snowboarding
+72,CCS,Cross Country Skiing
+72,NCB,Nordic Combined
+72,SSK,Speed Skating
+72,CUR,Curling
+72,STK,Short Track Speed Skating
+72,FSK,Figure Skating
+72,SKN,Skeleton

@@ -1,0 +1,1905 @@
+edition_id,noc,country,gold,silver,bronze,total
+1,USA,United States,11,7,2,20
+1,GRE,Greece,10,18,19,47
+1,GER,Germany,6,5,2,13
+1,FRA,France,5,4,2,11
+1,GBR,Great Britain,2,3,2,7
+1,HUN,Hungary,2,1,3,6
+1,AUT,Austria,2,1,2,5
+1,AUS,Australia,2,0,0,2
+1,DEN,Denmark,1,2,3,6
+1,SUI,Switzerland,1,2,0,3
+1,MIX,Mixed team,1,0,1,2
+2,FRA,France,31,41,40,112
+2,USA,United States,20,13,15,48
+2,GBR,Great Britain,20,8,9,37
+2,BEL,Belgium,6,6,6,18
+2,SUI,Switzerland,6,3,1,10
+2,GER,Germany,4,3,2,9
+2,ITA,Italy,3,2,0,5
+2,DEN,Denmark,1,3,2,6
+2,MIX,Mixed team,1,2,3,6
+2,NED,Netherlands,1,2,3,6
+2,HUN,Hungary,1,2,2,5
+2,CUB,Cuba,1,1,0,2
+2,ESP,Spain,1,0,0,1
+2,AUT,Austria,0,3,3,6
+2,NOR,Norway,0,2,3,5
+2,IND,India,0,2,0,2
+2,BOH,Bohemia,0,1,1,2
+2,AUS,Australia,0,0,3,3
+2,SWE,Sweden,0,0,1,1
+3,USA,United States,80,85,83,248
+3,GER,Germany,5,4,5,14
+3,CAN,Canada,4,1,1,6
+3,CUB,Cuba,3,0,0,3
+3,HUN,Hungary,2,1,1,4
+3,GBR,Great Britain,1,1,0,2
+3,GRE,Greece,1,0,1,2
+3,MIX,Mixed team,1,0,0,1
+5,GBR,Great Britain,56,51,39,146
+5,USA,United States,23,12,12,47
+5,SWE,Sweden,8,6,11,25
+5,FRA,France,5,5,9,19
+5,GER,Germany,3,5,5,13
+5,HUN,Hungary,3,4,2,9
+5,CAN,Canada,3,3,10,16
+5,NOR,Norway,2,3,3,8
+5,ITA,Italy,2,2,0,4
+5,BEL,Belgium,1,5,2,8
+5,ANZ,Australasia,1,2,2,5
+5,RUS,Russian Federation,1,2,0,3
+5,FIN,Finland,1,1,3,5
+5,RSA,South Africa,1,1,0,2
+5,GRE,Greece,0,3,1,4
+5,DEN,Denmark,0,2,3,5
+5,BOH,Bohemia,0,0,2,2
+5,NED,Netherlands,0,0,2,2
+5,AUT,Austria,0,0,1,1
+6,USA,United States,26,19,19,64
+6,SWE,Sweden,23,25,17,65
+6,GBR,Great Britain,10,15,16,41
+6,FIN,Finland,9,8,9,26
+6,FRA,France,7,5,3,15
+6,GER,Germany,6,13,7,26
+6,ITA,Italy,5,1,2,8
+6,RSA,South Africa,4,2,0,6
+6,NOR,Norway,3,2,5,10
+6,CAN,Canada,3,2,3,8
+6,HUN,Hungary,3,2,3,8
+6,ANZ,Australasia,2,2,3,7
+6,BEL,Belgium,2,1,3,6
+6,DEN,Denmark,1,6,5,12
+6,GRE,Greece,1,0,1,2
+6,SUI,Switzerland,1,0,0,1
+6,RUS,Russian Federation,0,2,3,5
+6,AUT,Austria,0,2,2,4
+6,NED,Netherlands,0,0,3,3
+7,USA,United States,41,27,27,95
+7,SWE,Sweden,19,20,25,64
+7,BEL,Belgium,16,12,14,42
+7,FIN,Finland,15,10,9,34
+7,GBR,Great Britain,14,16,13,43
+7,ITA,Italy,14,6,5,25
+7,NOR,Norway,13,10,9,32
+7,FRA,France,9,20,13,42
+7,NED,Netherlands,4,2,5,11
+7,DEN,Denmark,3,9,1,13
+7,RSA,South Africa,3,4,3,10
+7,CAN,Canada,3,3,3,9
+7,SUI,Switzerland,2,2,7,11
+7,EST,Estonia,1,2,0,3
+7,BRA,Brazil,1,1,1,3
+7,AUS,Australia,0,2,1,3
+7,JPN,Japan,0,2,0,2
+7,ESP,Spain,0,2,0,2
+7,GRE,Greece,0,1,0,1
+7,LUX,Luxembourg,0,1,0,1
+7,TCH,Czechoslovakia,0,0,2,2
+7,NZL,New Zealand,0,0,1,1
+8,USA,United States,45,27,27,99
+8,FRA,France,14,15,12,41
+8,FIN,Finland,14,13,10,37
+8,GBR,Great Britain,9,14,12,35
+8,ITA,Italy,8,3,5,16
+8,SUI,Switzerland,7,8,10,25
+8,NOR,Norway,5,2,3,10
+8,SWE,Sweden,4,13,12,29
+8,NED,Netherlands,4,1,6,11
+8,BEL,Belgium,3,7,3,13
+8,AUS,Australia,3,1,2,6
+8,DEN,Denmark,2,6,3,11
+8,HUN,Hungary,2,4,4,10
+8,YUG,Yugoslavia,2,0,0,2
+8,TCH,Czechoslovakia,1,4,5,10
+8,ARG,Argentina,1,3,2,6
+8,EST,Estonia,1,1,4,6
+8,RSA,South Africa,1,1,1,3
+8,LUX,Luxembourg,1,1,0,2
+8,GRE,Greece,1,0,0,1
+8,URU,Uruguay,1,0,0,1
+8,AUT,Austria,0,3,1,4
+8,CAN,Canada,0,3,1,4
+8,IRL,Ireland,0,1,1,2
+8,POL,Poland,0,1,1,2
+8,HAI,Haiti,0,0,1,1
+8,JPN,Japan,0,0,1,1
+8,MON,Monaco,0,0,1,1
+8,NZL,New Zealand,0,0,1,1
+8,POR,Portugal,0,0,1,1
+8,ROU,Romania,0,0,1,1
+9,USA,United States,22,18,16,56
+9,GER,Germany,11,9,19,39
+9,NED,Netherlands,8,10,5,23
+9,FIN,Finland,8,8,9,25
+9,FRA,France,7,12,6,25
+9,SWE,Sweden,7,6,12,25
+9,ITA,Italy,7,6,7,20
+9,SUI,Switzerland,7,6,4,17
+9,HUN,Hungary,5,5,0,10
+9,GBR,Great Britain,4,11,7,22
+9,CAN,Canada,4,4,7,15
+9,ARG,Argentina,3,3,1,7
+9,DEN,Denmark,3,2,4,9
+9,AUT,Austria,3,0,1,4
+9,TCH,Czechoslovakia,2,5,2,9
+9,JPN,Japan,2,2,1,5
+9,POL,Poland,2,1,4,7
+9,EST,Estonia,2,1,2,5
+9,EGY,Egypt,2,1,1,4
+9,AUS,Australia,1,2,1,4
+9,NOR,Norway,1,2,1,4
+9,YUG,Yugoslavia,1,1,3,5
+9,RSA,South Africa,1,0,2,3
+9,IND,India,1,0,0,1
+9,IRL,Ireland,1,0,0,1
+9,LUX,Luxembourg,1,0,0,1
+9,NZL,New Zealand,1,0,0,1
+9,ESP,Spain,1,0,0,1
+9,URU,Uruguay,1,0,0,1
+9,BEL,Belgium,0,1,2,3
+9,CHI,Chile,0,1,0,1
+9,HAI,Haiti,0,1,0,1
+9,PHI,Philippines,0,0,1,1
+9,POR,Portugal,0,0,1,1
+10,USA,United States,44,36,30,110
+10,ITA,Italy,12,12,12,36
+10,FRA,France,11,5,4,20
+10,SWE,Sweden,10,5,9,24
+10,JPN,Japan,7,7,4,18
+10,HUN,Hungary,6,5,5,16
+10,GER,Germany,5,12,7,24
+10,FIN,Finland,5,8,12,25
+10,GBR,Great Britain,5,7,5,17
+10,POL,Poland,3,2,4,9
+10,AUS,Australia,3,1,1,5
+10,ARG,Argentina,3,1,0,4
+10,CAN,Canada,2,5,9,16
+10,NED,Netherlands,2,5,1,8
+10,RSA,South Africa,2,0,3,5
+10,IRL,Ireland,2,0,0,2
+10,TCH,Czechoslovakia,1,3,2,6
+10,AUT,Austria,1,1,3,5
+10,IND,India,1,0,0,1
+10,DEN,Denmark,0,5,3,8
+10,MEX,Mexico,0,2,0,2
+10,LAT,Latvia,0,1,0,1
+10,NZL,New Zealand,0,1,0,1
+10,SUI,Switzerland,0,1,0,1
+10,PHI,Philippines,0,0,3,3
+10,BEL,Belgium,0,0,1,1
+10,ESP,Spain,0,0,1,1
+10,URU,Uruguay,0,0,1,1
+11,GER,Germany,38,31,32,101
+11,USA,United States,24,21,12,57
+11,HUN,Hungary,10,1,5,16
+11,ITA,Italy,9,13,5,27
+11,FIN,Finland,8,6,6,20
+11,FRA,France,7,6,6,19
+11,SWE,Sweden,6,5,10,21
+11,JPN,Japan,6,4,10,20
+11,NED,Netherlands,6,4,7,17
+11,AUT,Austria,5,7,5,17
+11,SUI,Switzerland,4,9,5,18
+11,GBR,Great Britain,4,7,3,14
+11,TCH,Czechoslovakia,3,5,1,9
+11,ARG,Argentina,2,2,3,7
+11,EST,Estonia,2,2,3,7
+11,EGY,Egypt,2,1,2,5
+11,CAN,Canada,1,3,5,9
+11,NOR,Norway,1,3,2,6
+11,TUR,Türkiye,1,0,1,2
+11,IND,India,1,0,0,1
+11,NZL,New Zealand,1,0,0,1
+11,POL,Poland,0,4,5,9
+11,DEN,Denmark,0,2,3,5
+11,LAT,Latvia,0,1,1,2
+11,ROU,Romania,0,1,0,1
+11,RSA,South Africa,0,1,0,1
+11,YUG,Yugoslavia,0,1,0,1
+11,BEL,Belgium,0,0,3,3
+11,MEX,Mexico,0,0,3,3
+11,AUS,Australia,0,0,1,1
+11,PHI,Philippines,0,0,1,1
+11,POR,Portugal,0,0,1,1
+12,USA,United States,38,27,19,84
+12,SWE,Sweden,17,11,18,46
+12,FRA,France,11,6,15,32
+12,FIN,Finland,10,8,6,24
+12,HUN,Hungary,10,5,13,28
+12,ITA,Italy,9,12,10,31
+12,TUR,Türkiye,6,4,2,12
+12,TCH,Czechoslovakia,6,2,3,11
+12,SUI,Switzerland,5,12,6,23
+12,DEN,Denmark,5,8,9,22
+12,NED,Netherlands,5,2,9,16
+12,GBR,Great Britain,4,16,7,27
+12,ARG,Argentina,3,3,1,7
+12,AUS,Australia,2,6,5,13
+12,AUT,Austria,2,2,4,8
+12,BEL,Belgium,2,2,3,7
+12,RSA,South Africa,2,2,2,6
+12,EGY,Egypt,2,2,1,5
+12,MEX,Mexico,2,1,2,5
+12,NOR,Norway,1,3,3,7
+12,JAM,Jamaica,1,2,0,3
+12,POL,Poland,1,0,1,2
+12,IND,India,1,0,0,1
+12,PER,Peru,1,0,0,1
+12,CAN,Canada,0,2,2,4
+12,YUG,Yugoslavia,0,2,0,2
+12,POR,Portugal,0,1,1,2
+12,URU,Uruguay,0,1,1,2
+12,CUB,Cuba,0,1,0,1
+12,ESP,Spain,0,1,0,1
+12,SRI,Sri Lanka,0,1,0,1
+12,TTO,Trinidad and Tobago,0,1,0,1
+12,PAN,Panama,0,0,2,2
+12,KOR,Republic of Korea,0,0,2,2
+12,BRA,Brazil,0,0,1,1
+12,IRL,Ireland,0,0,1,1
+12,IRI,Islamic Republic of Iran,0,0,1,1
+12,PUR,Puerto Rico,0,0,1,1
+13,USA,United States,40,19,17,76
+13,URS,Soviet Union,22,30,19,71
+13,HUN,Hungary,16,10,16,42
+13,SWE,Sweden,12,13,10,35
+13,ITA,Italy,8,9,4,21
+13,TCH,Czechoslovakia,7,3,3,13
+13,FRA,France,6,6,6,18
+13,FIN,Finland,6,3,13,22
+13,AUS,Australia,6,2,3,11
+13,NOR,Norway,3,2,0,5
+13,SUI,Switzerland,2,6,6,14
+13,RSA,South Africa,2,4,4,10
+13,JAM,Jamaica,2,3,0,5
+13,BEL,Belgium,2,2,0,4
+13,DEN,Denmark,2,1,3,6
+13,TUR,Türkiye,2,0,1,3
+13,JPN,Japan,1,6,2,9
+13,GBR,Great Britain,1,2,8,11
+13,ARG,Argentina,1,2,2,5
+13,POL,Poland,1,2,1,4
+13,CAN,Canada,1,2,0,3
+13,YUG,Yugoslavia,1,2,0,3
+13,ROU,Romania,1,1,2,4
+13,BRA,Brazil,1,0,2,3
+13,NZL,New Zealand,1,0,2,3
+13,IND,India,1,0,1,2
+13,LUX,Luxembourg,1,0,0,1
+13,GER,Germany,0,7,17,24
+13,NED,Netherlands,0,5,0,5
+13,IRI,Islamic Republic of Iran,0,3,4,7
+13,CHI,Chile,0,2,0,2
+13,AUT,Austria,0,1,1,2
+13,LBN,Lebanon,0,1,1,2
+13,IRL,Ireland,0,1,0,1
+13,MEX,Mexico,0,1,0,1
+13,ESP,Spain,0,1,0,1
+13,KOR,Republic of Korea,0,0,2,2
+13,TTO,Trinidad and Tobago,0,0,2,2
+13,URU,Uruguay,0,0,2,2
+13,BUL,Bulgaria,0,0,1,1
+13,EGY,Egypt,0,0,1,1
+13,POR,Portugal,0,0,1,1
+13,VEN,Venezuela,0,0,1,1
+14,URS,Soviet Union,37,29,32,98
+14,USA,United States,32,25,17,74
+14,AUS,Australia,13,8,14,35
+14,HUN,Hungary,9,10,7,26
+14,ITA,Italy,8,6,8,22
+14,GBR,Great Britain,5,7,9,21
+14,SWE,Sweden,5,5,6,16
+14,ROU,Romania,5,3,5,13
+14,GER,Germany,4,10,6,20
+14,JPN,Japan,4,10,5,19
+14,FRA,France,4,4,6,14
+14,TUR,Türkiye,3,2,2,7
+14,FIN,Finland,3,1,11,15
+14,IRI,Islamic Republic of Iran,2,2,1,5
+14,CAN,Canada,2,1,2,5
+14,NZL,New Zealand,2,0,0,2
+14,POL,Poland,1,4,4,9
+14,TCH,Czechoslovakia,1,4,1,6
+14,BUL,Bulgaria,1,3,1,5
+14,IRL,Ireland,1,1,3,5
+14,DEN,Denmark,1,1,1,3
+14,NOR,Norway,1,0,2,3
+14,MEX,Mexico,1,0,1,2
+14,BRA,Brazil,1,0,0,1
+14,IND,India,1,0,0,1
+14,YUG,Yugoslavia,0,3,0,3
+14,CHI,Chile,0,2,2,4
+14,BEL,Belgium,0,2,0,2
+14,ARG,Argentina,0,1,1,2
+14,KOR,Republic of Korea,0,1,1,2
+14,ISL,Iceland,0,1,0,1
+14,PAK,Pakistan,0,1,0,1
+14,RSA,South Africa,0,0,4,4
+14,AUT,Austria,0,0,2,2
+14,GRE,Greece,0,0,1,1
+14,BAH,The Bahamas,0,0,1,1
+14,URU,Uruguay,0,0,1,1
+15,URS,Soviet Union,43,29,31,103
+15,USA,United States,34,21,16,71
+15,ITA,Italy,13,10,13,36
+15,GER,Germany,12,19,11,42
+15,AUS,Australia,8,8,6,22
+15,TUR,Türkiye,7,2,0,9
+15,HUN,Hungary,6,8,7,21
+15,JPN,Japan,4,7,7,18
+15,POL,Poland,4,6,11,21
+15,TCH,Czechoslovakia,3,2,3,8
+15,ROU,Romania,3,1,6,10
+15,GBR,Great Britain,2,6,12,20
+15,DEN,Denmark,2,3,1,6
+15,NZL,New Zealand,2,0,1,3
+15,BUL,Bulgaria,1,3,3,7
+15,SWE,Sweden,1,2,3,6
+15,FIN,Finland,1,1,3,5
+15,AUT,Austria,1,1,0,2
+15,YUG,Yugoslavia,1,1,0,2
+15,PAK,Pakistan,1,0,1,2
+15,ETH,Ethiopia,1,0,0,1
+15,GRE,Greece,1,0,0,1
+15,NOR,Norway,1,0,0,1
+15,SUI,Switzerland,0,3,3,6
+15,FRA,France,0,2,3,5
+15,BEL,Belgium,0,2,2,4
+15,IRI,Islamic Republic of Iran,0,1,3,4
+15,NED,Netherlands,0,1,2,3
+15,RSA,South Africa,0,1,2,3
+15,ARG,Argentina,0,1,1,2
+15,UAR,United Arab Republic,0,1,1,2
+15,CAN,Canada,0,1,0,1
+15,TPE,Chinese Taipei,0,1,0,1
+15,GHA,Ghana,0,1,0,1
+15,IND,India,0,1,0,1
+15,MAR,Morocco,0,1,0,1
+15,POR,Portugal,0,1,0,1
+15,SGP,Singapore,0,1,0,1
+15,BRA,Brazil,0,0,2,2
+15,WIF,West Indies Federation,0,0,2,2
+15,IRQ,Iraq,0,0,1,1
+15,MEX,Mexico,0,0,1,1
+15,ESP,Spain,0,0,1,1
+15,VEN,Venezuela,0,0,1,1
+16,USA,United States,36,26,28,90
+16,URS,Soviet Union,30,31,35,96
+16,JPN,Japan,16,5,8,29
+16,GER,Germany,10,22,18,50
+16,ITA,Italy,10,10,7,27
+16,HUN,Hungary,10,7,5,22
+16,POL,Poland,7,6,10,23
+16,AUS,Australia,6,2,10,18
+16,TCH,Czechoslovakia,5,6,3,14
+16,GBR,Great Britain,4,12,2,18
+16,BUL,Bulgaria,3,5,2,10
+16,FIN,Finland,3,0,2,5
+16,NZL,New Zealand,3,0,2,5
+16,ROU,Romania,2,4,6,12
+16,NED,Netherlands,2,4,4,10
+16,TUR,Türkiye,2,3,1,6
+16,SWE,Sweden,2,2,4,8
+16,DEN,Denmark,2,1,3,6
+16,YUG,Yugoslavia,2,1,2,5
+16,BEL,Belgium,2,0,1,3
+16,FRA,France,1,8,6,15
+16,CAN,Canada,1,2,1,4
+16,SUI,Switzerland,1,2,1,4
+16,ETH,Ethiopia,1,0,0,1
+16,IND,India,1,0,0,1
+16,BAH,The Bahamas,1,0,0,1
+16,KOR,Republic of Korea,0,2,1,3
+16,TTO,Trinidad and Tobago,0,1,2,3
+16,TUN,Tunisia,0,1,1,2
+16,ARG,Argentina,0,1,0,1
+16,CUB,Cuba,0,1,0,1
+16,PAK,Pakistan,0,1,0,1
+16,PHI,Philippines,0,1,0,1
+16,IRI,Islamic Republic of Iran,0,0,2,2
+16,BRA,Brazil,0,0,1,1
+16,GHA,Ghana,0,0,1,1
+16,IRL,Ireland,0,0,1,1
+16,KEN,Kenya,0,0,1,1
+16,MEX,Mexico,0,0,1,1
+16,NGR,Nigeria,0,0,1,1
+16,URU,Uruguay,0,0,1,1
+17,USA,United States,45,28,34,107
+17,URS,Soviet Union,29,32,30,91
+17,JPN,Japan,11,7,7,25
+17,HUN,Hungary,10,10,12,32
+17,GDR,East Germany,9,9,7,25
+17,FRA,France,7,3,5,15
+17,TCH,Czechoslovakia,7,2,4,13
+17,FRG,West Germany,5,11,10,26
+17,AUS,Australia,5,7,5,17
+17,GBR,Great Britain,5,5,3,13
+17,POL,Poland,5,2,11,18
+17,ROU,Romania,4,6,5,15
+17,ITA,Italy,3,4,9,16
+17,KEN,Kenya,3,4,2,9
+17,MEX,Mexico,3,3,3,9
+17,YUG,Yugoslavia,3,3,2,8
+17,NED,Netherlands,3,3,1,7
+17,BUL,Bulgaria,2,4,3,9
+17,IRI,Islamic Republic of Iran,2,1,2,5
+17,SWE,Sweden,2,1,1,4
+17,TUR,Türkiye,2,0,0,2
+17,DEN,Denmark,1,4,3,8
+17,CAN,Canada,1,3,1,5
+17,FIN,Finland,1,2,1,4
+17,ETH,Ethiopia,1,1,0,2
+17,NOR,Norway,1,1,0,2
+17,NZL,New Zealand,1,0,2,3
+17,TUN,Tunisia,1,0,1,2
+17,PAK,Pakistan,1,0,0,1
+17,VEN,Venezuela,1,0,0,1
+17,CUB,Cuba,0,4,0,4
+17,AUT,Austria,0,2,2,4
+17,SUI,Switzerland,0,1,4,5
+17,MGL,Mongolia,0,1,3,4
+17,BRA,Brazil,0,1,2,3
+17,BEL,Belgium,0,1,1,2
+17,KOR,Republic of Korea,0,1,1,2
+17,UGA,Uganda,0,1,1,2
+17,CMR,Cameroon,0,1,0,1
+17,JAM,Jamaica,0,1,0,1
+17,ARG,Argentina,0,0,2,2
+17,TPE,Chinese Taipei,0,0,1,1
+17,GRE,Greece,0,0,1,1
+17,IND,India,0,0,1,1
+18,URS,Soviet Union,50,27,22,99
+18,USA,United States,33,31,30,94
+18,GDR,East Germany,20,23,23,66
+18,FRG,West Germany,13,11,16,40
+18,JPN,Japan,13,8,8,29
+18,AUS,Australia,8,7,2,17
+18,POL,Poland,7,5,9,21
+18,HUN,Hungary,6,13,16,35
+18,BUL,Bulgaria,6,10,5,21
+18,ITA,Italy,5,3,10,18
+18,SWE,Sweden,4,6,6,16
+18,GBR,Great Britain,4,5,9,18
+18,ROU,Romania,3,6,7,16
+18,CUB,Cuba,3,1,4,8
+18,FIN,Finland,3,1,4,8
+18,NED,Netherlands,3,1,1,5
+18,FRA,France,2,4,7,13
+18,TCH,Czechoslovakia,2,4,2,8
+18,KEN,Kenya,2,3,4,9
+18,YUG,Yugoslavia,2,1,2,5
+18,NOR,Norway,2,1,1,4
+18,PRK,Democratic People's Republic of Korea,1,1,3,5
+18,NZL,New Zealand,1,1,1,3
+18,UGA,Uganda,1,1,0,2
+18,DEN,Denmark,1,0,0,1
+18,SUI,Switzerland,0,3,0,3
+18,CAN,Canada,0,2,3,5
+18,IRI,Islamic Republic of Iran,0,2,1,3
+18,BEL,Belgium,0,2,0,2
+18,GRE,Greece,0,2,0,2
+18,AUT,Austria,0,1,2,3
+18,COL,Colombia,0,1,2,3
+18,ARG,Argentina,0,1,0,1
+18,LBN,Lebanon,0,1,0,1
+18,MEX,Mexico,0,1,0,1
+18,MGL,Mongolia,0,1,0,1
+18,PAK,Pakistan,0,1,0,1
+18,KOR,Republic of Korea,0,1,0,1
+18,TUN,Tunisia,0,1,0,1
+18,TUR,Türkiye,0,1,0,1
+18,BRA,Brazil,0,0,2,2
+18,ETH,Ethiopia,0,0,2,2
+18,GHA,Ghana,0,0,1,1
+18,IND,India,0,0,1,1
+18,JAM,Jamaica,0,0,1,1
+18,NIG,Niger,0,0,1,1
+18,NGR,Nigeria,0,0,1,1
+18,ESP,Spain,0,0,1,1
+19,URS,Soviet Union,49,41,35,125
+19,GDR,East Germany,40,25,25,90
+19,USA,United States,34,35,25,94
+19,FRG,West Germany,10,12,17,39
+19,JPN,Japan,9,6,10,25
+19,POL,Poland,7,6,13,26
+19,BUL,Bulgaria,6,9,7,22
+19,CUB,Cuba,6,4,3,13
+19,ROU,Romania,4,9,14,27
+19,HUN,Hungary,4,5,13,22
+19,FIN,Finland,4,2,0,6
+19,SWE,Sweden,4,1,0,5
+19,GBR,Great Britain,3,5,5,13
+19,ITA,Italy,2,7,4,13
+19,FRA,France,2,3,4,9
+19,YUG,Yugoslavia,2,3,3,8
+19,TCH,Czechoslovakia,2,2,4,8
+19,NZL,New Zealand,2,1,1,4
+19,KOR,Republic of Korea,1,1,4,6
+19,SUI,Switzerland,1,1,2,4
+19,PRK,Democratic People's Republic of Korea,1,1,0,2
+19,JAM,Jamaica,1,1,0,2
+19,NOR,Norway,1,1,0,2
+19,DEN,Denmark,1,0,2,3
+19,MEX,Mexico,1,0,1,2
+19,TTO,Trinidad and Tobago,1,0,0,1
+19,CAN,Canada,0,5,6,11
+19,BEL,Belgium,0,3,3,6
+19,NED,Netherlands,0,2,3,5
+19,POR,Portugal,0,2,0,2
+19,ESP,Spain,0,2,0,2
+19,AUS,Australia,0,1,4,5
+19,IRI,Islamic Republic of Iran,0,1,1,2
+19,MGL,Mongolia,0,1,0,1
+19,VEN,Venezuela,0,1,0,1
+19,BRA,Brazil,0,0,2,2
+19,AUT,Austria,0,0,1,1
+19,BER,Bermuda,0,0,1,1
+19,PAK,Pakistan,0,0,1,1
+19,PUR,Puerto Rico,0,0,1,1
+19,THA,Thailand,0,0,1,1
+20,URS,Soviet Union,80,69,46,195
+20,GDR,East Germany,47,37,42,126
+20,BUL,Bulgaria,8,16,17,41
+20,CUB,Cuba,8,7,5,20
+20,ITA,Italy,8,3,4,15
+20,HUN,Hungary,7,10,15,32
+20,ROU,Romania,6,6,13,25
+20,FRA,France,6,5,3,14
+20,GBR,Great Britain,5,7,9,21
+20,POL,Poland,3,14,15,32
+20,SWE,Sweden,3,3,6,12
+20,FIN,Finland,3,1,4,8
+20,TCH,Czechoslovakia,2,3,9,14
+20,YUG,Yugoslavia,2,3,4,9
+20,AUS,Australia,2,2,5,9
+20,DEN,Denmark,2,1,2,5
+20,BRA,Brazil,2,0,2,4
+20,ETH,Ethiopia,2,0,2,4
+20,SUI,Switzerland,2,0,0,2
+20,ESP,Spain,1,3,2,6
+20,AUT,Austria,1,2,1,4
+20,GRE,Greece,1,0,2,3
+20,BEL,Belgium,1,0,0,1
+20,IND,India,1,0,0,1
+20,ZIM,Zimbabwe,1,0,0,1
+20,PRK,Democratic People's Republic of Korea,0,3,2,5
+20,MGL,Mongolia,0,2,2,4
+20,TAN,United Republic of Tanzania,0,2,0,2
+20,MEX,Mexico,0,1,3,4
+20,NED,Netherlands,0,1,2,3
+20,IRL,Ireland,0,1,1,2
+20,UGA,Uganda,0,1,0,1
+20,VEN,Venezuela,0,1,0,1
+20,JAM,Jamaica,0,0,3,3
+20,GUY,Guyana,0,0,1,1
+20,LBN,Lebanon,0,0,1,1
+21,USA,United States,83,61,30,174
+21,ROU,Romania,20,16,17,53
+21,FRG,West Germany,17,19,23,59
+21,CHN,People's Republic of China,15,8,9,32
+21,ITA,Italy,14,6,12,32
+21,CAN,Canada,10,18,16,44
+21,JPN,Japan,10,8,14,32
+21,NZL,New Zealand,8,1,2,11
+21,YUG,Yugoslavia,7,4,7,18
+21,KOR,Republic of Korea,6,6,7,19
+21,GBR,Great Britain,5,11,21,37
+21,FRA,France,5,7,16,28
+21,NED,Netherlands,5,2,6,13
+21,AUS,Australia,4,8,12,24
+21,FIN,Finland,4,2,6,12
+21,SWE,Sweden,2,11,6,19
+21,MEX,Mexico,2,3,1,6
+21,MAR,Morocco,2,0,0,2
+21,BRA,Brazil,1,5,2,8
+21,ESP,Spain,1,2,2,5
+21,BEL,Belgium,1,1,2,4
+21,AUT,Austria,1,1,1,3
+21,KEN,Kenya,1,0,2,3
+21,POR,Portugal,1,0,2,3
+21,PAK,Pakistan,1,0,0,1
+21,SUI,Switzerland,0,4,4,8
+21,DEN,Denmark,0,3,3,6
+21,JAM,Jamaica,0,1,2,3
+21,NOR,Norway,0,1,2,3
+21,GRE,Greece,0,1,1,2
+21,NGR,Nigeria,0,1,1,2
+21,PUR,Puerto Rico,0,1,1,2
+21,COL,Colombia,0,1,0,1
+21,CIV,Côte d'Ivoire,0,1,0,1
+21,EGY,Egypt,0,1,0,1
+21,IRL,Ireland,0,1,0,1
+21,PER,Peru,0,1,0,1
+21,SYR,Syrian Arab Republic,0,1,0,1
+21,THA,Thailand,0,1,0,1
+21,TUR,Türkiye,0,0,3,3
+21,VEN,Venezuela,0,0,3,3
+21,ALG,Algeria,0,0,2,2
+21,CMR,Cameroon,0,0,1,1
+21,TPE,Chinese Taipei,0,0,1,1
+21,DOM,Dominican Republic,0,0,1,1
+21,ISL,Iceland,0,0,1,1
+21,ZAM,Zambia,0,0,1,1
+22,URS,Soviet Union,55,31,46,132
+22,GDR,East Germany,37,35,30,102
+22,USA,United States,36,31,27,94
+22,KOR,Republic of Korea,12,10,11,33
+22,FRG,West Germany,11,14,15,40
+22,HUN,Hungary,11,6,6,23
+22,BUL,Bulgaria,10,12,13,35
+22,ROU,Romania,7,11,6,24
+22,FRA,France,6,4,6,16
+22,ITA,Italy,6,4,4,14
+22,CHN,People's Republic of China,5,11,12,28
+22,GBR,Great Britain,5,10,9,24
+22,KEN,Kenya,5,2,2,9
+22,JPN,Japan,4,3,7,14
+22,AUS,Australia,3,6,5,14
+22,YUG,Yugoslavia,3,4,5,12
+22,TCH,Czechoslovakia,3,3,2,8
+22,NZL,New Zealand,3,2,8,13
+22,CAN,Canada,3,2,5,10
+22,POL,Poland,2,5,9,16
+22,NOR,Norway,2,3,0,5
+22,NED,Netherlands,2,2,5,9
+22,DEN,Denmark,2,1,1,4
+22,BRA,Brazil,1,2,3,6
+22,FIN,Finland,1,1,2,4
+22,ESP,Spain,1,1,2,4
+22,TUR,Türkiye,1,1,0,2
+22,MAR,Morocco,1,0,2,3
+22,AUT,Austria,1,0,0,1
+22,POR,Portugal,1,0,0,1
+22,SUR,Suriname,1,0,0,1
+22,SWE,Sweden,0,4,7,11
+22,SUI,Switzerland,0,2,2,4
+22,JAM,Jamaica,0,2,0,2
+22,ARG,Argentina,0,1,1,2
+22,CHI,Chile,0,1,0,1
+22,CRC,Costa Rica,0,1,0,1
+22,INA,Indonesia,0,1,0,1
+22,IRI,Islamic Republic of Iran,0,1,0,1
+22,AHO,Netherlands Antilles,0,1,0,1
+22,PER,Peru,0,1,0,1
+22,SEN,Senegal,0,1,0,1
+22,ISV,United States Virgin Islands,0,1,0,1
+22,BEL,Belgium,0,0,2,2
+22,MEX,Mexico,0,0,2,2
+22,COL,Colombia,0,0,1,1
+22,DJI,Djibouti,0,0,1,1
+22,GRE,Greece,0,0,1,1
+22,MGL,Mongolia,0,0,1,1
+22,PAK,Pakistan,0,0,1,1
+22,PHI,Philippines,0,0,1,1
+22,THA,Thailand,0,0,1,1
+23,EUN,Unified Team,45,38,29,112
+23,USA,United States,37,34,37,108
+23,GER,Germany,33,21,28,82
+23,CHN,People's Republic of China,16,22,16,54
+23,CUB,Cuba,14,6,11,31
+23,ESP,Spain,13,7,2,22
+23,KOR,Republic of Korea,12,5,12,29
+23,HUN,Hungary,11,12,7,30
+23,FRA,France,8,5,16,29
+23,AUS,Australia,7,9,11,27
+23,CAN,Canada,7,4,7,18
+23,ITA,Italy,6,5,8,19
+23,GBR,Great Britain,5,3,12,20
+23,ROU,Romania,4,6,8,18
+23,TCH,Czechoslovakia,4,2,1,7
+23,PRK,Democratic People's Republic of Korea,4,0,5,9
+23,JPN,Japan,3,8,11,22
+23,BUL,Bulgaria,3,7,6,16
+23,POL,Poland,3,6,10,19
+23,NED,Netherlands,2,6,7,15
+23,KEN,Kenya,2,4,2,8
+23,NOR,Norway,2,4,1,7
+23,TUR,Türkiye,2,2,2,6
+23,INA,Indonesia,2,2,1,5
+23,BRA,Brazil,2,1,0,3
+23,GRE,Greece,2,0,0,2
+23,SWE,Sweden,1,7,4,12
+23,NZL,New Zealand,1,4,5,10
+23,FIN,Finland,1,2,2,5
+23,DEN,Denmark,1,1,4,6
+23,MAR,Morocco,1,1,1,3
+23,IRL,Ireland,1,1,0,2
+23,ETH,Ethiopia,1,0,2,3
+23,ALG,Algeria,1,0,1,2
+23,EST,Estonia,1,0,1,2
+23,LTU,Lithuania,1,0,1,2
+23,SUI,Switzerland,1,0,0,1
+23,JAM,Jamaica,0,3,1,4
+23,NGR,Nigeria,0,3,1,4
+23,LAT,Latvia,0,2,1,3
+23,AUT,Austria,0,2,0,2
+23,NAM,Namibia,0,2,0,2
+23,RSA,South Africa,0,2,0,2
+23,BEL,Belgium,0,1,2,3
+23,CRO,Croatia,0,1,2,3
+23,IOA,Independent Olympic Athletes,0,1,2,3
+23,IRI,Islamic Republic of Iran,0,1,2,3
+23,ISR,Israel,0,1,1,2
+23,TPE,Chinese Taipei,0,1,0,1
+23,MEX,Mexico,0,1,0,1
+23,PER,Peru,0,1,0,1
+23,MGL,Mongolia,0,0,2,2
+23,SLO,Slovenia,0,0,2,2
+23,ARG,Argentina,0,0,1,1
+23,COL,Colombia,0,0,1,1
+23,GHA,Ghana,0,0,1,1
+23,MAS,Malaysia,0,0,1,1
+23,PAK,Pakistan,0,0,1,1
+23,PHI,Philippines,0,0,1,1
+23,PUR,Puerto Rico,0,0,1,1
+23,QAT,Qatar,0,0,1,1
+23,SUR,Suriname,0,0,1,1
+23,THA,Thailand,0,0,1,1
+23,BAH,The Bahamas,0,0,1,1
+24,USA,United States,44,32,25,101
+24,RUS,Russian Federation,26,21,16,63
+24,GER,Germany,20,18,27,65
+24,CHN,People's Republic of China,16,22,12,50
+24,FRA,France,15,7,15,37
+24,ITA,Italy,13,10,12,35
+24,AUS,Australia,9,9,23,41
+24,CUB,Cuba,9,8,8,25
+24,UKR,Ukraine,9,2,12,23
+24,KOR,Republic of Korea,7,15,5,27
+24,POL,Poland,7,5,5,17
+24,HUN,Hungary,7,4,10,21
+24,ESP,Spain,5,6,6,17
+24,ROU,Romania,4,7,9,20
+24,NED,Netherlands,4,5,10,19
+24,GRE,Greece,4,4,0,8
+24,CZE,Czechia,4,3,4,11
+24,SUI,Switzerland,4,3,0,7
+24,DEN,Denmark,4,1,1,6
+24,TUR,Türkiye,4,1,1,6
+24,CAN,Canada,3,11,8,22
+24,BUL,Bulgaria,3,7,5,15
+24,JPN,Japan,3,6,5,14
+24,KAZ,Kazakhstan,3,4,4,11
+24,BRA,Brazil,3,3,9,15
+24,NZL,New Zealand,3,2,1,6
+24,RSA,South Africa,3,1,1,5
+24,IRL,Ireland,3,0,1,4
+24,SWE,Sweden,2,4,2,8
+24,NOR,Norway,2,2,3,7
+24,BEL,Belgium,2,2,2,6
+24,NGR,Nigeria,2,1,3,6
+24,PRK,Democratic People's Republic of Korea,2,1,2,5
+24,ALG,Algeria,2,0,1,3
+24,ETH,Ethiopia,2,0,1,3
+24,GBR,Great Britain,1,8,6,15
+24,BLR,Belarus,1,6,8,15
+24,KEN,Kenya,1,4,3,8
+24,JAM,Jamaica,1,3,2,6
+24,FIN,Finland,1,2,1,4
+24,INA,Indonesia,1,1,2,4
+24,SCG,Serbia and Montenegro,1,1,2,4
+24,IRI,Islamic Republic of Iran,1,1,1,3
+24,SVK,Slovakia,1,1,1,3
+24,ARM,Armenia,1,1,0,2
+24,CRO,Croatia,1,1,0,2
+24,POR,Portugal,1,0,1,2
+24,THA,Thailand,1,0,1,2
+24,BDI,Burundi,1,0,0,1
+24,CRC,Costa Rica,1,0,0,1
+24,ECU,Ecuador,1,0,0,1
+24,HKG,"Hong Kong, China",1,0,0,1
+24,SYR,Syrian Arab Republic,1,0,0,1
+24,ARG,Argentina,0,2,1,3
+24,NAM,Namibia,0,2,0,2
+24,SLO,Slovenia,0,2,0,2
+24,AUT,Austria,0,1,2,3
+24,MAS,Malaysia,0,1,1,2
+24,MDA,Republic of Moldova,0,1,1,2
+24,UZB,Uzbekistan,0,1,1,2
+24,AZE,Azerbaijan,0,1,0,1
+24,TPE,Chinese Taipei,0,1,0,1
+24,LAT,Latvia,0,1,0,1
+24,PHI,Philippines,0,1,0,1
+24,BAH,The Bahamas,0,1,0,1
+24,TGA,Tonga,0,1,0,1
+24,ZAM,Zambia,0,1,0,1
+24,GEO,Georgia,0,0,2,2
+24,MAR,Morocco,0,0,2,2
+24,TTO,Trinidad and Tobago,0,0,2,2
+24,IND,India,0,0,1,1
+24,ISR,Israel,0,0,1,1
+24,LTU,Lithuania,0,0,1,1
+24,MEX,Mexico,0,0,1,1
+24,MGL,Mongolia,0,0,1,1
+24,MOZ,Mozambique,0,0,1,1
+24,PUR,Puerto Rico,0,0,1,1
+24,TUN,Tunisia,0,0,1,1
+24,UGA,Uganda,0,0,1,1
+25,USA,United States,37,24,32,93
+25,RUS,Russian Federation,32,28,29,89
+25,CHN,People's Republic of China,28,16,14,58
+25,AUS,Australia,16,25,17,58
+25,GER,Germany,13,17,26,56
+25,FRA,France,13,14,11,38
+25,ITA,Italy,13,8,13,34
+25,NED,Netherlands,12,9,4,25
+25,CUB,Cuba,11,11,7,29
+25,GBR,Great Britain,11,10,7,28
+25,ROU,Romania,11,6,9,26
+25,KOR,Republic of Korea,8,10,10,28
+25,HUN,Hungary,8,6,3,17
+25,POL,Poland,6,5,3,14
+25,JPN,Japan,5,8,5,18
+25,BUL,Bulgaria,5,6,2,13
+25,GRE,Greece,4,6,3,13
+25,SWE,Sweden,4,5,3,12
+25,NOR,Norway,4,3,3,10
+25,ETH,Ethiopia,4,1,3,8
+25,UKR,Ukraine,3,10,10,23
+25,KAZ,Kazakhstan,3,4,0,7
+25,BLR,Belarus,3,3,11,17
+25,CAN,Canada,3,3,8,14
+25,ESP,Spain,3,3,5,11
+25,TUR,Türkiye,3,0,2,5
+25,IRI,Islamic Republic of Iran,3,0,1,4
+25,CZE,Czechia,2,3,3,8
+25,KEN,Kenya,2,3,2,7
+25,DEN,Denmark,2,3,1,6
+25,FIN,Finland,2,1,1,4
+25,AUT,Austria,2,1,0,3
+25,LTU,Lithuania,2,0,3,5
+25,AZE,Azerbaijan,2,0,1,3
+25,BAH,The Bahamas,2,0,1,3
+25,SLO,Slovenia,2,0,0,2
+25,SUI,Switzerland,1,6,2,9
+25,INA,Indonesia,1,3,2,6
+25,SVK,Slovakia,1,3,1,5
+25,MEX,Mexico,1,2,3,6
+25,NGR,Nigeria,1,2,0,3
+25,ALG,Algeria,1,1,3,5
+25,UZB,Uzbekistan,1,1,2,4
+25,LAT,Latvia,1,1,1,3
+25,SCG,Serbia and Montenegro,1,1,1,3
+25,NZL,New Zealand,1,0,3,4
+25,EST,Estonia,1,0,2,3
+25,THA,Thailand,1,0,2,3
+25,CRO,Croatia,1,0,1,2
+25,CMR,Cameroon,1,0,0,1
+25,COL,Colombia,1,0,0,1
+25,MOZ,Mozambique,1,0,0,1
+25,BRA,Brazil,0,6,6,12
+25,JAM,Jamaica,0,6,3,9
+25,BEL,Belgium,0,2,3,5
+25,RSA,South Africa,0,2,3,5
+25,ARG,Argentina,0,2,2,4
+25,TPE,Chinese Taipei,0,1,4,5
+25,MAR,Morocco,0,1,4,5
+25,PRK,Democratic People's Republic of Korea,0,1,3,4
+25,KSA,Kingdom of Saudi Arabia,0,1,1,2
+25,MDA,Republic of Moldova,0,1,1,2
+25,TTO,Trinidad and Tobago,0,1,1,2
+25,IRL,Ireland,0,1,0,1
+25,SRI,Sri Lanka,0,1,0,1
+25,URU,Uruguay,0,1,0,1
+25,VIE,Vietnam,0,1,0,1
+25,GEO,Georgia,0,0,6,6
+25,CRC,Costa Rica,0,0,2,2
+25,POR,Portugal,0,0,2,2
+25,ARM,Armenia,0,0,1,1
+25,BAR,Barbados,0,0,1,1
+25,CHI,Chile,0,0,1,1
+25,ISL,Iceland,0,0,1,1
+25,IND,India,0,0,1,1
+25,ISR,Israel,0,0,1,1
+25,KUW,Kuwait,0,0,1,1
+25,KGZ,Kyrgyzstan,0,0,1,1
+25,MKD,North Macedonia,0,0,1,1
+25,QAT,Qatar,0,0,1,1
+26,USA,United States,36,39,26,101
+26,CHN,People's Republic of China,32,17,14,63
+26,RUS,Russian Federation,28,26,36,90
+26,AUS,Australia,17,16,17,50
+26,JPN,Japan,16,9,12,37
+26,GER,Germany,13,16,20,49
+26,FRA,France,11,9,13,33
+26,ITA,Italy,10,11,11,32
+26,KOR,Republic of Korea,9,12,9,30
+26,GBR,Great Britain,9,9,12,30
+26,CUB,Cuba,9,7,11,27
+26,HUN,Hungary,8,6,3,17
+26,UKR,Ukraine,8,5,9,22
+26,ROU,Romania,8,5,6,19
+26,GRE,Greece,6,6,4,16
+26,BRA,Brazil,5,2,3,10
+26,NOR,Norway,5,0,1,6
+26,NED,Netherlands,4,9,9,22
+26,SWE,Sweden,4,2,1,7
+26,ESP,Spain,3,11,6,20
+26,CAN,Canada,3,6,3,12
+26,TUR,Türkiye,3,3,4,10
+26,POL,Poland,3,2,5,10
+26,NZL,New Zealand,3,2,0,5
+26,THA,Thailand,3,1,4,8
+26,BLR,Belarus,2,5,6,13
+26,AUT,Austria,2,4,1,7
+26,ETH,Ethiopia,2,3,2,7
+26,IRI,Islamic Republic of Iran,2,2,2,6
+26,SVK,Slovakia,2,2,2,6
+26,TPE,Chinese Taipei,2,2,1,5
+26,GEO,Georgia,2,2,0,4
+26,BUL,Bulgaria,2,1,9,12
+26,DEN,Denmark,2,1,5,8
+26,JAM,Jamaica,2,1,2,5
+26,UZB,Uzbekistan,2,1,2,5
+26,MAR,Morocco,2,1,0,3
+26,ARG,Argentina,2,0,4,6
+26,CHI,Chile,2,0,1,3
+26,KAZ,Kazakhstan,1,4,3,8
+26,KEN,Kenya,1,4,2,7
+26,CZE,Czechia,1,3,5,9
+26,RSA,South Africa,1,3,2,6
+26,CRO,Croatia,1,2,2,5
+26,LTU,Lithuania,1,2,0,3
+26,EGY,Egypt,1,1,3,5
+26,SUI,Switzerland,1,1,3,5
+26,INA,Indonesia,1,1,2,4
+26,ZIM,Zimbabwe,1,1,1,3
+26,AZE,Azerbaijan,1,0,4,5
+26,BEL,Belgium,1,0,2,3
+26,ISR,Israel,1,0,1,2
+26,BAH,The Bahamas,1,0,1,2
+26,CMR,Cameroon,1,0,0,1
+26,DOM,Dominican Republic,1,0,0,1
+26,UAE,United Arab Emirates,1,0,0,1
+26,PRK,Democratic People's Republic of Korea,0,4,1,5
+26,LAT,Latvia,0,4,0,4
+26,MEX,Mexico,0,3,1,4
+26,POR,Portugal,0,2,1,3
+26,FIN,Finland,0,2,0,2
+26,SCG,Serbia and Montenegro,0,2,0,2
+26,SLO,Slovenia,0,1,3,4
+26,EST,Estonia,0,1,2,3
+26,HKG,"Hong Kong, China",0,1,0,1
+26,IND,India,0,1,0,1
+26,PAR,Paraguay,0,1,0,1
+26,COL,Colombia,0,0,2,2
+26,NGR,Nigeria,0,0,2,2
+26,VEN,Venezuela,0,0,2,2
+26,ERI,Eritrea,0,0,1,1
+26,MGL,Mongolia,0,0,1,1
+26,SYR,Syrian Arab Republic,0,0,1,1
+26,TTO,Trinidad and Tobago,0,0,1,1
+53,CHN,People's Republic of China,48,22,30,100
+53,USA,United States,36,39,37,112
+53,RUS,Russian Federation,24,13,23,60
+53,GBR,Great Britain,19,13,19,51
+53,GER,Germany,16,11,14,41
+53,AUS,Australia,14,15,17,46
+53,KOR,Republic of Korea,13,11,8,32
+53,JPN,Japan,9,8,8,25
+53,ITA,Italy,8,9,10,27
+53,FRA,France,7,16,20,43
+53,NED,Netherlands,7,5,4,16
+53,UKR,Ukraine,7,4,11,22
+53,KEN,Kenya,6,4,6,16
+53,ESP,Spain,5,11,3,19
+53,JAM,Jamaica,5,4,2,11
+53,POL,Poland,4,5,2,11
+53,ETH,Ethiopia,4,2,1,7
+53,ROU,Romania,4,1,4,9
+53,CUB,Cuba,3,10,17,30
+53,CAN,Canada,3,9,8,20
+53,HUN,Hungary,3,5,2,10
+53,NOR,Norway,3,5,1,9
+53,BRA,Brazil,3,4,10,17
+53,BLR,Belarus,3,4,7,14
+53,CZE,Czechia,3,3,1,7
+53,SVK,Slovakia,3,3,0,6
+53,NZL,New Zealand,3,2,4,9
+53,GEO,Georgia,3,2,2,7
+53,KAZ,Kazakhstan,2,3,4,9
+53,DEN,Denmark,2,2,3,7
+53,PRK,Democratic People's Republic of Korea,2,2,2,6
+53,THA,Thailand,2,2,2,6
+53,MGL,Mongolia,2,2,0,4
+53,SUI,Switzerland,2,1,4,7
+53,ARG,Argentina,2,0,4,6
+53,MEX,Mexico,2,0,2,4
+53,BEL,Belgium,2,0,0,2
+53,ZIM,Zimbabwe,1,3,0,4
+53,SLO,Slovenia,1,2,2,5
+53,AZE,Azerbaijan,1,1,4,6
+53,INA,Indonesia,1,1,4,6
+53,BUL,Bulgaria,1,1,3,5
+53,TUR,Türkiye,1,1,3,5
+53,TPE,Chinese Taipei,1,1,2,4
+53,FIN,Finland,1,1,2,4
+53,LAT,Latvia,1,1,1,3
+53,DOM,Dominican Republic,1,1,0,2
+53,EST,Estonia,1,1,0,2
+53,POR,Portugal,1,1,0,2
+53,TTO,Trinidad and Tobago,1,1,0,2
+53,IND,India,1,0,2,3
+53,IRI,Islamic Republic of Iran,1,0,1,2
+53,CMR,Cameroon,1,0,0,1
+53,PAN,Panama,1,0,0,1
+53,TUN,Tunisia,1,0,0,1
+53,SWE,Sweden,0,4,1,5
+53,LTU,Lithuania,0,3,2,5
+53,NGR,Nigeria,0,3,2,5
+53,CRO,Croatia,0,2,3,5
+53,COL,Colombia,0,2,1,3
+53,GRE,Greece,0,2,1,3
+53,ARM,Armenia,0,1,4,5
+53,UZB,Uzbekistan,0,1,3,4
+53,AUT,Austria,0,1,2,3
+53,IRL,Ireland,0,1,2,3
+53,KGZ,Kyrgyzstan,0,1,2,3
+53,SRB,Serbia,0,1,2,3
+53,ALG,Algeria,0,1,1,2
+53,MAR,Morocco,0,1,1,2
+53,TJK,Tajikistan,0,1,1,2
+53,BAH,The Bahamas,0,1,1,2
+53,CHI,Chile,0,1,0,1
+53,ECU,Ecuador,0,1,0,1
+53,ISL,Iceland,0,1,0,1
+53,MAS,Malaysia,0,1,0,1
+53,SAM,Samoa,0,1,0,1
+53,SGP,Singapore,0,1,0,1
+53,RSA,South Africa,0,1,0,1
+53,SUD,Sudan,0,1,0,1
+53,VIE,Vietnam,0,1,0,1
+53,EGY,Egypt,0,0,2,2
+53,AFG,Afghanistan,0,0,1,1
+53,ISR,Israel,0,0,1,1
+53,MRI,Mauritius,0,0,1,1
+53,MDA,Republic of Moldova,0,0,1,1
+53,TOG,Togo,0,0,1,1
+53,VEN,Venezuela,0,0,1,1
+54,USA,United States,48,26,32,106
+54,CHN,People's Republic of China,39,31,22,92
+54,GBR,Great Britain,29,18,18,65
+54,RUS,Russian Federation,18,19,26,63
+54,KOR,Republic of Korea,13,9,9,31
+54,GER,Germany,11,20,13,44
+54,FRA,France,11,11,13,35
+54,AUS,Australia,8,15,12,35
+54,ITA,Italy,8,9,11,28
+54,HUN,Hungary,8,4,6,18
+54,JPN,Japan,7,14,17,38
+54,IRI,Islamic Republic of Iran,7,5,1,13
+54,NED,Netherlands,6,6,8,20
+54,NZL,New Zealand,6,2,5,13
+54,UKR,Ukraine,5,4,10,19
+54,CUB,Cuba,5,3,7,15
+54,ESP,Spain,4,10,6,20
+54,JAM,Jamaica,4,5,4,13
+54,CZE,Czechia,4,4,3,11
+54,RSA,South Africa,4,1,1,6
+54,PRK,Democratic People's Republic of Korea,4,0,3,7
+54,BRA,Brazil,3,5,9,17
+54,ETH,Ethiopia,3,3,2,8
+54,POL,Poland,3,2,6,11
+54,KAZ,Kazakhstan,3,1,7,11
+54,CRO,Croatia,3,1,2,6
+54,CAN,Canada,2,6,10,18
+54,KEN,Kenya,2,5,6,13
+54,BLR,Belarus,2,5,3,10
+54,DEN,Denmark,2,4,3,9
+54,ROU,Romania,2,4,1,7
+54,AZE,Azerbaijan,2,2,5,9
+54,SUI,Switzerland,2,2,0,4
+54,NOR,Norway,2,1,1,4
+54,LTU,Lithuania,2,0,3,5
+54,TUN,Tunisia,2,0,1,3
+54,SWE,Sweden,1,4,3,8
+54,COL,Colombia,1,3,5,9
+54,MEX,Mexico,1,3,4,8
+54,GEO,Georgia,1,2,3,6
+54,IRL,Ireland,1,1,4,6
+54,ARG,Argentina,1,1,2,4
+54,SRB,Serbia,1,1,2,4
+54,SLO,Slovenia,1,1,2,4
+54,TTO,Trinidad and Tobago,1,1,2,4
+54,TUR,Türkiye,1,1,1,3
+54,DOM,Dominican Republic,1,1,0,2
+54,TPE,Chinese Taipei,1,0,1,2
+54,LAT,Latvia,1,0,1,2
+54,ALG,Algeria,1,0,0,1
+54,BRN,Bahrain,1,0,0,1
+54,GRN,Grenada,1,0,0,1
+54,BAH,The Bahamas,1,0,0,1
+54,UGA,Uganda,1,0,0,1
+54,VEN,Venezuela,1,0,0,1
+54,EGY,Egypt,0,3,1,4
+54,IND,India,0,2,4,6
+54,MGL,Mongolia,0,2,3,5
+54,THA,Thailand,0,2,2,4
+54,BUL,Bulgaria,0,2,1,3
+54,FIN,Finland,0,2,1,3
+54,INA,Indonesia,0,2,1,3
+54,SVK,Slovakia,0,1,3,4
+54,BEL,Belgium,0,1,2,3
+54,ARM,Armenia,0,1,1,2
+54,EST,Estonia,0,1,1,2
+54,MAS,Malaysia,0,1,1,2
+54,PUR,Puerto Rico,0,1,1,2
+54,QAT,Qatar,0,1,1,2
+54,BOT,Botswana,0,1,0,1
+54,CYP,Cyprus,0,1,0,1
+54,GAB,Gabon,0,1,0,1
+54,GUA,Guatemala,0,1,0,1
+54,MNE,Montenegro,0,1,0,1
+54,POR,Portugal,0,1,0,1
+54,UZB,Uzbekistan,0,0,3,3
+54,GRE,Greece,0,0,2,2
+54,SGP,Singapore,0,0,2,2
+54,AFG,Afghanistan,0,0,1,1
+54,CMR,Cameroon,0,0,1,1
+54,HKG,"Hong Kong, China",0,0,1,1
+54,KSA,Kingdom of Saudi Arabia,0,0,1,1
+54,KUW,Kuwait,0,0,1,1
+54,MAR,Morocco,0,0,1,1
+54,TJK,Tajikistan,0,0,1,1
+54,VIE,Vietnam,0,0,1,1
+59,USA,United States,46,37,38,121
+59,GBR,Great Britain,27,23,17,67
+59,CHN,People's Republic of China,26,18,26,70
+59,RUS,Russian Federation,19,17,20,56
+59,GER,Germany,17,10,15,42
+59,JPN,Japan,12,8,21,41
+59,FRA,France,10,18,14,42
+59,KOR,Republic of Korea,9,3,9,21
+59,ITA,Italy,8,12,8,28
+59,AUS,Australia,8,11,10,29
+59,NED,Netherlands,8,7,4,19
+59,HUN,Hungary,8,3,4,15
+59,BRA,Brazil,7,6,6,19
+59,ESP,Spain,7,4,6,17
+59,KEN,Kenya,6,6,1,13
+59,JAM,Jamaica,6,3,2,11
+59,CRO,Croatia,5,3,2,10
+59,CUB,Cuba,5,2,4,11
+59,NZL,New Zealand,4,9,5,18
+59,CAN,Canada,4,3,15,22
+59,UZB,Uzbekistan,4,2,7,13
+59,COL,Colombia,3,2,3,8
+59,SUI,Switzerland,3,2,2,7
+59,IRI,Islamic Republic of Iran,3,1,4,8
+59,GRE,Greece,3,1,2,6
+59,ARG,Argentina,3,1,0,4
+59,DEN,Denmark,2,6,7,15
+59,SWE,Sweden,2,6,3,11
+59,RSA,South Africa,2,6,2,10
+59,KAZ,Kazakhstan,2,5,10,17
+59,UKR,Ukraine,2,5,4,11
+59,SRB,Serbia,2,4,2,8
+59,POL,Poland,2,3,6,11
+59,PRK,Democratic People's Republic of Korea,2,3,2,7
+59,BEL,Belgium,2,2,2,6
+59,THA,Thailand,2,2,2,6
+59,SVK,Slovakia,2,2,0,4
+59,GEO,Georgia,2,1,4,7
+59,AZE,Azerbaijan,1,7,10,18
+59,BLR,Belarus,1,4,4,9
+59,TUR,Türkiye,1,3,4,8
+59,ARM,Armenia,1,3,0,4
+59,CZE,Czechia,1,2,7,10
+59,ETH,Ethiopia,1,2,5,8
+59,SLO,Slovenia,1,2,1,4
+59,INA,Indonesia,1,2,0,3
+59,ROU,Romania,1,1,2,4
+59,BRN,Bahrain,1,1,0,2
+59,VIE,Vietnam,1,1,0,2
+59,TPE,Chinese Taipei,1,0,2,3
+59,CIV,Côte d'Ivoire,1,0,1,2
+59,IOA,Independent Olympic Athletes,1,0,1,2
+59,BAH,The Bahamas,1,0,1,2
+59,FIJ,Fiji,1,0,0,1
+59,JOR,Jordan,1,0,0,1
+59,KOS,Kosovo,1,0,0,1
+59,PUR,Puerto Rico,1,0,0,1
+59,SGP,Singapore,1,0,0,1
+59,TJK,Tajikistan,1,0,0,1
+59,MAS,Malaysia,0,4,1,5
+59,MEX,Mexico,0,3,2,5
+59,VEN,Venezuela,0,2,1,3
+59,ALG,Algeria,0,2,0,2
+59,IRL,Ireland,0,2,0,2
+59,LTU,Lithuania,0,1,3,4
+59,BUL,Bulgaria,0,1,2,3
+59,IND,India,0,1,1,2
+59,MGL,Mongolia,0,1,1,2
+59,BDI,Burundi,0,1,0,1
+59,GRN,Grenada,0,1,0,1
+59,NIG,Niger,0,1,0,1
+59,PHI,Philippines,0,1,0,1
+59,QAT,Qatar,0,1,0,1
+59,NOR,Norway,0,0,4,4
+59,EGY,Egypt,0,0,3,3
+59,TUN,Tunisia,0,0,3,3
+59,ISR,Israel,0,0,2,2
+59,AUT,Austria,0,0,1,1
+59,DOM,Dominican Republic,0,0,1,1
+59,EST,Estonia,0,0,1,1
+59,FIN,Finland,0,0,1,1
+59,MAR,Morocco,0,0,1,1
+59,NGR,Nigeria,0,0,1,1
+59,POR,Portugal,0,0,1,1
+59,TTO,Trinidad and Tobago,0,0,1,1
+59,UAE,United Arab Emirates,0,0,1,1
+61,USA,United States,39,41,33,113
+61,CHN,People's Republic of China,38,32,19,89
+61,JPN,Japan,27,14,17,58
+61,GBR,Great Britain,22,20,22,64
+61,ROC,ROC,20,28,23,71
+61,AUS,Australia,17,7,22,46
+61,NED,Netherlands,10,12,14,36
+61,FRA,France,10,12,11,33
+61,GER,Germany,10,11,16,37
+61,ITA,Italy,10,10,20,40
+61,CAN,Canada,7,7,10,24
+61,BRA,Brazil,7,6,8,21
+61,NZL,New Zealand,7,6,7,20
+61,CUB,Cuba,7,3,5,15
+61,HUN,Hungary,6,7,7,20
+61,KOR,Republic of Korea,6,4,10,20
+61,POL,Poland,4,5,5,14
+61,CZE,Czechia,4,4,3,11
+61,KEN,Kenya,4,4,2,10
+61,NOR,Norway,4,2,2,8
+61,JAM,Jamaica,4,1,4,9
+61,ESP,Spain,3,8,6,17
+61,SWE,Sweden,3,6,0,9
+61,SUI,Switzerland,3,4,6,13
+61,DEN,Denmark,3,4,4,11
+61,CRO,Croatia,3,3,3,9
+61,IRI,Islamic Republic of Iran,3,2,2,7
+61,SRB,Serbia,3,1,4,8
+61,BEL,Belgium,3,1,3,7
+61,BUL,Bulgaria,3,1,2,6
+61,SLO,Slovenia,3,1,1,5
+61,UZB,Uzbekistan,3,0,2,5
+61,GEO,Georgia,2,5,1,8
+61,TPE,Chinese Taipei,2,4,6,12
+61,TUR,Türkiye,2,2,9,13
+61,GRE,Greece,2,1,1,4
+61,UGA,Uganda,2,1,1,4
+61,ECU,Ecuador,2,1,0,3
+61,IRL,Ireland,2,0,2,4
+61,ISR,Israel,2,0,2,4
+61,QAT,Qatar,2,0,1,3
+61,KOS,Kosovo,2,0,0,2
+61,BAH,The Bahamas,2,0,0,2
+61,UKR,Ukraine,1,6,12,19
+61,BLR,Belarus,1,3,3,7
+61,ROU,Romania,1,3,0,4
+61,VEN,Venezuela,1,3,0,4
+61,IND,India,1,2,4,7
+61,HKG,"Hong Kong, China",1,2,3,6
+61,PHI,Philippines,1,2,1,4
+61,SVK,Slovakia,1,2,1,4
+61,RSA,South Africa,1,2,0,3
+61,AUT,Austria,1,1,5,7
+61,EGY,Egypt,1,1,4,6
+61,INA,Indonesia,1,1,3,5
+61,ETH,Ethiopia,1,1,2,4
+61,POR,Portugal,1,1,2,4
+61,TUN,Tunisia,1,1,0,2
+61,EST,Estonia,1,0,1,2
+61,FIJ,Fiji,1,0,1,2
+61,LAT,Latvia,1,0,1,2
+61,THA,Thailand,1,0,1,2
+61,BER,Bermuda,1,0,0,1
+61,MAR,Morocco,1,0,0,1
+61,PUR,Puerto Rico,1,0,0,1
+61,COL,Colombia,0,4,1,5
+61,AZE,Azerbaijan,0,3,4,7
+61,DOM,Dominican Republic,0,3,2,5
+61,ARM,Armenia,0,2,2,4
+61,KGZ,Kyrgyzstan,0,2,1,3
+61,MGL,Mongolia,0,1,3,4
+61,ARG,Argentina,0,1,2,3
+61,SMR,San Marino,0,1,2,3
+61,JOR,Jordan,0,1,1,2
+61,MAS,Malaysia,0,1,1,2
+61,NGR,Nigeria,0,1,1,2
+61,BRN,Bahrain,0,1,0,1
+61,KSA,Kingdom of Saudi Arabia,0,1,0,1
+61,LTU,Lithuania,0,1,0,1
+61,NAM,Namibia,0,1,0,1
+61,MKD,North Macedonia,0,1,0,1
+61,TKM,Turkmenistan,0,1,0,1
+61,KAZ,Kazakhstan,0,0,8,8
+61,MEX,Mexico,0,0,4,4
+61,FIN,Finland,0,0,2,2
+61,BOT,Botswana,0,0,1,1
+61,BUR,Burkina Faso,0,0,1,1
+61,CIV,Côte d'Ivoire,0,0,1,1
+61,GHA,Ghana,0,0,1,1
+61,GRN,Grenada,0,0,1,1
+61,KUW,Kuwait,0,0,1,1
+61,MDA,Republic of Moldova,0,0,1,1
+61,SYR,Syrian Arab Republic,0,0,1,1
+63,USA,United States,40,44,42,126
+63,CHN,People's Republic of China,40,27,24,91
+63,JPN,Japan,20,12,13,45
+63,AUS,Australia,18,19,16,53
+63,FRA,France,16,26,22,64
+63,NED,Netherlands,15,7,12,34
+63,GBR,Great Britain,14,22,29,65
+63,KOR,Republic of Korea,13,9,10,32
+63,ITA,Italy,12,13,15,40
+63,GER,Germany,12,13,8,33
+63,NZL,New Zealand,10,7,3,20
+63,CAN,Canada,9,7,11,27
+63,UZB,Uzbekistan,8,2,3,13
+63,HUN,Hungary,6,7,6,19
+63,ESP,Spain,5,4,9,18
+63,SWE,Sweden,4,4,3,11
+63,KEN,Kenya,4,2,5,11
+63,NOR,Norway,4,1,3,8
+63,IRL,Ireland,4,0,3,7
+63,BRA,Brazil,3,7,10,20
+63,IRI,Islamic Republic of Iran,3,6,3,12
+63,UKR,Ukraine,3,5,4,12
+63,ROU,Romania,3,4,2,9
+63,GEO,Georgia,3,3,1,7
+63,BEL,Belgium,3,1,6,10
+63,BUL,Bulgaria,3,1,3,7
+63,SRB,Serbia,3,1,1,5
+63,CZE,Czechia,3,0,2,5
+63,DEN,Denmark,2,2,5,9
+63,AZE,Azerbaijan,2,2,3,7
+63,CRO,Croatia,2,2,3,7
+63,CUB,Cuba,2,1,6,9
+63,BRN,Bahrain,2,1,1,4
+63,SLO,Slovenia,2,1,0,3
+63,TPE,Chinese Taipei,2,0,5,7
+63,AUT,Austria,2,0,3,5
+63,HKG,"Hong Kong, China",2,0,2,4
+63,PHI,Philippines,2,0,2,4
+63,ALG,Algeria,2,0,1,3
+63,INA,Indonesia,2,0,1,3
+63,ISR,Israel,1,5,1,7
+63,POL,Poland,1,4,5,10
+63,KAZ,Kazakhstan,1,3,3,7
+63,JAM,Jamaica,1,3,2,6
+63,RSA,South Africa,1,3,2,6
+63,THA,Thailand,1,3,2,6
+63,AIN,Individual Neutral Athletes,1,3,1,5
+63,ETH,Ethiopia,1,3,0,4
+63,SUI,Switzerland,1,2,5,8
+63,ECU,Ecuador,1,2,2,5
+63,POR,Portugal,1,2,1,4
+63,GRE,Greece,1,1,6,8
+63,ARG,Argentina,1,1,1,3
+63,EGY,Egypt,1,1,1,3
+63,TUN,Tunisia,1,1,1,3
+63,BOT,Botswana,1,1,0,2
+63,CHI,Chile,1,1,0,2
+63,LCA,Saint Lucia,1,1,0,2
+63,UGA,Uganda,1,1,0,2
+63,DOM,Dominican Republic,1,0,2,3
+63,GUA,Guatemala,1,0,1,2
+63,MAR,Morocco,1,0,1,2
+63,DMA,Dominica,1,0,0,1
+63,PAK,Pakistan,1,0,0,1
+63,TUR,Türkiye,0,3,5,8
+63,MEX,Mexico,0,3,2,5
+63,ARM,Armenia,0,3,1,4
+63,COL,Colombia,0,3,1,4
+63,PRK,Democratic People's Republic of Korea,0,2,4,6
+63,KGZ,Kyrgyzstan,0,2,4,6
+63,LTU,Lithuania,0,2,2,4
+63,IND,India,0,1,5,6
+63,MDA,Republic of Moldova,0,1,3,4
+63,KOS,Kosovo,0,1,1,2
+63,CYP,Cyprus,0,1,0,1
+63,FIJ,Fiji,0,1,0,1
+63,JOR,Jordan,0,1,0,1
+63,MGL,Mongolia,0,1,0,1
+63,PAN,Panama,0,1,0,1
+63,TJK,Tajikistan,0,0,3,3
+63,ALB,Albania,0,0,2,2
+63,GRN,Grenada,0,0,2,2
+63,MAS,Malaysia,0,0,2,2
+63,PUR,Puerto Rico,0,0,2,2
+63,CPV,Cabo Verde,0,0,1,1
+63,CIV,Côte d'Ivoire,0,0,1,1
+63,PER,Peru,0,0,1,1
+63,QAT,Qatar,0,0,1,1
+63,SGP,Singapore,0,0,1,1
+63,SVK,Slovakia,0,0,1,1
+63,ZAM,Zambia,0,0,1,1
+63,EOR,Équipe Olympique des Réfugies,0,0,1,1
+29,NOR,Norway,4,7,6,17
+29,FIN,Finland,4,4,3,11
+29,AUT,Austria,2,1,0,3
+29,SUI,Switzerland,2,0,1,3
+29,USA,United States,1,2,1,4
+29,GBR,Great Britain,1,1,2,4
+29,SWE,Sweden,1,1,0,2
+29,CAN,Canada,1,0,0,1
+29,MIX,Mixed team,1,0,0,1
+29,FRA,France,0,0,3,3
+29,BEL,Belgium,0,0,1,1
+30,NOR,Norway,6,4,5,15
+30,USA,United States,2,2,2,6
+30,SWE,Sweden,2,2,1,5
+30,FIN,Finland,2,1,1,4
+30,CAN,Canada,1,0,0,1
+30,FRA,France,1,0,0,1
+30,AUT,Austria,0,3,1,4
+30,BEL,Belgium,0,0,1,1
+30,TCH,Czechoslovakia,0,0,1,1
+30,GER,Germany,0,0,1,1
+30,GBR,Great Britain,0,0,1,1
+30,SUI,Switzerland,0,0,1,1
+31,USA,United States,6,4,2,12
+31,NOR,Norway,3,4,3,10
+31,SWE,Sweden,1,2,0,3
+31,CAN,Canada,1,1,5,7
+31,FIN,Finland,1,1,1,3
+31,AUT,Austria,1,1,0,2
+31,FRA,France,1,0,0,1
+31,SUI,Switzerland,0,1,0,1
+31,GER,Germany,0,0,2,2
+31,HUN,Hungary,0,0,1,1
+32,NOR,Norway,7,5,3,15
+32,GER,Germany,3,3,0,6
+32,SWE,Sweden,2,2,3,7
+32,FIN,Finland,1,2,3,6
+32,SUI,Switzerland,1,2,0,3
+32,AUT,Austria,1,1,2,4
+32,GBR,Great Britain,1,1,1,3
+32,USA,United States,1,0,3,4
+32,CAN,Canada,0,1,0,1
+32,FRA,France,0,0,1,1
+32,HUN,Hungary,0,0,1,1
+33,NOR,Norway,4,3,3,10
+33,SWE,Sweden,4,3,3,10
+33,SUI,Switzerland,3,4,3,10
+33,USA,United States,3,4,2,9
+33,FRA,France,2,1,2,5
+33,CAN,Canada,2,0,1,3
+33,AUT,Austria,1,3,4,8
+33,FIN,Finland,1,3,2,6
+33,BEL,Belgium,1,1,0,2
+33,ITA,Italy,1,0,0,1
+33,TCH,Czechoslovakia,0,1,0,1
+33,HUN,Hungary,0,1,0,1
+33,GBR,Great Britain,0,0,2,2
+34,NOR,Norway,7,3,6,16
+34,USA,United States,4,6,1,11
+34,FIN,Finland,3,4,2,9
+34,GER,Germany,3,2,2,7
+34,AUT,Austria,2,4,2,8
+34,CAN,Canada,1,0,1,2
+34,ITA,Italy,1,0,1,2
+34,GBR,Great Britain,1,0,0,1
+34,NED,Netherlands,0,3,0,3
+34,SWE,Sweden,0,0,4,4
+34,SUI,Switzerland,0,0,2,2
+34,FRA,France,0,0,1,1
+34,HUN,Hungary,0,0,1,1
+35,URS,Soviet Union,7,3,6,16
+35,AUT,Austria,4,3,4,11
+35,FIN,Finland,3,3,1,7
+35,SUI,Switzerland,3,2,1,6
+35,SWE,Sweden,2,4,4,10
+35,USA,United States,2,3,2,7
+35,NOR,Norway,2,1,1,4
+35,ITA,Italy,1,2,0,3
+35,GER,Germany,1,0,1,2
+35,CAN,Canada,0,1,2,3
+35,JPN,Japan,0,1,0,1
+35,HUN,Hungary,0,0,1,1
+35,POL,Poland,0,0,1,1
+36,URS,Soviet Union,7,5,9,21
+36,GER,Germany,4,3,1,8
+36,USA,United States,3,4,3,10
+36,NOR,Norway,3,3,0,6
+36,SWE,Sweden,3,2,2,7
+36,FIN,Finland,2,3,3,8
+36,CAN,Canada,2,1,1,4
+36,SUI,Switzerland,2,0,0,2
+36,AUT,Austria,1,2,3,6
+36,FRA,France,1,0,2,3
+36,NED,Netherlands,0,1,1,2
+36,POL,Poland,0,1,1,2
+36,TCH,Czechoslovakia,0,1,0,1
+36,ITA,Italy,0,0,1,1
+37,URS,Soviet Union,11,8,6,25
+37,AUT,Austria,4,5,3,12
+37,NOR,Norway,3,6,6,15
+37,FIN,Finland,3,4,3,10
+37,FRA,France,3,4,0,7
+37,GER,Germany,3,3,3,9
+37,SWE,Sweden,3,3,1,7
+37,USA,United States,1,2,4,7
+37,CAN,Canada,1,1,1,3
+37,NED,Netherlands,1,1,0,2
+37,GBR,Great Britain,1,0,0,1
+37,ITA,Italy,0,1,3,4
+37,PRK,Democratic People's Republic of Korea,0,1,0,1
+37,TCH,Czechoslovakia,0,0,1,1
+38,NOR,Norway,6,6,2,14
+38,URS,Soviet Union,5,5,3,13
+38,FRA,France,4,3,2,9
+38,ITA,Italy,4,0,0,4
+38,AUT,Austria,3,4,4,11
+38,NED,Netherlands,3,3,3,9
+38,SWE,Sweden,3,2,3,8
+38,FRG,West Germany,2,2,3,7
+38,USA,United States,1,5,1,7
+38,GDR,East Germany,1,2,2,5
+38,FIN,Finland,1,2,2,5
+38,TCH,Czechoslovakia,1,2,1,4
+38,CAN,Canada,1,1,1,3
+38,SUI,Switzerland,0,2,4,6
+38,ROU,Romania,0,0,1,1
+39,URS,Soviet Union,8,5,3,16
+39,GDR,East Germany,4,3,7,14
+39,SUI,Switzerland,4,3,3,10
+39,NED,Netherlands,4,3,2,9
+39,USA,United States,3,2,3,8
+39,FRG,West Germany,3,1,1,5
+39,NOR,Norway,2,5,5,12
+39,ITA,Italy,2,2,1,5
+39,AUT,Austria,1,2,2,5
+39,SWE,Sweden,1,1,2,4
+39,JPN,Japan,1,1,1,3
+39,TCH,Czechoslovakia,1,0,2,3
+39,POL,Poland,1,0,0,1
+39,ESP,Spain,1,0,0,1
+39,FIN,Finland,0,4,1,5
+39,FRA,France,0,1,2,3
+39,CAN,Canada,0,1,0,1
+40,URS,Soviet Union,13,6,8,27
+40,GDR,East Germany,7,5,7,19
+40,USA,United States,3,3,4,10
+40,NOR,Norway,3,3,1,7
+40,FRG,West Germany,2,5,3,10
+40,FIN,Finland,2,4,1,7
+40,AUT,Austria,2,2,2,6
+40,SUI,Switzerland,1,3,1,5
+40,NED,Netherlands,1,2,3,6
+40,ITA,Italy,1,2,1,4
+40,CAN,Canada,1,1,1,3
+40,GBR,Great Britain,1,0,0,1
+40,TCH,Czechoslovakia,0,1,0,1
+40,LIE,Liechtenstein,0,0,2,2
+40,SWE,Sweden,0,0,2,2
+40,FRA,France,0,0,1,1
+41,URS,Soviet Union,10,6,6,22
+41,GDR,East Germany,9,7,7,23
+41,USA,United States,6,4,2,12
+41,AUT,Austria,3,2,2,7
+41,SWE,Sweden,3,0,1,4
+41,LIE,Liechtenstein,2,2,0,4
+41,FIN,Finland,1,5,3,9
+41,NOR,Norway,1,3,6,10
+41,NED,Netherlands,1,2,1,4
+41,SUI,Switzerland,1,1,3,5
+41,GBR,Great Britain,1,0,0,1
+41,FRG,West Germany,0,2,3,5
+41,ITA,Italy,0,2,0,2
+41,CAN,Canada,0,1,1,2
+41,HUN,Hungary,0,1,0,1
+41,JPN,Japan,0,1,0,1
+41,BUL,Bulgaria,0,0,1,1
+41,TCH,Czechoslovakia,0,0,1,1
+41,FRA,France,0,0,1,1
+42,GDR,East Germany,9,9,6,24
+42,URS,Soviet Union,6,10,9,25
+42,USA,United States,4,4,0,8
+42,FIN,Finland,4,3,6,13
+42,SWE,Sweden,4,2,2,8
+42,NOR,Norway,3,2,4,9
+42,SUI,Switzerland,2,2,1,5
+42,CAN,Canada,2,1,1,4
+42,FRG,West Germany,2,1,1,4
+42,ITA,Italy,2,0,0,2
+42,GBR,Great Britain,1,0,0,1
+42,TCH,Czechoslovakia,0,2,4,6
+42,FRA,France,0,1,2,3
+42,JPN,Japan,0,1,0,1
+42,YUG,Yugoslavia,0,1,0,1
+42,LIE,Liechtenstein,0,0,2,2
+42,AUT,Austria,0,0,1,1
+43,URS,Soviet Union,11,9,9,29
+43,GDR,East Germany,9,10,6,25
+43,SUI,Switzerland,5,5,5,15
+43,FIN,Finland,4,1,2,7
+43,SWE,Sweden,4,0,2,6
+43,AUT,Austria,3,5,2,10
+43,NED,Netherlands,3,2,2,7
+43,FRG,West Germany,2,4,2,8
+43,USA,United States,2,1,3,6
+43,ITA,Italy,2,1,2,5
+43,FRA,France,1,0,1,2
+43,NOR,Norway,0,3,2,5
+43,CAN,Canada,0,2,3,5
+43,YUG,Yugoslavia,0,2,1,3
+43,TCH,Czechoslovakia,0,1,2,3
+43,JPN,Japan,0,0,1,1
+43,LIE,Liechtenstein,0,0,1,1
+44,GER,Germany,10,10,6,26
+44,EUN,Unified Team,9,6,8,23
+44,NOR,Norway,9,6,5,20
+44,AUT,Austria,6,7,8,21
+44,USA,United States,5,4,2,11
+44,ITA,Italy,4,6,4,14
+44,FRA,France,3,5,1,9
+44,FIN,Finland,3,1,3,7
+44,CAN,Canada,2,3,2,7
+44,KOR,Republic of Korea,2,1,1,4
+44,JPN,Japan,1,2,4,7
+44,NED,Netherlands,1,1,2,4
+44,SWE,Sweden,1,0,3,4
+44,SUI,Switzerland,1,0,2,3
+44,CHN,People's Republic of China,0,3,0,3
+44,LUX,Luxembourg,0,2,0,2
+44,NZL,New Zealand,0,1,0,1
+44,TCH,Czechoslovakia,0,0,3,3
+44,PRK,Democratic People's Republic of Korea,0,0,1,1
+44,ESP,Spain,0,0,1,1
+45,RUS,Russian Federation,11,8,4,23
+45,NOR,Norway,10,11,5,26
+45,GER,Germany,9,7,8,24
+45,ITA,Italy,7,5,8,20
+45,USA,United States,6,5,2,13
+45,KOR,Republic of Korea,4,1,1,6
+45,CAN,Canada,3,6,4,13
+45,SUI,Switzerland,3,4,2,9
+45,AUT,Austria,2,3,4,9
+45,SWE,Sweden,2,1,0,3
+45,JPN,Japan,1,2,2,5
+45,KAZ,Kazakhstan,1,2,0,3
+45,UKR,Ukraine,1,0,1,2
+45,UZB,Uzbekistan,1,0,0,1
+45,BLR,Belarus,0,2,0,2
+45,FIN,Finland,0,1,5,6
+45,FRA,France,0,1,4,5
+45,NED,Netherlands,0,1,3,4
+45,CHN,People's Republic of China,0,1,2,3
+45,SLO,Slovenia,0,0,3,3
+45,GBR,Great Britain,0,0,2,2
+45,AUS,Australia,0,0,1,1
+46,GER,Germany,12,9,8,29
+46,NOR,Norway,10,10,5,25
+46,RUS,Russian Federation,9,6,3,18
+46,CAN,Canada,6,5,4,15
+46,USA,United States,6,3,4,13
+46,NED,Netherlands,5,4,2,11
+46,JPN,Japan,5,1,4,10
+46,AUT,Austria,3,5,9,17
+46,KOR,Republic of Korea,3,1,2,6
+46,ITA,Italy,2,6,2,10
+46,FIN,Finland,2,4,6,12
+46,SUI,Switzerland,2,2,3,7
+46,FRA,France,2,1,5,8
+46,CZE,Czechia,1,1,1,3
+46,BUL,Bulgaria,1,0,0,1
+46,CHN,People's Republic of China,0,6,2,8
+46,SWE,Sweden,0,2,1,3
+46,DEN,Denmark,0,1,0,1
+46,UKR,Ukraine,0,1,0,1
+46,BLR,Belarus,0,0,2,2
+46,KAZ,Kazakhstan,0,0,2,2
+46,AUS,Australia,0,0,1,1
+46,BEL,Belgium,0,0,1,1
+46,GBR,Great Britain,0,0,1,1
+47,NOR,Norway,13,5,7,25
+47,GER,Germany,12,16,8,36
+47,USA,United States,10,13,11,34
+47,CAN,Canada,7,3,7,17
+47,RUS,Russian Federation,5,4,4,13
+47,FRA,France,4,5,2,11
+47,ITA,Italy,4,4,5,13
+47,FIN,Finland,4,2,1,7
+47,NED,Netherlands,3,5,0,8
+47,AUT,Austria,3,4,10,17
+47,SUI,Switzerland,3,2,6,11
+47,CRO,Croatia,3,1,0,4
+47,CHN,People's Republic of China,2,2,4,8
+47,KOR,Republic of Korea,2,2,0,4
+47,AUS,Australia,2,0,0,2
+47,CZE,Czechia,1,2,0,3
+47,EST,Estonia,1,1,1,3
+47,GBR,Great Britain,1,0,1,2
+47,SWE,Sweden,0,2,5,7
+47,BUL,Bulgaria,0,1,2,3
+47,JPN,Japan,0,1,1,2
+47,POL,Poland,0,1,1,2
+47,BLR,Belarus,0,0,1,1
+47,SLO,Slovenia,0,0,1,1
+49,GER,Germany,11,12,6,29
+49,USA,United States,9,9,7,25
+49,AUT,Austria,9,7,7,23
+49,RUS,Russian Federation,8,6,8,22
+49,CAN,Canada,7,10,7,24
+49,SWE,Sweden,7,2,5,14
+49,KOR,Republic of Korea,6,3,2,11
+49,SUI,Switzerland,5,4,5,14
+49,ITA,Italy,5,0,6,11
+49,FRA,France,3,2,4,9
+49,NED,Netherlands,3,2,4,9
+49,EST,Estonia,3,0,0,3
+49,NOR,Norway,2,8,9,19
+49,CHN,People's Republic of China,2,4,5,11
+49,CZE,Czechia,1,2,1,4
+49,CRO,Croatia,1,2,0,3
+49,AUS,Australia,1,0,1,2
+49,JPN,Japan,1,0,0,1
+49,FIN,Finland,0,6,3,9
+49,POL,Poland,0,1,1,2
+49,BLR,Belarus,0,1,0,1
+49,BUL,Bulgaria,0,1,0,1
+49,GBR,Great Britain,0,1,0,1
+49,SVK,Slovakia,0,1,0,1
+49,UKR,Ukraine,0,0,2,2
+49,LAT,Latvia,0,0,1,1
+57,CAN,Canada,14,7,5,26
+57,GER,Germany,10,13,7,30
+57,USA,United States,9,15,13,37
+57,NOR,Norway,9,8,6,23
+57,KOR,Republic of Korea,6,6,2,14
+57,SUI,Switzerland,6,0,3,9
+57,SWE,Sweden,5,2,5,12
+57,CHN,People's Republic of China,5,2,4,11
+57,AUT,Austria,4,6,7,17
+57,NED,Netherlands,4,1,3,8
+57,FRA,France,3,2,6,11
+57,RUS,Russian Federation,2,5,6,13
+57,AUS,Australia,2,1,0,3
+57,CZE,Czechia,2,0,4,6
+57,POL,Poland,1,3,2,6
+57,SVK,Slovakia,1,2,0,3
+57,ITA,Italy,1,1,3,5
+57,BLR,Belarus,1,1,1,3
+57,GBR,Great Britain,1,0,0,1
+57,JPN,Japan,0,3,2,5
+57,CRO,Croatia,0,2,1,3
+57,SLO,Slovenia,0,2,1,3
+57,LAT,Latvia,0,2,0,2
+57,FIN,Finland,0,1,4,5
+57,EST,Estonia,0,1,0,1
+57,KAZ,Kazakhstan,0,1,0,1
+58,NOR,Norway,11,6,10,27
+58,RUS,Russian Federation,10,10,9,29
+58,CAN,Canada,10,10,5,25
+58,USA,United States,9,9,10,28
+58,GER,Germany,9,5,5,19
+58,NED,Netherlands,8,7,9,24
+58,SUI,Switzerland,7,2,2,11
+58,BLR,Belarus,5,0,1,6
+58,AUT,Austria,4,9,4,17
+58,FRA,France,4,4,7,15
+58,POL,Poland,4,1,1,6
+58,CHN,People's Republic of China,3,4,2,9
+58,KOR,Republic of Korea,3,3,2,8
+58,SWE,Sweden,2,7,6,15
+58,CZE,Czechia,2,4,3,9
+58,SLO,Slovenia,2,2,4,8
+58,JPN,Japan,1,4,3,8
+58,FIN,Finland,1,3,1,5
+58,GBR,Great Britain,1,1,3,5
+58,LAT,Latvia,1,1,3,5
+58,UKR,Ukraine,1,0,1,2
+58,SVK,Slovakia,1,0,0,1
+58,ITA,Italy,0,2,6,8
+58,AUS,Australia,0,2,1,3
+58,CRO,Croatia,0,1,0,1
+58,KAZ,Kazakhstan,0,0,1,1
+60,NOR,Norway,14,14,11,39
+60,GER,Germany,14,10,7,31
+60,CAN,Canada,11,8,10,29
+60,USA,United States,9,8,6,23
+60,NED,Netherlands,8,6,6,20
+60,SWE,Sweden,7,6,1,14
+60,KOR,Republic of Korea,5,8,4,17
+60,SUI,Switzerland,5,6,4,15
+60,FRA,France,5,4,6,15
+60,AUT,Austria,5,3,6,14
+60,JPN,Japan,4,5,4,13
+60,ITA,Italy,3,2,5,10
+60,ROC,ROC,2,6,9,17
+60,CZE,Czechia,2,2,3,7
+60,BLR,Belarus,2,1,0,3
+60,CHN,People's Republic of China,1,6,2,9
+60,SVK,Slovakia,1,2,0,3
+60,FIN,Finland,1,1,4,6
+60,GBR,Great Britain,1,0,4,5
+60,POL,Poland,1,0,1,2
+60,HUN,Hungary,1,0,0,1
+60,UKR,Ukraine,1,0,0,1
+60,AUS,Australia,0,2,1,3
+60,SLO,Slovenia,0,1,1,2
+60,BEL,Belgium,0,1,0,1
+60,NZL,New Zealand,0,0,2,2
+60,ESP,Spain,0,0,2,2
+60,KAZ,Kazakhstan,0,0,1,1
+60,LAT,Latvia,0,0,1,1
+60,LIE,Liechtenstein,0,0,1,1
+62,NOR,Norway,16,8,13,37
+62,GER,Germany,12,10,5,27
+62,USA,United States,9,9,7,25
+62,CHN,People's Republic of China,9,4,2,15
+62,SWE,Sweden,8,5,5,18
+62,NED,Netherlands,8,5,4,17
+62,AUT,Austria,7,7,4,18
+62,SUI,Switzerland,7,2,6,15
+62,ROC,ROC,5,12,15,32
+62,FRA,France,5,7,2,14
+62,CAN,Canada,4,8,14,26
+62,JPN,Japan,3,7,8,18
+62,ITA,Italy,2,7,8,17
+62,KOR,Republic of Korea,2,5,2,9
+62,SLO,Slovenia,2,3,2,7
+62,FIN,Finland,2,2,4,8
+62,NZL,New Zealand,2,1,0,3
+62,AUS,Australia,1,2,1,4
+62,GBR,Great Britain,1,1,0,2
+62,HUN,Hungary,1,0,2,3
+62,BEL,Belgium,1,0,1,2
+62,CZE,Czechia,1,0,1,2
+62,SVK,Slovakia,1,0,1,2
+62,BLR,Belarus,0,2,0,2
+62,ESP,Spain,0,1,0,1
+62,UKR,Ukraine,0,1,0,1
+62,EST,Estonia,0,0,1,1
+62,LAT,Latvia,0,0,1,1
+62,POL,Poland,0,0,1,1
+72,NOR,Norway,18,12,11,41
+72,USA,United States,12,12,9,33
+72,NED,Netherlands,10,7,3,20
+72,ITA,Italy,10,6,14,30
+72,GER,Germany,8,10,8,26
+72,FRA,France,8,9,6,23
+72,SWE,Sweden,8,6,4,18
+72,SUI,Switzerland,6,9,8,23
+72,AUT,Austria,5,8,5,18
+72,JPN,Japan,5,7,12,24
+72,CAN,Canada,5,7,9,21
+72,CHN,People's Republic of China,5,4,6,15
+72,KOR,Republic of Korea,3,4,3,10
+72,AUS,Australia,3,2,1,6
+72,GBR,Great Britain,3,1,1,5
+72,CZE,Czechia,2,2,1,5
+72,SLO,Slovenia,2,1,1,4
+72,ESP,Spain,1,0,2,3
+72,BRA,Brazil,1,0,0,1
+72,KAZ,Kazakhstan,1,0,0,1
+72,POL,Poland,0,3,1,4
+72,NZL,New Zealand,0,2,1,3
+72,FIN,Finland,0,1,5,6
+72,LAT,Latvia,0,1,1,2
+72,DEN,Denmark,0,1,0,1
+72,EST,Estonia,0,1,0,1
+72,GEO,Georgia,0,1,0,1
+72,AIN,Individual Neutral Athletes,0,1,0,1
+72,BUL,Bulgaria,0,0,2,2
+72,BEL,Belgium,0,0,1,1
