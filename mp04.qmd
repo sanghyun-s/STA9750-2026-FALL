@@ -1,7 +1,763 @@
-
 ---
-title: "Mini-Project Placeholder"
+title: "[WRITE: your title here]"
+subtitle: "STA 9750 Mini-Project #04 — Going for the Gold"
+author: "[WRITE: your name]"
+format:
+  html:
+    code-fold: true
+    code-summary: "Show code"
+    toc: true
+    toc-depth: 3
+    number-sections: false
+    theme: cosmo
+    fig-width: 9
+    fig-height: 5
+execute:
+  warning: false
+  message: false
+  cache: false
+editor: source
 ---
 
-This is a placeholder for STA9750 Mini-Project 4. Check back soon for more!
+<!--
+  mp_start(N = 04) writes its own YAML (title/author/site metadata). Keep what it
+  generated and merge in only the format:/execute:/editor: blocks above.
 
+  HOW THIS FILE IS ORGANISED
+    Setup      constants, the instructor's read_olympedia() cache wrapper, helpers
+    Task 1     scrape editions -> sports per edition -> medal table per sport-edition
+    Task 2     NOC -> ISO3 standardisation, join to necountries, one map
+    Task 3     EDA: 12 findings (3 effects x inline / plot / table, + 3 of your own)
+    Task 4     infer CIs for the three effects x four medal types
+    Task 5     Monte Carlo forecast of USA medals at LA 2028
+    Task 6     two-page fundraising fact sheet (prose + one table + one figure)
+    Conclusion, AI Usage Statement
+  Every [WRITE: ...] marker is prose for you to author. Every [EDIT: ...] is a
+  constant you may change after seeing the data.
+
+  LEAN SCRAPE (default, FULL_SCRAPE = FALSE): ~1 + 55 + ~150 pages, under 20 min.
+    * The 55 edition pages each carry the Games-wide medal table (every NOC's
+      gold/silver/bronze at that Games). That table is all Effects A and B, the
+      map and the EDA need, so it is parsed from the SAME pages that give the
+      discipline list -- no extra downloads.
+    * Sport-level pages are fetched only for disciplines that were NEW to the
+      programme at that edition (Effect C needs nothing else).
+  FULL SCRAPE (FULL_SCRAPE = TRUE): additionally fetch every sport-edition page
+    (~1,100 at 5 s = ~1.5 h) to get the per-discipline table for all Games. Run
+    it as an RStudio Background Job (Background Jobs > Start > scrape_mp04.R);
+    every page is cached, so it can be interrupted and resumed at any time.
+
+  FIRST RUN (interactively, not Render): run `setup`, then the Task 1 chunks in
+  order. Expect ~30 Summer + ~25 Winter editions, ~1,100 sport-edition rows,
+  ~55 edition medal tables, ~150 new-discipline medal tables.
+-->
+
+> **[WRITE: Introduction.** What the LA 2028 Organizing Committee asked for, the
+> three-factor model in one paragraph, and where the data come from (Olympedia,
+> scraped once and cached). One short paragraph on why "medals" is a sensible
+> thing to forecast with historical data.**]**
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+library(rvest)
+library(fs)
+library(infer)
+library(sf)
+library(necountries)
+library(DT)
+library(scales)
+
+# ---- analysis constants ------------------------------------------------------
+DATA_DIR        <- fs::path("data", "mp04")
+SEASONS         <- c("Summer", "Winter")
+FOCUS_NOC       <- "USA"           # Team USA, as Olympedia codes it
+RECENT_FROM     <- 1960            # [EDIT: first year used for inference; justify in Task 4]
+NOT_HELD        <- c(1916, 1940, 1944)
+LAST_HELD_YEAR  <- 2026            # [EDIT: last edition with results on Olympedia]
+NEW_EVENTS_2028 <- 22              # from the assignment: 22 more medal events in 2028 than 2024
+MEDAL_TYPES     <- c("gold", "silver", "bronze", "total")
+N_SIM           <- 1e6             # [EDIT: 1e7 as in the instructions once everything runs]
+FULL_SCRAPE     <- FALSE           # TRUE = also fetch every sport-edition page (~1.5 h, background job)
+set.seed(9750)
+
+fs::dir_create(DATA_DIR)
+theme_set(theme_minimal(base_size = 13))
+GOLD_COL <- "#C9A227"; USA_COL <- "#1F4E79"; GREY_COL <- "#B8C0C8"
+
+# ---- instructor's polite downloader (verbatim from the assignment) -----------
+slow_download <- purrr::slowly(download.file, purrr::rate_delay(pause = 5))
+
+read_olympedia <- function(url, ...) {
+  if (stringr::str_starts(url, "/")) url <- stringr::str_remove(url, "/")
+  cache_dir <- fs::path("data", "mp04", "olympedia_cache")
+  if (!fs::dir_exists(cache_dir)) fs::dir_create(cache_dir)
+
+  cache_path <- fs::path(cache_dir,
+                         url |> as.character() |> stringr::str_replace_all("/", "_"))
+  if (!fs::file_exists(cache_path)) {
+    src_url <- paste0("https://www.olympedia.org/", url)
+    slow_download(src_url, cache_path, mode = "wb")
+  }
+  rvest::read_html(cache_path)
+}
+
+# ---- tabular cache: parse the HTML once, keep the tidy result as CSV ---------
+cache_csv <- function(name, fetch) {
+  path <- fs::path(DATA_DIR, paste0(name, ".csv"))
+  if (!fs::file_exists(path)) readr::write_csv(fetch(), path)
+  readr::read_csv(path, show_col_types = FALSE, na = character())   # keep codes like "NA" literal
+}
+
+# ---- table finder: heading-sibling first, header-text fallback ---------------
+# Olympedia pages put each table right after its <h2>/<h3>; if a page nests them
+# differently, fall back to "the first table whose header row contains `header`".
+table_after <- function(doc, heading, level = "h2", header = NULL) {
+  tbl <- html_element(doc, xpath = sprintf("(//%s[normalize-space()='%s'])[1]/following-sibling::table[1]", level, heading))
+  if (!inherits(tbl, "xml_missing") || is.null(header)) return(tbl)
+  cands <- html_elements(doc, "table")
+  hit <- cands[vapply(cands, \(t) any(str_detect(html_text2(html_elements(t, "th")), header)), logical(1))]
+  if (length(hit) == 0) return(tbl)   # still xml_missing; the caller handles it
+  hit[[1]]
+}
+
+# ---- table helper (same as MP02/MP03) ---------------------------------------
+show_table <- function(df, caption = NULL, digits = 0, page_length = 10) {
+  num_cols <- names(df)[vapply(df, is.numeric, logical(1))]
+  small    <- nrow(df) <= page_length
+  tbl <- datatable(df, caption = caption, rownames = FALSE,
+                   class = "stripe hover compact",
+                   options = list(pageLength = page_length,
+                                  dom = if (small) "t" else "ftip", scrollX = TRUE))
+  if (length(num_cols) > 0) tbl <- formatRound(tbl, num_cols, digits = digits, mark = ",")
+  tbl
+}
+
+# ---- small parsers used by every scraping function --------------------------
+code_from_flag <- function(img_src) {
+  # "https://olympedia-flags.s3.eu-central-1.amazonaws.com/GRE.svg" -> "GRE"
+  str_remove(basename(img_src), "\\.(svg|png)$")
+}
+last_path_part <- function(href) str_extract(href, "[^/]+$")
+roman_to_integer <- function(x) setNames(as.integer(as.roman(x)), x)
+
+# Olympedia medal tables (edition pages AND sport pages) share one layout:
+# country name (link to /countries/XXX) | flag + code | Gold | Silver | Bronze | Total.
+EMPTY_MEDALS <- tibble(noc = character(), country = character(),
+                       gold = numeric(), silver = numeric(), bronze = numeric(), total = numeric())
+
+# Resilient wrapper around the instructor's read_olympedia(): retries with a
+# longer pause, deletes a partial/empty cached file, and records a failure
+# instead of aborting a 1,000-page loop. The instructor's function is unchanged.
+FAILED_PAGES <- character()
+read_olympedia_safe <- function(url, tries = 3) {
+  cache_path <- fs::path("data", "mp04", "olympedia_cache", str_replace_all(str_remove(url, "^/"), "/", "_"))
+  for (i in seq_len(tries)) {
+    if (fs::file_exists(cache_path) && fs::file_size(cache_path) == 0) fs::file_delete(cache_path)
+    doc <- tryCatch(read_olympedia(url), error = function(e) NULL, warning = function(w) NULL)
+    if (!is.null(doc)) return(doc)
+    if (fs::file_exists(cache_path)) fs::file_delete(cache_path)
+    Sys.sleep(10 * i)
+  }
+  FAILED_PAGES <<- c(FAILED_PAGES, url)
+  NULL
+}
+
+parse_medal_table <- function(doc) {
+  if (is.null(doc)) return(EMPTY_MEDALS)
+  tbl <- table_after(doc, "Medal table", header = "^Gold$")
+  if (inherits(tbl, "xml_missing")) return(EMPTY_MEDALS)
+  rows <- tbl |> html_elements("tr") |> keep(\(tr) length(html_elements(tr, "td")) >= 6)
+  if (length(rows) == 0) return(EMPTY_MEDALS)
+  map(rows, \(tr) {
+    cells <- html_elements(tr, "td")
+    noc_href <- cells[[1]] |> html_element("a") |> html_attr("href")
+    tibble(
+      noc     = last_path_part(noc_href),
+      country = html_text2(cells[[1]]),
+      gold    = parse_number(html_text2(cells[[3]])),
+      silver  = parse_number(html_text2(cells[[4]])),
+      bronze  = parse_number(html_text2(cells[[5]])),
+      total   = parse_number(html_text2(cells[[6]]))
+    )
+  }) |> list_rbind()
+}
+```
+
+# Data Acquisition (Task 1)
+
+> **[WRITE: two or three sentences on the three-level structure of Olympedia
+> (editions -> sports per edition -> medal table per sport-edition), why every
+> request goes through `read_olympedia()`, and roughly how many pages the first
+> run fetched.]**
+
+## Level 1 — the editions page
+
+```{r}
+#| label: task1-editions
+# The /editions page holds several tables. Under "Olympic Games" there are two
+# h3 headings, "Summer" and "Winter", each followed by a table. The Youth Games
+# further down reuse the same h3 text, so we take the FIRST match of each.
+parse_edition_table <- function(doc, season) {
+  tbl <- table_after(doc, season, level = "h3")
+  stopifnot(!inherits(tbl, "xml_missing"))
+
+  # libxml2 (rvest) does NOT insert <tbody> the way a browser does, so select
+  # <tr> directly and drop header rows (those with <th> and no <td>).
+  rows <- tbl |> html_elements("tr") |> keep(\(tr) length(html_elements(tr, "td")) >= 4)
+  stopifnot("no data rows found under the heading -- inspect the cached HTML" = length(rows) > 0)
+  rows |>
+    map(\(tr) {
+      cells <- html_elements(tr, "td")
+      href  <- cells |> html_element("a") |> html_attr("href") |> na.omit() |> first()
+      flag  <- cells |> html_element("img") |> html_attr("src") |> na.omit() |> first()
+      tibble(
+        olympiad_roman = html_text2(cells[[1]]),
+        year           = parse_number(html_text2(cells[[2]])),
+        city           = html_text2(cells[[3]]),
+        edition_id     = as.integer(last_path_part(href)),
+        host_noc       = code_from_flag(flag)
+      )
+    }) |>
+    list_rbind() |>
+    mutate(season = season, .before = 1)
+}
+
+EDITIONS <- cache_csv("editions", function() {
+  doc <- read_olympedia("editions")
+  map(SEASONS, \(s) parse_edition_table(doc, s)) |>
+    list_rbind() |>
+    filter(!is.na(edition_id), !year %in% NOT_HELD, year <= LAST_HELD_YEAR) |>
+    mutate(olympiad_num = roman_to_integer(olympiad_roman) |> unname(),
+           games_label  = paste0(year, " ", city, " (", season, ")")) |>
+    arrange(season, year)
+})
+
+stopifnot(nrow(EDITIONS) > 50, all(SEASONS %in% EDITIONS$season),
+          !anyDuplicated(EDITIONS$edition_id))
+
+EDITIONS |>
+  count(season, name = "editions") |>
+  left_join(EDITIONS |> summarize(first = min(year), last = max(year), .by = season), by = "season") |>
+  show_table(caption = "Modern Olympic editions kept for the analysis (1906, Stockholm 1956 and the cancelled Games excluded).")
+```
+
+## Level 2 — sports contested at each edition, and the Games-wide medal table
+
+```{r}
+#| label: task1-sports
+# Each /editions/{id} page lists its sports under an h2 "Medal Disciplines"
+# (links to /editions/{id}/sports/{CODE}) AND carries the Games-wide "Medal
+# table". One download per edition yields both; the edition medal table is the
+# input for Effects A and B, so the 1,100-page sport-level scrape is optional.
+parse_edition_sports <- function(edition_id) {
+  doc <- read_olympedia_safe(paste0("editions/", edition_id))
+  stopifnot("edition page could not be fetched" = !is.null(doc))
+  tbl <- table_after(doc, "Medal Disciplines")
+  # Fallback: every link of the form /editions/{id}/sports/{CODE} on the page.
+  # (Demonstration sports then slip in, but they have no medal table and drop out.)
+  links <- if (inherits(tbl, "xml_missing")) html_elements(doc, "a") else html_elements(tbl, "a")
+  tibble(href = html_attr(links, "href"), sport = html_text2(links)) |>
+    filter(str_detect(href, paste0("/editions/", edition_id, "/sports/[A-Z0-9]+$"))) |>
+    transmute(sport_code = last_path_part(href), sport) |>
+    distinct()
+}
+parse_edition_medals <- function(edition_id) {
+  parse_medal_table(read_olympedia_safe(paste0("editions/", edition_id)))
+}
+
+SPORTS <- cache_csv("sports_by_edition", function() {
+  EDITIONS |>
+    select(edition_id) |>
+    mutate(sports = map(edition_id, parse_edition_sports, .progress = "edition pages")) |>
+    unnest(sports)
+})
+
+# Games-wide medal table per edition: reads the SAME cached pages, no downloads.
+MEDALS_BY_GAMES <- cache_csv("medals_by_games", function() {
+  EDITIONS |>
+    select(edition_id) |>
+    mutate(medals = map(edition_id, parse_edition_medals, .progress = "edition medal tables")) |>
+    unnest(medals)
+}) |>
+  left_join(EDITIONS, by = "edition_id") |>
+  mutate(is_host = noc == host_noc, is_focus = noc == FOCUS_NOC)
+
+stopifnot(nrow(SPORTS) > 400, all(SPORTS$edition_id %in% EDITIONS$edition_id),
+          nrow(MEDALS_BY_GAMES) > 1000, n_distinct(MEDALS_BY_GAMES$edition_id) == nrow(EDITIONS),
+          all(MEDALS_BY_GAMES$total == MEDALS_BY_GAMES$gold + MEDALS_BY_GAMES$silver + MEDALS_BY_GAMES$bronze, na.rm = TRUE))
+
+SPORTS |>
+  left_join(EDITIONS, by = "edition_id") |>
+  summarize(sports = n_distinct(sport_code), .by = c(season, year)) |>
+  ggplot(aes(year, sports, colour = season)) +
+  geom_line(linewidth = 0.9) + geom_point(size = 1.8) +
+  scale_colour_manual(values = c(Summer = USA_COL, Winter = "#1A9A8A")) +
+  labs(title = "[WRITE: headline]", x = NULL, y = "Medal disciplines contested", colour = NULL,
+       caption = "Source: Olympedia, editions pages.")
+```
+
+## Level 3 — medal tables by discipline
+
+```{r}
+#| label: task1-medals
+# Which disciplines were NEW at their edition? (absent from the previous edition
+# of the same season). Only these sport-level pages are required for Effect C.
+NOT_REALLY_NEW <- c()                             # [EDIT: sport codes that are renames, after inspection]
+PREV_EDITION <- EDITIONS |>
+  arrange(season, year) |>
+  mutate(prev_edition_id = lag(edition_id), .by = season)
+NEW_SPORTS <- SPORTS |>
+  left_join(PREV_EDITION, by = "edition_id") |>
+  anti_join(SPORTS |> select(prev_edition_id = edition_id, sport_code), by = c("prev_edition_id", "sport_code")) |>
+  filter(!is.na(prev_edition_id), !sport_code %in% NOT_REALLY_NEW)
+
+# Sport-level pages to fetch: the new disciplines (lean) or all of them (full).
+TO_FETCH <- if (FULL_SCRAPE) SPORTS else NEW_SPORTS |> select(edition_id, sport_code, sport)
+cat(nrow(TO_FETCH), "sport-edition pages needed;",
+    sum(fs::file_exists(fs::path(DATA_DIR, "olympedia_cache",
+                                 paste0("editions_", TO_FETCH$edition_id, "_sports_", TO_FETCH$sport_code)))),
+    "already cached\n")
+
+parse_sport_medals <- function(edition_id, sport_code) {
+  parse_medal_table(read_olympedia_safe(paste0("editions/", edition_id, "/sports/", sport_code)))
+}
+
+MEDALS <- cache_csv(if (FULL_SCRAPE) "medals_by_sport_edition" else "medals_new_disciplines", function() {
+  TO_FETCH |>
+    select(edition_id, sport_code) |>
+    mutate(medals = map2(edition_id, sport_code, parse_sport_medals, .progress = "sport medal tables")) |>
+    unnest(medals)
+}) |>
+  left_join(EDITIONS, by = "edition_id") |>
+  left_join(SPORTS |> distinct(edition_id, sport_code, sport), by = c("edition_id", "sport_code")) |>
+  mutate(is_host = noc == host_noc, is_focus = noc == FOCUS_NOC)
+
+stopifnot(nrow(MEDALS) > 100,
+          all(MEDALS$total == MEDALS$gold + MEDALS$silver + MEDALS$bronze, na.rm = TRUE))
+if (length(FAILED_PAGES)) warning("pages that could not be fetched (rerun the chunk to retry): ",
+                                  paste(FAILED_PAGES, collapse = ", "))
+
+bind_rows(
+  MEDALS_BY_GAMES |> summarize(table = "Games-wide medal tables (one per edition)", rows = n(),
+                               editions = n_distinct(edition_id), countries = n_distinct(noc),
+                               gold = sum(gold), silver = sum(silver), bronze = sum(bronze)),
+  MEDALS |> summarize(table = if (FULL_SCRAPE) "By discipline (all sport-editions)" else "By discipline (new disciplines only)",
+                      rows = n(), editions = n_distinct(edition_id), countries = n_distinct(noc),
+                      gold = sum(gold), silver = sum(silver), bronze = sum(bronze))
+) |> show_table(caption = "Olympic medal results scraped: size of the two tidy tables.")
+
+MEDALS |>
+  slice_sample(n = 5) |>
+  transmute(Games = games_label, Discipline = sport, Competitor = country,
+            Gold = gold, Silver = silver, Bronze = bronze, Total = total) |>
+  show_table(caption = "Five random rows of the by-discipline medal table (the format the assignment asks for).")
+```
+
+> **[WRITE: a short paragraph: how many editions, sport-editions and rows came
+> back; that the Games-wide table (55 pages) is the input to Effects A and B and
+> the by-discipline table is fetched only for new disciplines (or all, if
+> FULL_SCRAPE); and one sentence on the conservation check
+> `total == gold + silver + bronze`.]**
+
+# Standardize and Clean Countries (Task 2)
+
+```{r}
+#| label: task2-countries
+# necountries ships `ne_countries`, an sf with iso3 and two geometry columns
+# (polygon, point). countries() returns only 2-letter ids, so use the dataset.
+WORLD <- necountries::ne_countries |>
+  as_tibble() |>
+  select(iso3, country, polygon) |>
+  st_as_sf(sf_column_name = "polygon")
+stopifnot(inherits(WORLD, "sf"), "iso3" %in% names(WORLD), nrow(WORLD) > 200)
+
+# NOC codes that do not match ISO3. Start with the common ones, then let the
+# anti_join below tell you what is still unmatched and extend the table.
+NOC_TO_ISO3 <- c(
+  GRE = "GRC", GER = "DEU", NED = "NLD", SUI = "CHE", DEN = "DNK", POR = "PRT",
+  RSA = "ZAF", CRO = "HRV", SLO = "SVN", BUL = "BGR", LAT = "LVA", MON = "MCO",
+  IRI = "IRN", KSA = "SAU", UAE = "ARE", PHI = "PHL", INA = "IDN", MAS = "MYS",
+  TPE = "TWN", KOR = "KOR", PRK = "PRK", CHI = "CHL", URU = "URY", PAR = "PRY",
+  NGR = "NGA", ALG = "DZA", ZIM = "ZWE", BAH = "BHS", BAR = "BRB", TRI = "TTO",
+  URS = "RUS",                                     # Soviet Union -> Russia (assignment)
+  FRG = "DEU", GDR = "DEU",                        # [EDIT: keep or drop the German split]
+  TCH = "CZE", YUG = "SRB", EUN = "RUS"            # [EDIT: other defunct NOCs as you see fit]
+)
+
+MEDALS_BY_GAMES <- MEDALS_BY_GAMES |> mutate(iso3 = coalesce(NOC_TO_ISO3[noc], noc))
+MEDALS          <- MEDALS          |> mutate(iso3 = coalesce(NOC_TO_ISO3[noc], noc))
+
+UNMATCHED <- MEDALS_BY_GAMES |>
+  distinct(noc, iso3, country) |>
+  anti_join(WORLD |> st_drop_geometry(), by = "iso3") |>
+  left_join(MEDALS_BY_GAMES |> summarize(total_medals = sum(total), .by = noc), by = "noc") |>
+  arrange(desc(total_medals))
+
+show_table(UNMATCHED, caption = "NOC codes still not matched to a country polygon (fix the big ones; the rest are defunct teams).")
+
+MATCH_RATE <- 1 - sum(UNMATCHED$total_medals) / sum(MEDALS_BY_GAMES$total)
+```
+
+`r label_percent(accuracy = 0.1)(MATCH_RATE)` of all medals are attached to a country that exists in `necountries`.
+
+```{r}
+#| label: task2-map
+#| fig-height: 6
+COUNTRY_TOTALS <- MEDALS_BY_GAMES |>
+  filter(year >= RECENT_FROM) |>                   # [EDIT: or all years]
+  summarize(gold = sum(gold), total = sum(total), .by = iso3)
+
+WORLD |>
+  left_join(COUNTRY_TOTALS, by = "iso3") |>
+  ggplot() +
+  geom_sf(aes(fill = gold), colour = "white", linewidth = 0.1) +
+  scale_fill_viridis_c(option = "mako", direction = -1, trans = "log10",
+                       labels = label_comma(), na.value = "grey92") +
+  labs(title = "[WRITE: headline]",
+       subtitle = paste0("Olympic gold medals by country, ", RECENT_FROM, "–", LAST_HELD_YEAR, " (log scale)"),
+       fill = "Gold", caption = "Source: Olympedia; map: necountries.") +
+  theme_void(base_size = 13)
+```
+
+> **[WRITE: which codes mismatched and how you fixed them, the URS -> RUS
+> choice, what you did with East/West Germany and other defunct teams, and one
+> interesting fact the map shows.]**
+
+# Exploratory Data Analysis (Task 3)
+
+> **[WRITE: one sentence introducing the three effects and that each gets an
+> inline value, a figure and a table below, plus three further findings.]**
+
+## Effect A — the USA baseline
+
+```{r}
+#| label: eda-baseline
+# Medals per Games for every NOC, straight from the Games-wide medal tables.
+BY_GAMES <- MEDALS_BY_GAMES |>
+  select(noc, iso3, edition_id, season, year, city, games_label, host_noc, all_of(MEDAL_TYPES)) |>
+  left_join(SPORTS |> count(edition_id, name = "sports"), by = "edition_id") |>
+  mutate(is_host = noc == host_noc)
+
+USA_GAMES <- BY_GAMES |> filter(noc == FOCUS_NOC) |> arrange(season, year)
+
+USA_SUMMER_RECENT <- USA_GAMES |> filter(season == "Summer", year >= RECENT_FROM)
+USA_MEAN_GOLD     <- mean(USA_SUMMER_RECENT$gold)
+USA_LAST          <- USA_GAMES |> filter(season == "Summer") |> slice_max(year, n = 1)
+
+USA_GAMES |>
+  ggplot(aes(year, gold, colour = season)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(aes(shape = is_host), size = 2.6) +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17), labels = c("Away", "Host"), name = NULL) +
+  scale_colour_manual(values = c(Summer = USA_COL, Winter = "#1A9A8A"), name = NULL) +
+  labs(title = "[WRITE: headline]", x = NULL, y = "Gold medals", caption = "Source: Olympedia.")
+
+USA_GAMES |>
+  filter(season == "Summer") |>
+  transmute(Games = games_label, Host = if_else(is_host, "Yes", ""), Gold = gold, Silver = silver,
+            Bronze = bronze, Total = total, Disciplines = sports) |>
+  show_table(caption = "Team USA at every Summer Games.")
+```
+
+**Finding A-1 (inline).** Since `r RECENT_FROM`, Team USA has averaged **`r round(USA_MEAN_GOLD, 1)`** gold medals per Summer Games; at `r USA_LAST$games_label` it won `r USA_LAST$gold`.
+
+> **[WRITE: Findings A-2 (figure) and A-3 (table) in one paragraph each: the
+> trend, the boycott years (1980), the home Games (1904, 1932, 1984, 1996),
+> and which disciplines carry the USA total.]**
+
+```{r}
+#| label: eda-baseline-sports
+#| eval: !expr FULL_SCRAPE
+# Needs the full by-discipline table; shown only when FULL_SCRAPE = TRUE.
+MEDALS |>
+  filter(noc == FOCUS_NOC, season == "Summer", year >= RECENT_FROM) |>
+  summarize(gold = sum(gold), total = sum(total), games = n_distinct(edition_id), .by = sport) |>
+  slice_max(gold, n = 10) |>
+  rename(Discipline = sport, Gold = gold, Total = total, `Games contested` = games) |>
+  show_table(caption = paste0("Disciplines that deliver Team USA's Summer gold medals, ", RECENT_FROM, " onward."))
+```
+
+## Effect B — the host-nation effect
+
+```{r}
+#| label: eda-host
+# For every host edition: host medals at that Games vs the SAME host at the
+# previous Games of the SAME season (percent change, as the assignment asks).
+HOST_EFFECT <- BY_GAMES |>
+  filter(is_host) |>
+  select(season, year, city, games_label, host_noc, edition_id, all_of(MEDAL_TYPES)) |>
+  left_join(
+    BY_GAMES |> select(noc, season, year, all_of(MEDAL_TYPES)) |>
+      rename_with(\(x) paste0("prev_", x), all_of(MEDAL_TYPES)) |> rename(prev_year = year),
+    by = join_by(host_noc == noc, season, closest(year > prev_year))
+  ) |>
+  mutate(across(all_of(MEDAL_TYPES),
+                \(x) {
+                  prev <- .data[[paste0("prev_", cur_column())]]
+                  if_else(prev > 0, 100 * (x - prev) / prev, NA_real_)
+                },
+                .names = "pct_{.col}")) |>
+  arrange(season, year)
+
+HOST_EFFECT_RECENT <- HOST_EFFECT |> filter(year >= RECENT_FROM, !is.na(pct_gold))
+HOST_MEDIAN_PCT    <- median(HOST_EFFECT_RECENT$pct_gold)
+HOST_SHARE_UP      <- mean(HOST_EFFECT_RECENT$pct_gold > 0)
+
+HOST_EFFECT_RECENT |>
+  ggplot(aes(x = reorder(games_label, pct_gold), y = pct_gold, fill = season)) +
+  geom_col(width = 0.7) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  coord_flip() +
+  scale_fill_manual(values = c(Summer = USA_COL, Winter = "#1A9A8A"), name = NULL) +
+  scale_y_continuous(labels = label_percent(scale = 1)) +
+  labs(title = "[WRITE: headline]", x = NULL,
+       y = "Host's gold medals vs its previous same-season Games", caption = "Source: Olympedia.")
+
+HOST_EFFECT_RECENT |>
+  transmute(Games = games_label, Host = host_noc, `Gold as host` = gold, `Gold previous` = prev_gold,
+            `Previous Games` = prev_year, `% change` = pct_gold) |>
+  show_table(caption = "Host-nation gold medals compared with the same nation's previous Games.", digits = 1)
+```
+
+**Finding B-1 (inline).** In `r nrow(HOST_EFFECT_RECENT)` host editions since `r RECENT_FROM`, the host's gold count rose in `r label_percent(accuracy = 1)(HOST_SHARE_UP)` of cases; the median change was `r round(HOST_MEDIAN_PCT)`%.
+
+> **[WRITE: Findings B-2 and B-3: the distribution (a few huge jumps from a
+> tiny base, most hosts up modestly), the exceptions, and why percent change
+> rather than raw difference is the right scale.]**
+
+## Effect C — the new-sport effect
+
+```{r}
+#| label: eda-newsport
+# NEW_SPORTS (disciplines absent from the previous same-season edition) was
+# built in Task 1, where it decided which sport-level pages to fetch. Olympedia
+# codes can be renamed over time: inspect the table below and add any false
+# positives to NOT_REALLY_NEW in Task 1.
+NEW_SPORT_OUTCOMES <- NEW_SPORTS |>
+  left_join(MEDALS |> filter(is_host) |> select(edition_id, sport_code, all_of(MEDAL_TYPES)),
+            by = c("edition_id", "sport_code")) |>
+  mutate(across(all_of(MEDAL_TYPES), \(x) replace_na(x, 0)),
+         across(all_of(MEDAL_TYPES), \(x) x > 0, .names = "host_won_{.col}"))
+
+NEW_SPORT_RECENT <- NEW_SPORT_OUTCOMES |> filter(year >= RECENT_FROM)
+P_HOST_WINS_NEW  <- mean(NEW_SPORT_RECENT$host_won_gold)
+
+NEW_SPORT_RECENT |>
+  count(year, season, host_won_gold) |>
+  ggplot(aes(factor(year), n, fill = host_won_gold)) +
+  geom_col(width = 0.7) +
+  facet_wrap(~ season, scales = "free_x") +
+  scale_fill_manual(values = c(`TRUE` = GOLD_COL, `FALSE` = GREY_COL), labels = c("No", "Yes"),
+                    name = "Host won gold") +
+  labs(title = "[WRITE: headline]", x = NULL, y = "New disciplines", caption = "Source: Olympedia.") +
+  theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
+
+NEW_SPORT_RECENT |>
+  transmute(Games = games_label, Host = host_noc, `New discipline` = sport,
+            `Host gold` = gold, `Host total` = total) |>
+  show_table(caption = "Disciplines new to the programme and the host's haul in them.", page_length = 15)
+```
+
+**Finding C-1 (inline).** Of the `r nrow(NEW_SPORT_RECENT)` disciplines added to the programme since `r RECENT_FROM`, the host won at least one gold in `r label_percent(accuracy = 1)(P_HOST_WINS_NEW)`.
+
+> **[WRITE: Findings C-2 and C-3: Japan 2020 (karate, baseball/softball),
+> France 2024 (breaking), which "new" codes are really renames, and why the
+> five LA 2028 additions (baseball/softball, cricket, flag football, lacrosse,
+> squash) look favourable or not for the USA.]**
+
+## Three further findings
+
+```{r}
+#| label: eda-extra
+# D. Where the USA ranks each Summer Games (by gold) -- inline + table.
+USA_RANK <- BY_GAMES |>
+  filter(season == "Summer") |>
+  mutate(rank_gold = min_rank(desc(gold)), .by = edition_id) |>
+  filter(noc == FOCUS_NOC) |>
+  select(year, games_label, gold, rank_gold)
+
+# E. Summer vs Winter USA share of all gold -- figure.
+USA_SHARE <- BY_GAMES |>
+  summarize(all_gold = sum(gold), usa_gold = sum(gold[noc == FOCUS_NOC]), .by = c(season, year)) |>
+  mutate(share = usa_gold / all_gold)
+
+USA_SHARE |>
+  ggplot(aes(year, share, colour = season)) +
+  geom_line(linewidth = 0.9) + geom_point() +
+  scale_y_continuous(labels = label_percent()) +
+  scale_colour_manual(values = c(Summer = USA_COL, Winter = "#1A9A8A"), name = NULL) +
+  labs(title = "[WRITE: headline]", x = NULL, y = "USA share of all gold medals", caption = "Source: Olympedia.")
+
+# F. [EDIT: a third finding of your own, e.g. host share of ALL medals at home
+#    vs away, or medal concentration (share held by top-5 nations) over time.]
+USA_RANK |> filter(year >= RECENT_FROM) |>
+  rename(Year = year, Games = games_label, Gold = gold, `Rank by gold` = rank_gold) |>
+  show_table(caption = "Team USA's rank by gold medals at each Summer Games.")
+```
+
+> **[WRITE: Findings D, E, F — one short paragraph each.]**
+
+# Statistical Inference (Task 4)
+
+> **[WRITE: why you restrict inference to `r RECENT_FROM` onward (relevance to
+> 2028 vs sample size), and one sentence on what each interval estimates.]**
+
+```{r}
+#| label: task4-helpers
+# One function per effect, parameterised by medal type, so the four-way repeat
+# is a map() rather than copied code. Each returns the infer tibble + labels.
+ci_baseline <- function(medal) {
+  USA_SUMMER_RECENT |>
+    select(value = all_of(medal)) |>
+    t_test(response = value) |>
+    mutate(effect = "A. USA baseline (medals per Summer Games)", medal = medal, .before = 1)
+}
+
+ci_host <- function(medal) {
+  HOST_EFFECT |>
+    filter(year >= RECENT_FROM) |>
+    select(pct = all_of(paste0("pct_", medal))) |>
+    drop_na() |>
+    t_test(response = pct) |>
+    mutate(effect = "B. Host effect (% change vs previous Games)", medal = medal, .before = 1)
+}
+
+ci_newsport <- function(medal) {
+  won <- NEW_SPORT_RECENT |>
+    transmute(won = factor(.data[[paste0("host_won_", medal)]], levels = c("TRUE", "FALSE")))
+  won |>
+    prop_test(response = won, success = "TRUE") |>
+    mutate(estimate = mean(won$won == "TRUE"),                # prop_test reports z, not p-hat; add it
+           effect = "C. P(host wins in a new discipline)", medal = medal, .before = 1)
+}
+
+CI_TABLE <- bind_rows(
+  map(MEDAL_TYPES, ci_baseline) |> list_rbind(),
+  map(MEDAL_TYPES, ci_host)     |> list_rbind(),
+  map(MEDAL_TYPES, ci_newsport) |> list_rbind()
+) |>
+  mutate(point = estimate)
+
+CI_TABLE |>
+  transmute(Effect = effect, Medal = str_to_title(medal), Estimate = point,
+            `Lower 95%` = lower_ci, `Upper 95%` = upper_ci, `p-value` = p_value) |>
+  show_table(caption = "95% confidence intervals for the three effects, by medal type (infer::t_test / prop_test).",
+             digits = 3, page_length = 12)
+```
+
+```{r}
+#| label: task4-figure
+CI_TABLE |>
+  mutate(medal = factor(str_to_title(medal), levels = str_to_title(MEDAL_TYPES))) |>
+  ggplot(aes(x = medal, y = point, ymin = lower_ci, ymax = upper_ci)) +
+  geom_pointrange(colour = USA_COL) +
+  facet_wrap(~ effect, scales = "free_y", ncol = 3) +
+  labs(title = "[WRITE: headline]", x = NULL, y = "Estimate with 95% CI")
+```
+
+> **[WRITE: interpret each interval in words; note that the host effect is a
+> percent change with a wide interval, and that the new-sport probability is a
+> proportion on a small sample. Mention `RECENT_FROM` sensitivity if you tried
+> another cutoff.]**
+
+# Combining Intervals: the 2028 Forecast (Task 5)
+
+> **[WRITE: the forecast equation in words, the independence working
+> assumption, and why a Monte Carlo sample is used instead of algebra.]**
+
+```{r}
+#| label: task5-montecarlo
+# Medals_2028 ~ Baseline * (1 + Host%/100) + NEW_EVENTS_2028 * P(host wins new discipline)
+ci_to_normal <- function(lower, upper) {
+  list(mean = (lower + upper) / 2, sd = (upper - lower) / (2 * qnorm(1 - 0.05 / 2)))
+}
+
+simulate_medals <- function(medal, n = N_SIM) {
+  a <- CI_TABLE |> filter(str_starts(effect, "A"), medal == !!medal)
+  b <- CI_TABLE |> filter(str_starts(effect, "B"), medal == !!medal)
+  cc <- CI_TABLE |> filter(str_starts(effect, "C"), medal == !!medal)
+  pa <- ci_to_normal(a$lower_ci, a$upper_ci)
+  pb <- ci_to_normal(b$lower_ci, b$upper_ci)
+  pc <- ci_to_normal(cc$lower_ci, cc$upper_ci)
+
+  baseline <- rnorm(n, pa$mean, pa$sd)
+  host_pct <- rnorm(n, pb$mean, pb$sd)
+  p_new    <- rnorm(n, pc$mean, pc$sd) |> pmin(1) |> pmax(0)   # a probability stays in [0, 1]
+
+  medals <- baseline * (1 + host_pct / 100) + NEW_EVENTS_2028 * p_new
+  tibble(medal = medal,
+         mean = mean(medals), median = median(medals),
+         lower_95 = quantile(medals, 0.025), upper_95 = quantile(medals, 0.975),
+         baseline_only = pa$mean)
+}
+
+FORECAST <- map(MEDAL_TYPES, simulate_medals) |> list_rbind()
+
+FORECAST |>
+  transmute(Medal = str_to_title(medal), `Baseline only` = baseline_only, `Forecast (mean)` = mean,
+            `Lower 95%` = lower_95, `Upper 95%` = upper_95) |>
+  show_table(caption = "Monte Carlo forecast of Team USA's medals at Los Angeles 2028.", digits = 1)
+
+FORECAST_GOLD <- FORECAST |> filter(medal == "gold")
+```
+
+Our model forecasts **`r round(FORECAST_GOLD$mean)` gold medals** for Team USA in 2028 (95% interval `r round(FORECAST_GOLD$lower_95)`–`r round(FORECAST_GOLD$upper_95)`), against a no-host baseline of `r round(FORECAST_GOLD$baseline_only, 1)`.
+
+```{r}
+#| label: task5-figure
+FORECAST |>
+  mutate(medal = factor(str_to_title(medal), levels = str_to_title(MEDAL_TYPES))) |>
+  ggplot(aes(x = medal)) +
+  geom_col(aes(y = baseline_only), fill = GREY_COL, width = 0.6) +
+  geom_pointrange(aes(y = mean, ymin = lower_95, ymax = upper_95), colour = GOLD_COL, linewidth = 1, size = 0.9) +
+  labs(title = "[WRITE: headline]", subtitle = "Grey = USA baseline; gold = forecast with 95% interval",
+       x = NULL, y = "Medals at LA 2028")
+```
+
+> **[WRITE: how much of the forecast comes from each factor (baseline vs host
+> multiplier vs new events), and what would change the number most.]**
+
+# Team USA Fundraising Fact Sheet (Task 6)
+
+> **[WRITE: the two-page brief for the LA 2028 Organizing Committee's
+> fundraising team. Background on each factor in plain language; one headline
+> number per factor cited inline (e.g. `r round(USA_MEAN_GOLD, 1)`,
+> `r round(HOST_MEDIAN_PCT)`%, `r label_percent(accuracy = 1)(P_HOST_WINS_NEW)`);
+> the combined forecast with its interval; one table and one figure from the
+> chunks below; a closing paragraph a marketing executive can quote.]**
+
+```{r}
+#| label: factsheet-table
+FORECAST |>
+  transmute(Medal = str_to_title(medal), `Expected 2028` = round(mean),
+            `Range (95%)` = paste0(round(lower_95), " – ", round(upper_95))) |>
+  show_table(caption = "Team USA at Los Angeles 2028: forecast medal haul.")
+```
+
+```{r}
+#| label: factsheet-figure
+#| fig-height: 4.5
+USA_GAMES |>
+  filter(season == "Summer", year >= RECENT_FROM) |>
+  ggplot(aes(year, gold)) +
+  geom_col(aes(fill = is_host), width = 3) +
+  annotate("pointrange", x = 2028, y = FORECAST_GOLD$mean,
+           ymin = FORECAST_GOLD$lower_95, ymax = FORECAST_GOLD$upper_95, colour = GOLD_COL, size = 0.9) +
+  scale_fill_manual(values = c(`FALSE` = USA_COL, `TRUE` = GOLD_COL), labels = c("Away", "Host"), name = NULL) +
+  labs(title = "[WRITE: headline]", x = NULL, y = "Gold medals", caption = "Source: Olympedia; 2028 = model forecast.")
+```
+
+# Conclusion
+
+> **[WRITE: a few sentences closing the report and at least two limitations
+> (independence assumption between factors; Olympedia sport-code renames
+> inflating "new" sports; percent change on small bases; the USSR -> RUS
+> simplification).]**
+
+::: {.callout-note title="AI Usage Statement" collapse="true"}
+
+[WRITE: one paragraph in your own words. Must be accurate.]
+
+:::

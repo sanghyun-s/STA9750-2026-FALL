@@ -21,3 +21,4 @@ data/**
 **/*bspf
 /.quarto/
 **/*.quarto_ipynb
+data/mp04/olympedia_cache/
