@@ -1,0 +1,13 @@
+# Scoped to this track only -- cannot conflict with the repo-root .gitignore.
+# Cached API pulls: regenerable by R/00_functions.R, ~10 MB
+data/
+# Generated tables: regenerable by 03_results.R
+results/
+# figs/ is intentionally NOT ignored -- the figures go into slides and the report.
+
+# R and macOS litter
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+.DS_Store

@@ -22,3 +22,8 @@ data/**
 /.quarto/
 **/*.quarto_ipynb
 data/mp04/olympedia_cache/
+sam-mvt-crime-track/repo-mvt-track/
+sam-mvt-crime-track/all codes/
+*.notepad
+techlog_*
+*.bundle
